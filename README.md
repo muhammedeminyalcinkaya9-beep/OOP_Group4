@@ -7,10 +7,11 @@ CENG201 Object-Oriented Programming Project - Student Information System
 # OOP Group X
 
 ## Group Members
-- Ad Soyad
-- Ad Soyad
-- Ad Soyad
-- Ad Soyad
+- 23050111071,Muhammed Emin Yalçınkaya
+- 23050111033,Ali Emre Altınok
+- 23050111028,Ali Seçim
+- 24050151008,Mertcan Yavaş
+- 24050111023,Arda Yıldırım Durum
 
 ## About
 This repository is created for our CENG201 Object-Oriented
