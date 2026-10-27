@@ -4,7 +4,7 @@ CENG201 Object-Oriented Programming Project - Student Information System
 
 
 
-# OOP Group X
+# OOP Group 4
 
 ## Group Members
 - 23050111071,Muhammed Emin Yalçınkaya
