@@ -20,4 +20,4 @@ Programming course project.
 We will use it to collaborate, track changes, and store
 our project files and documents.
 
-The project topic and scope will be finalized after our group discussion.
+
