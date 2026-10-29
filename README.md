@@ -8,7 +8,7 @@ CENG201 Object-Oriented Programming Project - Student Information System
 
 ## Group Members
 - 23050111071,Muhammed Emin Yalçınkaya
-- 23050111033,Ali Emre Altınok
+- 23050111039,Ali Emre Altınok
 - 23050111028,Ali Seçim
 - 24050151008,Mertcan Yavaş
 - 24050111023,Arda Yıldırım Durum
