@@ -153,13 +153,13 @@ obs-system/
 - `CMakeLists.txt`: CMake yapılandırması
 
 
-
+```text
 __!!!!!!!!Qt ile açarken projedeki CMakeLists.txt seçip öyle açılcak!!!!!!__
 __!!!!!!!!Qt ile açarken projedeki CMakeLists.txt seçip öyle açılcak!!!!!!__
 __!!!!!!!!Qt ile açarken projedeki CMakeLists.txt seçip öyle açılcak!!!!!!__
 __!!!!!!!!Qt ile açarken projedeki CMakeLists.txt seçip öyle açılcak!!!!!!__
 __!!!!!!!!Qt ile açarken projedeki CMakeLists.txt seçip öyle açılcak!!!!!!__
-
+```
 
 ### 1. data/ Klasöründeki TXT Dosyalarını Okuma (En Kritik Nokta)
   Qt Creator projeyi derlerken proje klasörünün dışında ayrı bir build/... klasörü oluşturur.
