@@ -1,0 +1,100 @@
+================================================================================
+    ÖĞRENCİ BİLGİ SİSTEMİ (OBS) - MİMARİ DEĞERLENDİRME VE KRİTİK GELİŞTİRME NOTLARI
+================================================================================
+
+Bu notlar, projenin kodlama aşamasında karşılaşılabilecek teknik tuzakları önlemek,
+performansı artırmak ve OOP dersi (CENG201) kriterlerinden tam puan (100) almak
+için dikkat edilmesi gereken 4 kritik eksikliği ve çözüm yollarını içerir.
+
+--------------------------------------------------------------------------------
+1. "SÜREKLİ DİSK OKUMA" TUZAĞI (PERFORMANS & IN-MEMORY CACHING)
+--------------------------------------------------------------------------------
+[Problem]:
+Öğrenci arayüzde her butona bastığında (Notlar, Devamsızlık, Ders Programı vb.), 
+ilgili servis gidip Storage üzerinden TXT dosyasını baştan sona tekrar tekrar okursa:
+- Sürekli Disk I/O (Girdi/Çıktı) yapılır.
+- Satır sayısı arttıkça program kasmaya ve yavaşlamaya başlar.
+
+[Çözüm]:
+Storage katmanı TXT dosyasını program ilk açıldığında SADECE 1 KERE okuyup 
+hafızadaki bir `std::vector` içinde tutmalıdır (In-Memory Cache).
+- Okuma istekleri doğrudan RAM'deki bu vektörden karşılanır (milisaniyelik hız).
+- Sadece yeni bir not eklendiğinde veya şifre değiştiğinde (yazma işlemlerinde) 
+  TXT dosyasına yazılır.
+
+
+--------------------------------------------------------------------------------
+2. VERİ MODELLERİ (DOMAIN ENTITIES) EKSİKLİĞİ
+--------------------------------------------------------------------------------
+[Problem]:
+Diyagramda User, Student ve Academician var; ancak Course, Grade, Attendance gibi 
+diğer temel nesneler modellenmemiş. 
+Eğer Storage'dan veriyi düz `std::string` olarak çekerseniz, servislerde virgülleri 
+tek tek `split()` etmekle uğraşırsınız ve kod spagettiye döner.
+
+[Çözüm]:
+`include/models/` veya `include/entities/` klasörü altına her tablo için temiz 
+bir `struct` veya `class` tanımlayın:
+
+Örnek (Grade.h):
+  struct Grade {
+      std::string studentId;
+      std::string courseCode;
+      double midterm;
+      double finalExam;
+  };
+
+Storage fonksiyonu `std::vector<std::string>` yerine `std::vector<Grade>` dönsün. 
+Böylece servis doğrudan `grade.midterm` veya `grade.courseCode` şeklinde temizce 
+erişebilir.
+
+
+--------------------------------------------------------------------------------
+3. HOCANIN "POLİMORFİZM (POLYMORPHISM) NEREDE?" KRİTERİ
+--------------------------------------------------------------------------------
+[Problem]:
+CENG201 dersinde jüri ve hocanın kontrol listesinde (Rubric) en yüksek puan 
+kalemlerinden biri Polimorfizmdir. Şu anki şablonda `virtual` (sanal) fonksiyon 
+ve arayüz (abstract class) eksikliği göze çarpıyor.
+
+[Çözüm]:
+`User` taban sınıfına en az 1-2 adet saf sanal (pure virtual) fonksiyon ekleyin:
+
+Örnek (User.h):
+  class User {
+  public:
+      virtual ~User() = default;
+      virtual std::string getRoleName() const = 0; // Saf sanal fonksiyon
+      virtual void printDetails() const = 0;
+  };
+
+Student ve Academician sınıfları bu fonksiyonu ezsin (override):
+  // Student.cpp -> getRoleName() returns "Öğrenci"
+  // Academician.cpp -> getRoleName() returns "Akademisyen"
+
+Hoca "Polimorfizm nerede?" dediğinde bu yapıyı gösterdiğiniz an tam puanı alırsınız.
+
+
+--------------------------------------------------------------------------------
+4. TXT DOSYA GÜVENLİĞİ VE VERİ BÜTÜNLÜĞÜ (FILE LOCKING & FLUSH)
+--------------------------------------------------------------------------------
+[Problem]:
+Akademisyen bir öğrencinin notunu güncellerken dosya açık kalırsa veya program 
+beklenmedik şekilde kapanırsa `grades.txt` bozulabilir veya boş kalabilir.
+
+[Çözüm]:
+- Dosyaya yazma işlemi (`std::ofstream`) bittiğinde mutlaka `file.flush()` ve 
+  `file.close()` çağrılmalı.
+- Geçici dosya yazma tekniği (Atomic write): Veriler önce geçici bir `temp.txt`'ye 
+  yazılıp ardından asıl dosyanın üzerine taşınabilir (rename).
+
+
+================================================================================
+ÖZET: MİMARİ ZİNCİRİN ALTIN KURALI
+================================================================================
+1. GUI (Frame)   : Sadece kullanıcıyla etkileşime girer ve ekrana basar.
+2. Service       : Filtreler, arar, hesaplar ve iş kurallarını işletir.
+3. Storage       : Sadece TXT'den okur ve yazar (std::vector döner).
+
+Bu zincir korunduğu sürece projeniz dönem sonu jürisinde 95+ alacaktır.
+================================================================================
