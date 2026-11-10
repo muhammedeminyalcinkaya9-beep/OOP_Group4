@@ -66,4 +66,17 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+# macOS
 .DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Qt Creator & IDEs
+*.user
+*.user.*
+.qtcreator/
+.vscode/
+.idea/
+
