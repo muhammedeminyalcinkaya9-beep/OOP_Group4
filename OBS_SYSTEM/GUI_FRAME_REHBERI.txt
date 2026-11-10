@@ -1,0 +1,339 @@
+================================================================================
+           ÖĞRENCİ BİLGİ SİSTEMİ (OBS) - QT GUI FRAME GELİŞTİRME REHBERİ
+================================================================================
+
+Bu rehber, projedeki Arayüz (GUI Frame) sınıflarının mimarisini, Qt Widgets ile 
+nasıl kodlanacağını, birbirlerine nasıl veri aktaracağını ve projeye nasıl 
+bağlanacağını somut kod örnekleriyle açıklar.
+
+--------------------------------------------------------------------------------
+İÇİNDEKİLER
+--------------------------------------------------------------------------------
+1. Genel Çalışma Mantığı ve Yaşam Döngüsü (Lifecycle)
+2. ÖRNEK 1: main.cpp (Uygulamanın Başlatılması)
+3. ÖRNEK 2: AuthFrame (Giriş / Login Ekranı Örneği)
+   - AuthFrame.h
+   - AuthFrame.cpp
+4. ÖRNEK 3: StudentMainFrame (Öğrenci Ana Paneli ve Sekmeler)
+   - StudentMainFrame.h
+   - StudentMainFrame.cpp
+5. Frame'ler Arası Geçiş ve Kullanıcı Bilgisinin Aktarımı
+6. Qt Designer (.ui) Dosyası Kullanmak İsteyenler İçin Yol Haritası
+7. Sık Yapılan Hatalar ve Altın Kurallar
+
+================================================================================
+1. GENEL ÇALIŞMA MANTIĞI VE YAŞAM DÖNGÜSÜ
+================================================================================
+
+Mimari Akış:
+  [ main.cpp ]
+      │ (QApplication başlar)
+      ▼
+  [ AuthFrame ] (include/gui/AuthFrame.h - src/gui/AuthFrame.cpp)
+      │
+      ├──> Kullanıcı Girişi (No / Şifre)
+      ├──> AuthenticationLayer::login() çağrılır
+      │
+      ├──> Rol = "Öğrenci" ise ───> [ StudentMainFrame ] açılır, AuthFrame kapanır.
+      └──> Rol = "Akademisyen" ise > [ AcademicianMainFrame ] açılır, AuthFrame kapanır.
+
+
+================================================================================
+2. ÖRNEK 1: main.cpp (src/main.cpp)
+================================================================================
+
+Qt uygulamalarında standart C++ `int main` yerine bir `QApplication` nesnesi 
+başlatılır ve ilk ekran gösterilir.
+
+--------------------------------------------------
+DOSYA: OBS_SYSTEM/src/main.cpp
+--------------------------------------------------
+#include <QApplication>
+#include "AuthFrame.h"
+
+int main(int argc, char *argv[]) {
+    QApplication app(argc, argv);
+
+    // İlk açılacak ekran: Giriş Ekranı (AuthFrame)
+    AuthFrame loginWindow;
+    loginWindow.show();
+
+    // Qt olay döngüsünü (Event Loop) başlatır:
+    return app.exec();
+}
+
+
+================================================================================
+3. ÖRNEK 2: AuthFrame (GİRİŞ EKRANI)
+================================================================================
+
+Kullanıcı adı, şifre, giriş butonu ve rol kontrolü içeren temiz bir Qt ekranı.
+
+--------------------------------------------------
+DOSYA: OBS_SYSTEM/include/gui/AuthFrame.h
+--------------------------------------------------
+#ifndef AUTHFRAME_H
+#define AUTHFRAME_H
+
+#include <QWidget>
+#include <QLineEdit>
+#include <QPushButton>
+#include <QLabel>
+#include <QVBoxLayout>
+
+class AuthFrame : public QWidget {
+    Q_OBJECT
+
+public:
+    explicit AuthFrame(QWidget *parent = nullptr);
+    ~AuthFrame() override = default;
+
+private slots:
+    // Butona tıklandığında çalışacak fonksiyon (Slot)
+    void handleLogin();
+
+private:
+    QLineEdit   *userIdInput;      // Öğrenci No veya Sicil No
+    QLineEdit   *passwordInput;    // Şifre alanı
+    QPushButton *loginButton;      // Giriş butonu
+    QLabel      *statusLabel;      // Hata veya bilgi mesajı
+};
+
+#endif // AUTHFRAME_H
+
+--------------------------------------------------
+DOSYA: OBS_SYSTEM/src/gui/AuthFrame.cpp
+--------------------------------------------------
+#include "AuthFrame.h"
+#include "StudentMainFrame.h"
+#include "AcademicianMainFrame.h"
+#include <QMessageBox>
+
+AuthFrame::AuthFrame(QWidget *parent) : QWidget(parent) {
+    // Pencere başlığı ve boyutu
+    setWindowTitle("Öğrenci Bilgi Sistemi - Giriş");
+    resize(360, 260);
+
+    // Bileşenleri oluştur
+    QLabel *titleLabel = new QLabel("OBS Giriş Paneli", this);
+    titleLabel->setAlignment(Qt::AlignCenter);
+    titleLabel->setStyleSheet("font-size: 16px; font-weight: bold; margin-bottom: 10px;");
+
+    userIdInput = new QLineEdit(this);
+    userIdInput->setPlaceholderText("Öğrenci No / Sicil No");
+
+    passwordInput = new QLineEdit(this);
+    passwordInput->setPlaceholderText("Şifre");
+    passwordInput->setEchoMode(QLineEdit::Password); // Şifreyi yıldızlı gösterir
+
+    loginButton = new QPushButton("Giriş Yap", this);
+    statusLabel = new QLabel("", this);
+    statusLabel->setStyleSheet("color: red;");
+    statusLabel->setAlignment(Qt::AlignCenter);
+
+    // Dikey Düzen (Layout)
+    QVBoxLayout *layout = new QVBoxLayout(this);
+    layout->addWidget(titleLabel);
+    layout->addWidget(userIdInput);
+    layout->addWidget(passwordInput);
+    layout->addWidget(loginButton);
+    layout->addWidget(statusLabel);
+    setLayout(layout);
+
+    // Sinyal - Slot Bağlantısı: Butona tıklandığında handleLogin çalışsın
+    connect(loginButton, &QPushButton::clicked, this, &AuthFrame::handleLogin);
+}
+
+void AuthFrame::handleLogin() {
+    QString id = userIdInput->text().trimmed();
+    QString pass = passwordInput->text().trimmed();
+
+    if (id.isEmpty() || pass.isEmpty()) {
+        statusLabel->setText("Lütfen tüm alanları doldurun!");
+        return;
+    }
+
+    // TODO: Burada AuthenticationLayer sınıfından doğrulama yapılır
+    // Örnek simülasyon:
+    if (id.startsWith("230") || id.startsWith("240")) {
+        // Öğrenci girişi başarılı
+        StudentMainFrame *studentWindow = new StudentMainFrame(id.toStdString());
+        studentWindow->show();
+        this->close(); // Giriş penceresini kapat
+    } 
+    else if (id.startsWith("100")) {
+        // Akademisyen girişi başarılı
+        AcademicianMainFrame *academicianWindow = new AcademicianMainFrame(id.toStdString());
+        academicianWindow->show();
+        this->close();
+    } 
+    else {
+        statusLabel->setText("Hatalı kullanıcı numarası veya şifre!");
+    }
+}
+
+
+================================================================================
+4. ÖRNEK 3: StudentMainFrame (ÖĞRENCİ ANA PANELİ)
+================================================================================
+
+Öğrencinin notlarını, derslerini ve bilgilerini göreceği sekmeli (QTabWidget) ekran.
+
+--------------------------------------------------
+DOSYA: OBS_SYSTEM/include/gui/StudentMainFrame.h
+--------------------------------------------------
+#ifndef STUDENTMAINFRAME_H
+#define STUDENTMAINFRAME_H
+
+#include <QMainWindow>
+#include <QTabWidget>
+#include <QTableWidget>
+#include <QLabel>
+#include <string>
+
+class StudentMainFrame : public QMainWindow {
+    Q_OBJECT
+
+public:
+    explicit StudentMainFrame(const std::string &studentId, QWidget *parent = nullptr);
+    ~StudentMainFrame() override = default;
+
+private:
+    std::string currentStudentId;
+    QTabWidget *tabWidget;
+
+    // Sekmeler
+    void setupProfileTab();
+    void setupGradesTab();
+    void setupCourseRegistrationTab();
+};
+
+#endif // STUDENTMAINFRAME_H
+
+--------------------------------------------------
+DOSYA: OBS_SYSTEM/src/gui/StudentMainFrame.cpp
+--------------------------------------------------
+#include "StudentMainFrame.h"
+#include <QVBoxLayout>
+#include <QWidget>
+#include <QHeaderView>
+
+StudentMainFrame::StudentMainFrame(const std::string &studentId, QWidget *parent)
+    : QMainWindow(parent), currentStudentId(studentId) {
+
+    setWindowTitle("Öğrenci Bilgi Sistemi - Öğrenci Paneli");
+    resize(800, 600);
+
+    tabWidget = new QTabWidget(this);
+    setCentralWidget(tabWidget);
+
+    // Sekmeleri oluştur ve ekle
+    setupProfileTab();
+    setupGradesTab();
+    setupCourseRegistrationTab();
+}
+
+void StudentMainFrame::setupProfileTab() {
+    QWidget *tab = new QWidget();
+    QVBoxLayout *layout = new QVBoxLayout(tab);
+
+    QLabel *info = new QLabel(QString("Giriş Yapan Öğrenci No: %1").arg(QString::fromStdString(currentStudentId)), tab);
+    layout->addWidget(info);
+    layout->addStretch();
+
+    tabWidget->addTab(tab, "Genel Bilgiler");
+}
+
+void StudentMainFrame::setupGradesTab() {
+    QWidget *tab = new QWidget();
+    QVBoxLayout *layout = new QVBoxLayout(tab);
+
+    // Not tablosu oluştur
+    QTableWidget *table = new QTableWidget(3, 4, tab); // 3 satır, 4 sütun
+    table->setHorizontalHeaderLabels({"Ders Kodu", "Ders Adı", "Vize", "Final"});
+    table->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+
+    // Örnek veri doldurma (Normalde GradeInformationService_Student'tan çekilir)
+    table->setItem(0, 0, new QTableWidgetItem("CENG201"));
+    table->setItem(0, 1, new QTableWidgetItem("Object-Oriented Programming"));
+    table->setItem(0, 2, new QTableWidgetItem("85"));
+    table->setItem(0, 3, new QTableWidgetItem("90"));
+
+    layout->addWidget(table);
+    tabWidget->addTab(tab, "Not Bilgisi");
+}
+
+void StudentMainFrame::setupCourseRegistrationTab() {
+    QWidget *tab = new QWidget();
+    QVBoxLayout *layout = new QVBoxLayout(tab);
+
+    QLabel *label = new QLabel("Ders kayıt dönemi aktif değildir.", tab);
+    layout->addWidget(label);
+
+    tabWidget->addTab(tab, "Ders Kayıt");
+}
+
+
+================================================================================
+5. FRAME'LER ARASI GEÇİŞ VE VERİ AKTARIMI (BEST PRACTICE)
+================================================================================
+
+Bir Frame'den diğerine geçerken öğrencinin/akademisyenin kim olduğunu aktarmak için 
+en sağlıklı yöntem, hedef Frame'in Constructor'ına (Yapıcı Metot) parametre geçmektir:
+
+Örnek:
+  // AuthFrame içinde:
+  std::string loggedInId = "23050111039";
+  StudentMainFrame *mainWindow = new StudentMainFrame(loggedInId);
+  mainWindow->show();
+  this->close();
+
+Bu sayede StudentMainFrame açıldığında servis katmanına `loggedInId` vererek 
+sadece o öğrencinin notlarını, derslerini çekebilir:
+  // StudentMainFrame içinde:
+  auto grades = gradeService.getGradesForStudent(currentStudentId);
+
+
+================================================================================
+6. QT DESIGNER (.ui) KULLANMAK İSTEYENLER İÇİN YOL HARİTASI
+================================================================================
+
+Eğer Qt Creator'da görsel tasarım (Drag & Drop) yapmak isterseniz:
+
+1. Qt Creator'da projenin üzerine sağ tık > Add New > Qt > Qt Designer Form Class seçin.
+2. Form Class adı olarak `AuthFrame` verin.
+3. Size 3 dosya üretecektir:
+   - `AuthFrame.h`       -> OBS_SYSTEM/include/gui/ içine taşınır.
+   - `AuthFrame.cpp`     -> OBS_SYSTEM/src/gui/ içine taşınır.
+   - `AuthFrame.ui`      -> OBS_SYSTEM/src/gui/ içine konulabilir.
+4. `.ui` dosyasına çift tıklayarak butonları, tabloları fare ile sürüklersiniz.
+5. Kod tarafında butonlara erişmek için:
+   ui->loginButton->text();
+   ui->usernameInput->text();
+   şeklinde `ui->` önekiyle erişirsiniz.
+6. `CMakeLists.txt`'de `CMAKE_AUTOUIC ON` açık olduğu için ekstra bir CMake ayarı 
+   gerekmez!
+
+
+================================================================================
+7. SIK YAPILAN HATALAR VE ALTIN KURALLAR
+================================================================================
+
+1. [Q_OBJECT Makrosu]:
+   Eğer bir sınıfta `signals:` veya `slots:` kullanacaksanız, sınıf tanımının 
+   en başına mutlaka `Q_OBJECT` yazmalısınız. Aksi takdirde derleyici "vtable bulunamadı" 
+   veya "undefined reference to moc_..." hatası verir.
+
+2. [Bellek Yönetimi (Memory Management)]:
+   Qt'de bir widget oluştururken `new QPushButton("Metin", this)` şeklinde `this` 
+   (parent) verirseniz, pencere kapandığında Qt tüm alt butonları otomatik bellekten 
+   temizler. `delete` yazmanıza gerek kalmaz.
+
+3. [Servis ve Katman Çağrıları]:
+   GUI sınıfları (Frame'ler) doğrudan `.txt` dosyalarını okumamalıdır!
+   - GUI -> Service / Layer çağırır (örn: `StudentLayer` veya `GradeService`)
+   - Service -> Storage katmanını çağırır (`GradeStorage`)
+   - Storage -> `grades.txt` dosyasını okur.
+   Bu sayede OOP mimariniz hocanın tam istediği şekilde katmanlı (layered) olur.
+
+================================================================================
