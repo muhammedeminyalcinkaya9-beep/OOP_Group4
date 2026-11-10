@@ -1,6 +1,6 @@
 # Öğrenci Bilgi Sistemi (OBS)
 
-'''
+'''text
 obs-system/
 │
 ├── CMakeLists.txt                    # Derleme yapılandırma dosyası (CMake)
