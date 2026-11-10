@@ -138,6 +138,7 @@ obs-system/
         ├── CourseStorage.cpp
         └── AttendanceStorage.cpp
 
+
 Bu proje, C++ ile geliştirilen Öğrenci Bilgi Sistemi (OBS) mimarisini içermektedir.
 
 ## Proje Yapısı
