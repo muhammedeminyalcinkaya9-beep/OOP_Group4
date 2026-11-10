@@ -3,7 +3,7 @@
 Bu proje, C++ ile geliştirilen Öğrenci Bilgi Sistemi (OBS) mimarisini içermektedir.
 
 Project Structure
-
+```text
 obs-system/
 │
 ├── CMakeLists.txt                         # Derleme yapılandırma dosyası (CMake)
@@ -143,6 +143,7 @@ obs-system/
         ├── GradeStorage.cpp
         ├── CourseStorage.cpp
         └── AttendanceStorage.cpp
+```
 
 ## Proje Yapısı
 
