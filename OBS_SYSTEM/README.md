@@ -1,44 +1,48 @@
-# Öğrenci Bilgi Sistemi (OBS)
+Öğrenci Bilgi Sistemi (OBS)
 
-'''text
+Bu proje, C++ ile geliştirilen Öğrenci Bilgi Sistemi (OBS) mimarisini içermektedir.
+
+Project Structure
+
 obs-system/
 │
-├── CMakeLists.txt                    # Derleme yapılandırma dosyası (CMake)
-├── README.md                         # Proje dokümantasyonu ve açıklama
+├── CMakeLists.txt                         # Derleme yapılandırma dosyası (CMake)
+├── README.md                              # Proje dokümantasyonu ve açıklama
 │
-├── data/                             # Kalıcı .txt veri depoları
-│   ├── users.txt                     # Kullanıcı kimlik verileri
-│   ├── grades.txt                    # Not kayıtları
-│   ├── courses.txt                   # Ders listesi ve dönem bilgileri
-│   ├── enrollments.txt               # Ders seçimleri ve onay kayıtları
-│   └── attendance.txt                # Devamsızlık kayıtları
+├── data/                                  # Kalıcı .txt veri depoları
+│   ├── users.txt                          # Kullanıcı kimlik verileri
+│   ├── grades.txt                         # Not kayıtları
+│   ├── courses.txt                        # Ders listesi ve dönem bilgileri
+│   ├── enrollments.txt                    # Ders seçimleri ve onay kayıtları
+│   └── attendance.txt                     # Devamsızlık kayıtları
 │
-├── include/                          # Başlık dosyaları (.h)
+├── include/                               # Başlık dosyaları (.h)
 │   │
-│   ├── users/                        # 1. Kullanıcı Modelleri
+│   ├── users/                             # 1. Kullanıcı Modelleri
 │   │   ├── User.h
 │   │   ├── Student.h
 │   │   └── Academician.h
 │   │
-│   ├── gui/                          # 2. GUI Arayüz Katmanı
+│   ├── gui/                               # 2. GUI Arayüz Katmanı
 │   │   ├── AuthFrame.h
 │   │   ├── StudentMainFrame.h
 │   │   └── AcademicianMainFrame.h
 │   │
-│   ├── auth/                         # 3. Kimlik Doğrulama Katmanı
+│   ├── auth/                              # 3. Kimlik Doğrulama Katmanı
 │   │   └── AuthenticationLayer.h
 │   │
-│   ├── layers/                       # 4. Katmanlar (Layers)
+│   ├── layers/                            # 4. Katmanlar (Layers)
 │   │   ├── StudentLayer.h
 │   │   └── AcademicianLayer.h
 │   │
-│   ├── services/                     # 5. İş Mantığı Servisleri
+│   ├── services/                          # 5. İş Mantığı Servisleri
+│   │   │
 │   │   ├── student/
-│   │   │   ├── GeneralOperationsService_Student.h    # Ana Servis
-│   │   │   ├── CourseAndSemesterService_Student.h    # Ana Servis
-│   │   │   ├── UserService_Student.h                 # Ana Servis
+│   │   │   ├── GeneralOperationsService_Student.h       # Ana Servis
+│   │   │   ├── CourseAndSemesterService_Student.h       # Ana Servis
+│   │   │   ├── UserService_Student.h                    # Ana Servis
 │   │   │   │
-│   │   │   ├── GeneralInformationService_Student.h   # Alt Servisler
+│   │   │   ├── GeneralInformationService_Student.h      # Alt Servisler
 │   │   │   ├── AcademicCalendarService_Student.h
 │   │   │   ├── AdvisorInformationService_Student.h
 │   │   │   ├── ExamScheduleService_Student.h
@@ -52,11 +56,11 @@ obs-system/
 │   │   │   └── TodoListService_Student.h
 │   │   │
 │   │   └── academician/
-│   │       ├── GeneralOperationsService_Academician.h # Ana Servis
-│   │       ├── CourseAndSemesterService_Academician.h # Ana Servis
-│   │       ├── UserService_Academician.h              # Ana Servis
+│   │       ├── GeneralOperationsService_Academician.h   # Ana Servis
+│   │       ├── CourseAndSemesterService_Academician.h   # Ana Servis
+│   │       ├── UserService_Academician.h                # Ana Servis
 │   │       │
-│   │       ├── GeneralInformationService_Academician.h # Alt Servisler
+│   │       ├── GeneralInformationService_Academician.h  # Alt Servisler
 │   │       ├── AcademicCalendarService_Academician.h
 │   │       ├── AdvisorInformationService_Academician.h
 │   │       ├── ExamScheduleService_Academician.h
@@ -69,14 +73,15 @@ obs-system/
 │   │       ├── PasswordChangeService_Academician.h
 │   │       └── TodoListService_Academician.h
 │   │
-│   └── storage/                      # 6. Veri Depolama Katmanı
+│   └── storage/                           # 6. Veri Depolama Katmanı
 │       ├── DataStorageManager.h
 │       ├── UserStorage.h
 │       ├── GradeStorage.h
 │       ├── CourseStorage.h
 │       └── AttendanceStorage.h
 │
-└── src/                              # Kaynak kod dosyaları (.cpp)
+└── src/                                   # Kaynak kod dosyaları (.cpp)
+    │
     ├── main.cpp
     │
     ├── users/
@@ -97,6 +102,7 @@ obs-system/
     │   └── AcademicianLayer.cpp
     │
     ├── services/
+    │   │
     │   ├── student/
     │   │   ├── GeneralOperationsService_Student.cpp
     │   │   ├── CourseAndSemesterService_Student.cpp
@@ -137,9 +143,6 @@ obs-system/
         ├── GradeStorage.cpp
         ├── CourseStorage.cpp
         └── AttendanceStorage.cpp
-
-'''
-Bu proje, C++ ile geliştirilen Öğrenci Bilgi Sistemi (OBS) mimarisini içermektedir.
 
 ## Proje Yapısı
 
