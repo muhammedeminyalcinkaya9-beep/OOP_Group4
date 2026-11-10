@@ -1,0 +1,204 @@
+classDiagram
+    %% ==========================================
+    %% ÜST KATMAN: KULLANICI & KİMLİK DOĞRULAMA
+    %% ==========================================
+    class User {
+        -int userId
+        -String username
+        -String password
+        +getUserId() : int
+        +getUsername() : String
+    }
+
+    class Student {
+        -String studentNo
+        -String faculty
+        -double gpa
+        +getStudentNo() : String
+    }
+
+    class Academician {
+        -String academicianNo
+        -String title
+        -String faculty
+        +getAcademicianNo() : String
+    }
+
+    class AuthFrame {
+        <<GUI Frame>>
+        -String selectedRole
+        +selectRole(String role)
+        +showLoginCard()
+        +onLoginButtonClick()
+    }
+
+    class AuthenticationLayer {
+        -DataStorageManager storage
+        +login(String id, String pass, int captcha) : bool
+        +hashPassword(String raw) : String
+    }
+
+    User <|-- Student
+    User <|-- Academician
+    Student ..> AuthenticationLayer : authenticates
+    Academician ..> AuthenticationLayer : authenticates
+    AuthFrame ..> AuthenticationLayer : calls
+
+    %% ==========================================
+    %% ARAYÜZ VE YÖNLENDİRİCİ (FACADE) KATMANI
+    %% ==========================================
+    class StudentMainFrame {
+        <<GUI Frame>>
+        +initDashboardCards()
+    }
+    class StudentLayer {
+        <<Facade>>
+    }
+    StudentMainFrame ..> StudentLayer : uses
+    AuthenticationLayer --> StudentMainFrame : opens
+
+    class AcademicianMainFrame {
+        <<GUI Frame>>
+        +initDashboardCards()
+    }
+    class AcademicianLayer {
+        <<Facade>>
+    }
+    AcademicianMainFrame ..> AcademicianLayer : uses
+    AuthenticationLayer --> AcademicianMainFrame : opens
+
+
+    %% ==========================================
+    %% ÖĞRENCİ ANA VE ALT SERVİSLERİ
+    %% ==========================================
+    class GeneralOperationsService_Student { <<Main Service>> }
+    class CourseAndSemesterService_Student { <<Main Service>> }
+    class UserService_Student { <<Main Service>> }
+
+    StudentLayer --> GeneralOperationsService_Student
+    StudentLayer --> CourseAndSemesterService_Student
+    StudentLayer --> UserService_Student
+
+    class GeneralInformationService_Student { +viewGeneralInfo() }
+    class AcademicCalendarService_Student { +viewAcademicCalendar() }
+    class AdvisorInformationService_Student { +viewAdvisorInfo() }
+    class ExamScheduleService_Student { +viewExamSchedule() }
+    class ScheduleService_Student { +viewCourseSchedule() }
+    
+    class GradeInformationService_Student { +viewGrades() }
+    class CourseRegistrationService_Student { +registerCourse() }
+    class SemesterGpaService_Student { +viewSemesterGPA() }
+    class TranscriptService_Student { +viewTranscript() }
+    class AttendanceService_Student { +viewAttendance() }
+    
+    class PasswordChangeService_Student { +changePassword() }
+    class TodoListService_Student { +viewTodoList() }
+
+    GeneralOperationsService_Student --> GeneralInformationService_Student
+    GeneralOperationsService_Student --> AcademicCalendarService_Student
+    GeneralOperationsService_Student --> AdvisorInformationService_Student
+    GeneralOperationsService_Student --> ExamScheduleService_Student
+    GeneralOperationsService_Student --> ScheduleService_Student
+
+    CourseAndSemesterService_Student --> GradeInformationService_Student
+    CourseAndSemesterService_Student --> CourseRegistrationService_Student
+    CourseAndSemesterService_Student --> SemesterGpaService_Student
+    CourseAndSemesterService_Student --> TranscriptService_Student
+    CourseAndSemesterService_Student --> AttendanceService_Student
+
+    UserService_Student --> PasswordChangeService_Student
+    UserService_Student --> TodoListService_Student
+
+
+    %% ==========================================
+    %% AKADEMİSYEN ANA VE ALT SERVİSLERİ
+    %% ==========================================
+    class GeneralOperationsService_Academician { <<Main Service>> }
+    class CourseAndSemesterService_Academician { <<Main Service>> }
+    class UserService_Academician { <<Main Service>> }
+
+    AcademicianLayer --> GeneralOperationsService_Academician
+    AcademicianLayer --> CourseAndSemesterService_Academician
+    AcademicianLayer --> UserService_Academician
+
+    class GeneralInformationService_Academician { +viewGeneralInfo() }
+    class AcademicCalendarService_Academician { +viewAcademicCalendar() }
+    class AdvisorInformationService_Academician { +viewAdvisees() }
+    class ExamScheduleService_Academician { +viewExamSchedule() }
+    class ScheduleService_Academician { +viewCourseSchedule() }
+    
+    class GradeService_Academician { +enterGrades() }
+    class CourseRegistrationService_Academician { +approveCourseRegistration() }
+    class AgnoService_Academician { +viewStudentAGNO() }
+    class TranscriptService_Academician { +viewStudentTranscript() }
+    class AttendanceService_Academician { +recordAttendance() }
+    
+    class PasswordChangeService_Academician { +changePassword() }
+    class TodoListService_Academician { +viewTodoList() }
+
+    GeneralOperationsService_Academician --> GeneralInformationService_Academician
+    GeneralOperationsService_Academician --> AcademicCalendarService_Academician
+    GeneralOperationsService_Academician --> AdvisorInformationService_Academician
+    GeneralOperationsService_Academician --> ExamScheduleService_Academician
+    GeneralOperationsService_Academician --> ScheduleService_Academician
+
+    CourseAndSemesterService_Academician --> GradeService_Academician
+    CourseAndSemesterService_Academician --> CourseRegistrationService_Academician
+    CourseAndSemesterService_Academician --> AgnoService_Academician
+    CourseAndSemesterService_Academician --> TranscriptService_Academician
+    CourseAndSemesterService_Academician --> AttendanceService_Academician
+
+    UserService_Academician --> PasswordChangeService_Academician
+    UserService_Academician --> TodoListService_Academician
+
+
+    %% ==========================================
+    %% VERİ KATMANI (DATA LAYER) VE BAĞLANTILARI
+    %% ==========================================
+    class DataStorageManager {
+        <<Storage Facade>>
+        +users() : UserStorage&
+        +grades() : GradeStorage&
+        +courses() : CourseStorage&
+        +attendance() : AttendanceStorage&
+    }
+
+    class UserStorage { <<users.txt>> }
+    class GradeStorage { <<grades.txt>> }
+    class CourseStorage { <<courses.txt>> }
+    class AttendanceStorage { <<attendance.txt>> }
+
+    DataStorageManager *-- UserStorage
+    DataStorageManager *-- GradeStorage
+    DataStorageManager *-- CourseStorage
+    DataStorageManager *-- AttendanceStorage
+
+    AuthenticationLayer ..> DataStorageManager : uses
+
+    %% Öğrenci Alt Servislerinin Veri Katmanına Bağlanması
+    GeneralInformationService_Student ..> DataStorageManager : uses
+    AcademicCalendarService_Student ..> DataStorageManager : uses
+    AdvisorInformationService_Student ..> DataStorageManager : uses
+    ExamScheduleService_Student ..> DataStorageManager : uses
+    ScheduleService_Student ..> DataStorageManager : uses
+    GradeInformationService_Student ..> DataStorageManager : uses
+    CourseRegistrationService_Student ..> DataStorageManager : uses
+    SemesterGpaService_Student ..> DataStorageManager : uses
+    TranscriptService_Student ..> DataStorageManager : uses
+    AttendanceService_Student ..> DataStorageManager : uses
+    PasswordChangeService_Student ..> DataStorageManager : uses
+    TodoListService_Student ..> DataStorageManager : uses
+
+    %% Akademisyen Alt Servislerinin Veri Katmanına Bağlanması
+    GeneralInformationService_Academician ..> DataStorageManager : uses
+    AcademicCalendarService_Academician ..> DataStorageManager : uses
+    AdvisorInformationService_Academician ..> DataStorageManager : uses
+    ExamScheduleService_Academician ..> DataStorageManager : uses
+    ScheduleService_Academician ..> DataStorageManager : uses
+    GradeService_Academician ..> DataStorageManager : uses
+    CourseRegistrationService_Academician ..> DataStorageManager : uses
+    AgnoService_Academician ..> DataStorageManager : uses
+    TranscriptService_Academician ..> DataStorageManager : uses
+    AttendanceService_Academician ..> DataStorageManager : uses
+    PasswordChangeService_Academician ..> DataStorageManager : uses
+    TodoListService_Academician ..> DataStorageManager : uses
