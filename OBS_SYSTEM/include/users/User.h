@@ -12,6 +12,11 @@ private:
 public:
 	User();
 	~User();
+	
+	int getId() const;
+	std::string getName() const;
+	std::string getEmail() const;
 };
+
 
 #endif // USER_H
