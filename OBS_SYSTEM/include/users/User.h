@@ -11,6 +11,7 @@ private:
 	
 public:
 	User();
+	User(int userId, std::string userName, std::string userEmail);
 	~User();
 	
 	int getId() const;

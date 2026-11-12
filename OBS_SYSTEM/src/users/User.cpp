@@ -5,6 +5,11 @@ User::User() {
 	name = "";
 	email = "";
 }
+User::User(int userId, std::string userName, std::string userEmail) {
+	id = userId;
+	name = userName;
+	email = userEmail;
+}
 
 User::~User() {
 }

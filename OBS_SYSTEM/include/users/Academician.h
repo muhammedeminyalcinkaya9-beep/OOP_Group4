@@ -9,6 +9,8 @@ private:
 	
 public:
 	Academician();
+	Academician(int userId, std::string userName,
+				std::string userEmail, std::string newDepartment);
 	~Academician();
 	
 	void setDepartment(std::string newDepartment);
