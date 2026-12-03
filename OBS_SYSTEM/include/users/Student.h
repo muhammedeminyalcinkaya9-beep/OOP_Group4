@@ -9,7 +9,9 @@ private:
 	
 public:
 	Student();
-	~Student();
+    Student(int userId, std::string userName,
+            std::string userEmail, std::string number);
+    ~Student();
 	
 	void setStudentNumber(std::string number);
 	std::string getStudentNumber() const;

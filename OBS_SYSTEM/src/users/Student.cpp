@@ -3,6 +3,11 @@
 Student::Student() {
 	studentNumber = "";
 }
+Student::Student(int userId, std::string userName,
+                  std::string userEmail, std::string number)
+     : User(userId, userName, userEmail) {
+     studentNumber = number;
+ }
 
 Student::~Student() {
 }
