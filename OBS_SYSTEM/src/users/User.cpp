@@ -24,3 +24,14 @@ std::string User::getName() const {
 std::string User::getEmail() const {
 	return email;
 }
+void User::setId(int userId) {
+    id = userId;
+}
+
+void User::setName(std::string userName) {
+    name = userName;
+}
+
+void User::setEmail(std::string userEmail) {
+    email = userEmail;
+}

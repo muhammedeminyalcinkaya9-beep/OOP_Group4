@@ -1,0 +1,11 @@
+
+# USER DATA FILE
+# Each line represents one user.
+# Format: ID|NAME|EMAIL
+# Example:
+# 1|Ali|ali@example.com
+# 2|Ayse|ayse@example.com
+
+1|Ali|ali@example.com
+2|Ayse|ayse@example.com
+

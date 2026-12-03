@@ -16,7 +16,11 @@ public:
 	
 	int getId() const;
 	std::string getName() const;
-	std::string getEmail() const;
+    std::string getEmail() const;
+    void setId(int userId);
+    void setName(std::string userName);
+    void setEmail(std::string userEmail);
+
 };
 
 

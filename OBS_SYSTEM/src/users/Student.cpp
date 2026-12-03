@@ -13,7 +13,7 @@ Student::~Student() {
 }
 
 void Student::setStudentNumber(std::string number) {
-	studentNumber = number;
+    studentNumber = number;
 }
 
 std::string Student::getStudentNumber() const {
