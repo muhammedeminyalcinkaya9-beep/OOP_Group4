@@ -3,70 +3,104 @@ classDiagram
     %% ÜST KATMAN: KULLANICI & KİMLİK DOĞRULAMA
     %% ==========================================
     class User {
-        -int userId
-        -String username
-        -String password
-        +getUserId() : int
-        +getUsername() : String
+        <<Abstract>>
+        #String userId
+        #String role
+        #String password
+        #String fullName
+        #String department
+        +getUserId() String
+        +getFullName() String
+        +getDepartment() String
+        +getRoleName()* String
     }
 
     class Student {
-        -String studentNo
-        -String faculty
+        -String advisorId
         -double gpa
-        +getStudentNo() : String
+        +getAdvisorId() String
+        +getGpa() double
+        +getRoleName() String
     }
 
     class Academician {
-        -String academicianNo
         -String title
-        -String faculty
-        +getAcademicianNo() : String
+        +getTitle() String
+        +getRoleName() String
+    }
+
+    class FrameCaller {
+        <<GUI Navigation>>
+        +showHome()
+        +showStudentLogin()
+        +showAcademicianLogin()
+        +showStudentDashboard()
+        +showAcademicianDashboard()
     }
 
     class AuthFrame {
         <<GUI Frame>>
-        -String selectedRole
+        -FrameCaller frameCaller
+        -AuthenticationLayer authLayer
         +selectRole(String role)
-        +showLoginCard()
-        +onLoginButtonClick()
+        +onLoginButtonClick(String userId, String password)
+        +goBack()
+        +logout()
     }
 
     class AuthenticationLayer {
         -DataStorageManager storage
-        +login(String id, String pass, int captcha) : bool
-        +hashPassword(String raw) : String
+        +login(String userId, String password, String role) bool
+        +hashPassword(String raw) String
     }
 
     User <|-- Student
     User <|-- Academician
     Student ..> AuthenticationLayer : authenticates
     Academician ..> AuthenticationLayer : authenticates
-    AuthFrame ..> AuthenticationLayer : calls
+    AuthFrame --> FrameCaller : navigates
+    AuthFrame --> AuthenticationLayer : calls
 
     %% ==========================================
     %% ARAYÜZ VE YÖNLENDİRİCİ (FACADE) KATMANI
     %% ==========================================
     class StudentMainFrame {
         <<GUI Frame>>
-        +initDashboardCards()
+        -AuthFrame authFrame
+        -StudentLayer studentLayer
+        +onMenuSelected(String menuName)
+        +onLogoutClicked()
     }
+
     class StudentLayer {
         <<Facade>>
+        -GeneralOperationsService_Student generalOps
+        -CourseAndSemesterService_Student courseOps
+        -UserService_Student userOps
     }
-    StudentMainFrame ..> StudentLayer : uses
-    AuthenticationLayer --> StudentMainFrame : opens
+
+    StudentMainFrame --> AuthFrame : logout
+    StudentMainFrame --> StudentLayer : uses
+    FrameCaller --> StudentMainFrame : opens
 
     class AcademicianMainFrame {
         <<GUI Frame>>
-        +initDashboardCards()
+        -AuthFrame authFrame
+        -AcademicianLayer academicianLayer
+        +onMenuSelected(String menuName)
+        +onLogoutClicked()
     }
+
     class AcademicianLayer {
         <<Facade>>
+        -GeneralOperationsService_Academician generalOps
+        -CourseAndSemesterService_Academician courseOps
+        -UserService_Academician userOps
     }
-    AcademicianMainFrame ..> AcademicianLayer : uses
-    AuthenticationLayer --> AcademicianMainFrame : opens
 
+    AcademicianMainFrame --> AuthFrame : logout
+    AcademicianMainFrame --> AcademicianLayer : uses
+    FrameCaller --> AcademicianMainFrame : opens
 
     %% ==========================================
     %% ÖĞRENCİ ANA VE ALT SERVİSLERİ
@@ -84,13 +118,13 @@ classDiagram
     class AdvisorInformationService_Student { +viewAdvisorInfo() }
     class ExamScheduleService_Student { +viewExamSchedule() }
     class ScheduleService_Student { +viewCourseSchedule() }
-    
+
     class GradeInformationService_Student { +viewGrades() }
     class CourseRegistrationService_Student { +registerCourse() }
     class SemesterGpaService_Student { +viewSemesterGPA() }
     class TranscriptService_Student { +viewTranscript() }
     class AttendanceService_Student { +viewAttendance() }
-    
+
     class PasswordChangeService_Student { +changePassword() }
     class TodoListService_Student { +viewTodoList() }
 
@@ -109,7 +143,6 @@ classDiagram
     UserService_Student --> PasswordChangeService_Student
     UserService_Student --> TodoListService_Student
 
-
     %% ==========================================
     %% AKADEMİSYEN ANA VE ALT SERVİSLERİ
     %% ==========================================
@@ -126,13 +159,13 @@ classDiagram
     class AdvisorInformationService_Academician { +viewAdvisees() }
     class ExamScheduleService_Academician { +viewExamSchedule() }
     class ScheduleService_Academician { +viewCourseSchedule() }
-    
+
     class GradeService_Academician { +enterGrades() }
     class CourseRegistrationService_Academician { +approveCourseRegistration() }
     class AgnoService_Academician { +viewStudentAGNO() }
     class TranscriptService_Academician { +viewStudentTranscript() }
     class AttendanceService_Academician { +recordAttendance() }
-    
+
     class PasswordChangeService_Academician { +changePassword() }
     class TodoListService_Academician { +viewTodoList() }
 
@@ -151,31 +184,35 @@ classDiagram
     UserService_Academician --> PasswordChangeService_Academician
     UserService_Academician --> TodoListService_Academician
 
-
     %% ==========================================
-    %% VERİ KATMANI (DATA LAYER) VE BAĞLANTILARI
+    %% VERİ KATMANI (DATA STORAGE & TXT DOSYALARI)
     %% ==========================================
     class DataStorageManager {
-        <<Storage Facade>>
-        +users() : UserStorage&
-        +grades() : GradeStorage&
-        +courses() : CourseStorage&
-        +attendance() : AttendanceStorage&
+        <<Storage Manager>>
+        +loadAll()
+        +findUserById(String userId) User
+        +getCourses()
+        +getEnrollments(String studentId)
+        +getGrades(String studentId)
+        +setGrade(String courseCode, String examType, String studentId, double score)
+        +getAttendance(String studentId)
+        +setAttendance(String courseCode, String studentId, int count)
     }
 
-    class UserStorage { <<users.txt>> }
-    class GradeStorage { <<grades.txt>> }
-    class CourseStorage { <<courses.txt>> }
-    class AttendanceStorage { <<attendance.txt>> }
+    class UsersTxt["users.txt"] { <<TXT File>> }
+    class CoursesTxt["courses.txt"] { <<TXT File>> }
+    class EnrollmentsTxt["enrollments.txt"] { <<TXT File>> }
+    class GradesTxt["grades.txt"] { <<TXT File>> }
+    class AttendanceTxt["attendance.txt"] { <<TXT File>> }
 
-    DataStorageManager *-- UserStorage
-    DataStorageManager *-- GradeStorage
-    DataStorageManager *-- CourseStorage
-    DataStorageManager *-- AttendanceStorage
+    DataStorageManager ..> UsersTxt : reads / writes
+    DataStorageManager ..> CoursesTxt : reads / writes
+    DataStorageManager ..> EnrollmentsTxt : reads / writes
+    DataStorageManager ..> GradesTxt : reads / writes
+    DataStorageManager ..> AttendanceTxt : reads / writes
 
     AuthenticationLayer ..> DataStorageManager : uses
 
-    %% Öğrenci Alt Servislerinin Veri Katmanına Bağlanması
     GeneralInformationService_Student ..> DataStorageManager : uses
     AcademicCalendarService_Student ..> DataStorageManager : uses
     AdvisorInformationService_Student ..> DataStorageManager : uses
@@ -189,7 +226,6 @@ classDiagram
     PasswordChangeService_Student ..> DataStorageManager : uses
     TodoListService_Student ..> DataStorageManager : uses
 
-    %% Akademisyen Alt Servislerinin Veri Katmanına Bağlanması
     GeneralInformationService_Academician ..> DataStorageManager : uses
     AcademicCalendarService_Academician ..> DataStorageManager : uses
     AdvisorInformationService_Academician ..> DataStorageManager : uses

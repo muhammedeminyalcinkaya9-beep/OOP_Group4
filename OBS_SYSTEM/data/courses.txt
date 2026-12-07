@@ -1,0 +1,7 @@
+dersKodu|dersAdi|kredi|kontenjan|akademisyenid|onKosul
+On kosul yoksa: NONE | Birden fazla on kosul varsa virgul ile: CENG113,MATH104
+CENG113|Introduction to Programming|5|40|1001|NONE
+CENG114|Object Oriented Programming|5|40|1001|CENG113
+MATH104|Calculus II|6|50|1002|NONE
+CENG203|Data Structures|5|35|1001|CENG114
+CENG207|Discrete Mathematics|4|35|1002|MATH104,math102
