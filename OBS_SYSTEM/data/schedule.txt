@@ -1,0 +1,6 @@
+# Format: dersKodu|gun|saat|derslik
+CENG113|Pazartesi|09:00-11:50|D-102
+CENG114|Sali|13:00-15:50|D-103
+MATH104|Carsamba|09:00-11:50|Amfi-1
+CENG203|Persembe|10:00-12:50|B-201
+CENG207|Cuma|13:30-16:20|B-204

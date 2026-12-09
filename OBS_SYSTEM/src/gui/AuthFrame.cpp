@@ -1,8 +1,19 @@
 #include "AuthFrame.h"
 
-AuthFrame::AuthFrame(FrameCaller& frameCaller, QObject* parent)
+AuthFrame::AuthFrame(FrameCaller& frameCaller,
+                     DataStorageManager& dtm,
+                     StudentMainFrame& studentFrame,
+                     AcademicianMainFrame& academicianFrame,
+                     QObject* parent)
     : QObject(parent),
-      m_frameCaller(frameCaller) {}
+      m_frameCaller(frameCaller),
+      m_studentFrame(studentFrame),
+      m_academicianFrame(academicianFrame),
+      m_authLayer(dtm) {
+    // MainFrame'lerde cikis istenince ana menuye don
+    connect(&m_studentFrame, &StudentMainFrame::logoutRequested, this, &AuthFrame::logout);
+    connect(&m_academicianFrame, &AcademicianMainFrame::logoutRequested, this, &AuthFrame::logout);
+}
 
 QString AuthFrame::selectedRole() const { return m_selectedRole; }
 QString AuthFrame::currentUserId() const { return m_currentUserId; }
@@ -36,14 +47,30 @@ void AuthFrame::onLoginButtonClick(const QString& userId, const QString& passwor
         return;
     }
 
-    // TODO: m_authLayer.login(trimmedId.toStdString(), password.toStdString(), ...) ile doğrulama eklenecek
-    setErrorMessage("");
-    m_currentUserId = trimmedId;
-    emit currentUserIdChanged();
+    const std::string id = trimmedId.toStdString();
+    const std::string pass = password.toStdString();
 
     if (m_selectedRole == "student") {
+        std::unique_ptr<Student> student = m_authLayer.loginStudent(id, pass);
+        if (!student) {
+            setErrorMessage("Numara veya şifre hatalı.");
+            return;
+        }
+        setErrorMessage("");
+        m_currentUserId = trimmedId;
+        emit currentUserIdChanged();
+        m_studentFrame.openSession(std::move(student));
         m_frameCaller.showStudentDashboard();
     } else if (m_selectedRole == "academician") {
+        std::unique_ptr<Academician> academician = m_authLayer.loginAcademician(id, pass);
+        if (!academician) {
+            setErrorMessage("Sicil no veya şifre hatalı.");
+            return;
+        }
+        setErrorMessage("");
+        m_currentUserId = trimmedId;
+        emit currentUserIdChanged();
+        m_academicianFrame.openSession(std::move(academician));
         m_frameCaller.showAcademicianDashboard();
     }
 }

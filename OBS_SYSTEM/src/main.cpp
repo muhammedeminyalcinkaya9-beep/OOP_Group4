@@ -4,6 +4,7 @@
 #include <QQuickStyle>
 
 #include "FrameCaller.h"
+#include "DataStorageManager.h"
 #include "AuthFrame.h"
 #include "StudentMainFrame.h"
 #include "AcademicianMainFrame.h"
@@ -17,9 +18,10 @@ int main(int argc, char *argv[])
     QQmlApplicationEngine engine;
 
     FrameCaller frameCaller;
-    AuthFrame authFrame(frameCaller);
-    StudentMainFrame studentFrame(authFrame);
-    AcademicianMainFrame academicianFrame(authFrame);
+    DataStorageManager dataStorageManager;
+    StudentMainFrame studentFrame;
+    AcademicianMainFrame academicianFrame;
+    AuthFrame authFrame(frameCaller, dataStorageManager, studentFrame, academicianFrame);
 
     engine.rootContext()->setContextProperty("frameCaller", &frameCaller);
     engine.rootContext()->setContextProperty("authFrame", &authFrame);

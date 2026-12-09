@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>OOP Group 4 – OBS CRC Cards (Project Stage 3)</title>
+<style>
+  :root {
+    --primary: #1e3a5f;
+    --primary-light: #eef3f9;
+    --border: #334155;
+    --muted: #64748b;
+    --bg: #f8fafc;
+    --card-bg: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: #0f172a;
+    margin: 0;
+    padding: 28px;
+    line-height: 1.45;
+  }
+  .page-header {
+    max-width: 1120px;
+    margin: 0 auto 28px auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    border-bottom: 3px solid var(--primary);
+    padding-bottom: 14px;
+  }
+  .page-header h1 { margin: 0; font-size: 24px; color: var(--primary); }
+  .page-header p { margin: 4px 0 0 0; color: var(--muted); font-size: 14px; }
+  .print-btn {
+    background: var(--primary); color: #fff; border: none;
+    padding: 10px 18px; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .print-btn:hover { background: #162c48; }
+  .container { max-width: 1120px; margin: 0 auto; }
+  .section-title {
+    margin: 30px 0 14px 0; font-size: 18px; color: var(--primary);
+    border-left: 5px solid var(--primary); padding-left: 10px; page-break-after: avoid;
+  }
+  .card-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  .crc-card {
+    background: var(--card-bg); border: 2px solid var(--border); border-radius: 6px;
+    overflow: hidden; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    break-inside: avoid; page-break-inside: avoid; display: flex; flex-direction: column;
+  }
+  .crc-header {
+    background: var(--primary); color: #ffffff; padding: 10px 14px;
+    display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+  }
+  .crc-title { font-weight: 700; font-size: 14.5px; word-break: break-word; }
+  .crc-badge {
+    font-size: 11px; background: rgba(255,255,255,0.18);
+    padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+  }
+  .crc-meta {
+    background: var(--primary-light); border-bottom: 1px solid #cbd5e1;
+    padding: 5px 14px; font-size: 11.5px; color: #334155;
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  }
+  .crc-body { display: grid; grid-template-columns: 1.65fr 1fr; flex: 1; }
+  .crc-col { padding: 10px 12px 12px 12px; }
+  .crc-col:first-child { border-right: 1.5px solid var(--border); }
+  .crc-col-header {
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--primary); border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; margin-bottom: 8px;
+  }
+  .crc-col ul { margin: 0; padding-left: 16px; font-size: 12.5px; }
+  .crc-col li { margin-bottom: 5px; }
+  .collab-list { list-style: none; padding-left: 0 !important; }
+  .collab-list li {
+    background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 4px;
+    padding: 2px 7px; margin-bottom: 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px; word-break: break-word;
+  }
+  @media (max-width: 820px) { .card-grid { grid-template-columns: 1fr; } }
+  @media print {
+    body { background: #fff; padding: 10mm; }
+    .print-btn { display: none; }
+    .crc-card { box-shadow: none; }
+    .card-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .crc-header, .crc-meta, .collab-list li { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+  <div class="page-header">
+    <div>
+      <h1>CRC Cards – Student Information System (OBS)</h1>
+      <p>Ankara Yıldırım Beyazıt University • CENG 201 Object-Oriented Programming • Group 4 (41 Classes)</p>
+    </div>
+    <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+  <div class="container">
+
+    <h2 class="section-title">1. User Models &amp; Authentication Layer</h2>
+    <div class="card-grid">
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">1. User</span>
+          <span class="crc-badge">&laquo;Abstract Base Class&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> None</span>
+          <span><strong>Subclasses:</strong> Student, Academician</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Knows common user identity attributes stored in users.txt (role, userId as string, password, fullName, department).</li>
+            <li>Provides controlled access to user ID, role, full name, and department.</li>
+            <li>Defines polymorphic interface for role identification and user details (getRoleName, printDetails).</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>Student</li>
+            <li>Academician</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">2. Student</span>
+          <span class="crc-badge">&laquo;Entity / Model&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> User</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Knows student-specific attributes (advisorId from users.txt and calculated GPA).</li>
+            <li>Provides access to advisor ID, enrolled/completed courses, and GPA.</li>
+            <li>Overrides polymorphic User methods to report STUDENT role and profile details.</li>
+            <li>Initiates authentication requests through AuthenticationLayer.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>User</li>
+            <li>AuthenticationLayer</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">3. Academician</span>
+          <span class="crc-badge">&laquo;Entity / Model&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> User</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Knows academician-specific attributes (academician ID, full name with academic title, department).</li>
+            <li>Provides access to academician details and assigned courses/advisees.</li>
+            <li>Overrides polymorphic User methods to report ACADEMICIAN role and profile details.</li>
+            <li>Initiates authentication requests through AuthenticationLayer.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>User</li>
+            <li>AuthenticationLayer</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">4. AuthenticationLayer</span>
+          <span class="crc-badge">&laquo;Security / Auth Controller&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> None</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Validates user credentials (userId, password, and selected role) against stored records.</li>
+            <li>Hashes/verifies passwords before authentication comparison.</li>
+            <li>Retrieves user records through DataStorageManager (users.txt) and returns authentication outcome to AuthFrame.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>DataStorageManager</li>
+            <li>User</li>
+            <li>Student</li>
+            <li>Academician</li>
+            <li>AuthFrame</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <h2 class="section-title">2. GUI &amp; Navigation Layer</h2>
+    <div class="card-grid">
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">5. FrameCaller</span>
+          <span class="crc-badge">&laquo;GUI Navigation Controller&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> QObject</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Tracks the active page state (m_currentPage) exposed as a Q_PROPERTY to QML.</li>
+            <li>Manages page transitions: showHome, showStudentLogin, showAcademicianLogin, showStudentDashboard, showAcademicianDashboard.</li>
+            <li>Emits currentPageChanged signal to keep Main.qml synchronized.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>AuthFrame</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">6. AuthFrame</span>
+          <span class="crc-badge">&laquo;GUI Controller / Frame&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> QObject</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Manages selectedRole, currentUserId, and errorMessage state exposed to QML login screens.</li>
+            <li>Handles role selection (selectRole), login submission (onLoginButtonClick(userId, password)), back navigation (goBack), and session sign-out (logout).</li>
+            <li>Delegates credential verification to AuthenticationLayer and triggers page navigation via FrameCaller.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>FrameCaller</li>
+            <li>AuthenticationLayer</li>
+            <li>StudentMainFrame</li>
+            <li>AcademicianMainFrame</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">7. StudentMainFrame</span>
+          <span class="crc-badge">&laquo;GUI Controller / Frame&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> QObject</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Manages activeMenu and contentText properties bound to StudentDashboard.qml.</li>
+            <li>Handles sidebar menu selections (onMenuSelected) and delegates student requests to StudentLayer.</li>
+            <li>Handles logout action (onLogoutClicked) by resetting dashboard state and invoking AuthFrame::logout.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>AuthFrame</li>
+            <li>StudentLayer</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">8. AcademicianMainFrame</span>
+          <span class="crc-badge">&laquo;GUI Controller / Frame&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> QObject</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Manages activeMenu and contentText properties bound to AcademicianDashboard.qml.</li>
+            <li>Handles sidebar menu selections (onMenuSelected) and delegates academician requests to AcademicianLayer.</li>
+            <li>Handles logout action (onLogoutClicked) by resetting dashboard state and invoking AuthFrame::logout.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>AuthFrame</li>
+            <li>AcademicianLayer</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <h2 class="section-title">3. Application Facade Layer</h2>
+    <div class="card-grid">
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">9. StudentLayer</span>
+          <span class="crc-badge">&laquo;Facade&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> None</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Provides a unified entry point for all student-side business operations.</li>
+            <li>Decouples StudentMainFrame from underlying student service classes.</li>
+            <li>Routes requests to GeneralOperationsService_Student, CourseAndSemesterService_Student, and UserService_Student.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>StudentMainFrame</li>
+            <li>GeneralOperationsService_Student</li>
+            <li>CourseAndSemesterService_Student</li>
+            <li>UserService_Student</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">10. AcademicianLayer</span>
+          <span class="crc-badge">&laquo;Facade&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> None</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Provides a unified entry point for all academician-side business operations.</li>
+            <li>Decouples AcademicianMainFrame from underlying academician service classes.</li>
+            <li>Routes requests to GeneralOperationsService_Academician, CourseAndSemesterService_Academician, and UserService_Academician.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>AcademicianMainFrame</li>
+            <li>GeneralOperationsService_Academician</li>
+            <li>CourseAndSemesterService_Academician</li>
+            <li>UserService_Academician</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <h2 class="section-title">4. Student Services Layer (Main Services)</h2>
+    <div class="card-grid">
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">11. GeneralOperationsService_Student</span>
+          <span class="crc-badge">&laquo;Main Service&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> None</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Coordinates general informational operations for students.</li>
+            <li>Delegates requests to general info, academic calendar, advisor info, exam schedule, and course schedule sub-services.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>StudentLayer</li>
+            <li>GeneralInformationService_Student</li>
+            <li>AcademicCalendarService_Student</li>
+            <li>AdvisorInformationService_Student</li>
+            <li>ExamScheduleService_Student</li>
+            <li>ScheduleService_Student</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">12. CourseAndSemesterService_Student</span>
+          <span class="crc-badge">&laquo;Main Service&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> None</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Coordinates course registration, multi-assessment grades, GPA, transcript, and attendance operations for students.</li>
+            <li>Delegates academic record requests to the corresponding student sub-services.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>StudentLayer</li>
+            <li>GradeInformationService_Student</li>
+            <li>CourseRegistrationService_Student</li>
+            <li>SemesterGpaService_Student</li>
+            <li>TranscriptService_Student</li>
+            <li>AttendanceService_Student</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">13. UserService_Student</span>
+          <span class="crc-badge">&laquo;Main Service&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> None</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Coordinates personal account and productivity operations for students.</li>
+            <li>Delegates password updates and to-do list requests to student user sub-services.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>StudentLayer</li>
+            <li>PasswordChangeService_Student</li>
+            <li>TodoListService_Student</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <h2 class="section-title">5. Student Sub-Services Layer</h2>
+    <div class="card-grid">
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">14. GeneralInformationService_Student</span>
+          <span class="crc-badge">&laquo;Sub-Service&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> None</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Retrieves and formats the student&#x27;s profile information (ID, full name, department, advisor ID).</li>
+            <li>Queries student records in users.txt through DataStorageManager.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>GeneralOperationsService_Student</li>
+            <li>DataStorageManager</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">15. AcademicCalendarService_Student</span>
+          <span class="crc-badge">&laquo;Sub-Service&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> None</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Provides semester dates, announcements, registration windows, and academic calendar events for students.</li>
+            <li>Fetches calendar/semester information via DataStorageManager.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>GeneralOperationsService_Student</li>
+            <li>DataStorageManager</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">16. AdvisorInformationService_Student</span>
+          <span class="crc-badge">&laquo;Sub-Service&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> None</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Resolves the student&#x27;s advisorId from users.txt to retrieve the assigned academician&#x27;s name, title, and department.</li>
+            <li>Queries user/advisor records via DataStorageManager.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>GeneralOperationsService_Student</li>
+            <li>DataStorageManager</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">17. ExamScheduleService_Student</span>
+          <span class="crc-badge">&laquo;Sub-Service&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> None</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Retrieves exam dates and schedules for the student&#x27;s active (IP) courses.</li>
+            <li>Reads enrolled course data via DataStorageManager.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>GeneralOperationsService_Student</li>
+            <li>DataStorageManager</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">18. ScheduleService_Student</span>
+          <span class="crc-badge">&laquo;Sub-Service&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> None</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Builds and returns the student&#x27;s weekly course timetable for currently in-progress (IP) courses.</li>
+            <li>Fetches course and enrollment details via DataStorageManager.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>GeneralOperationsService_Student</li>
+            <li>DataStorageManager</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">19. GradeInformationService_Student</span>
+          <span class="crc-badge">&laquo;Sub-Service&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> None</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Retrieves student scores across all assessment types (midterm, final, lab, homework, practice) stored in grades.txt.</li>
+            <li>Combines exam scores with letter grades (AA-FF / IP) from enrollments.txt via DataStorageManager.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>CourseAndSemesterService_Student</li>
+            <li>DataStorageManager</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">20. CourseRegistrationService_Student</span>
+          <span class="crc-badge">&laquo;Sub-Service&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> None</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Lists available courses (code, name, credits, quota, instructor, prerequisites) from courses.txt.</li>
+            <li>Validates course prerequisites (onKosul) against completed courses in enrollments.txt and checks remaining quota (kontenjan).</li>
+            <li>Registers approved/selected courses as IP (In Progress) via DataStorageManager.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>CourseAndSemesterService_Student</li>
+            <li>DataStorageManager</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">21. SemesterGpaService_Student</span>
+          <span class="crc-badge">&laquo;Sub-Service&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> None</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Calculates and returns the student&#x27;s semester GPA using course credits (courses.txt) and letter grades (enrollments.txt).</li>
+            <li>Retrieves course and grade records via DataStorageManager.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>CourseAndSemesterService_Student</li>
+            <li>DataStorageManager</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">22. TranscriptService_Student</span>
+          <span class="crc-badge">&laquo;Sub-Service&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> None</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Compiles the student&#x27;s complete academic transcript showing completed letter-graded courses and active (IP) courses along with cumulative GPA (AGNO).</li>
+            <li>Aggregates enrollment history and course credits via DataStorageManager.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>CourseAndSemesterService_Student</li>
+            <li>DataStorageManager</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">23. AttendanceService_Student</span>
+          <span class="crc-badge">&laquo;Sub-Service&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> None</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Retrieves course-by-course absence counts from attendance.txt for the student.</li>
+            <li>Reads attendance records via DataStorageManager.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>CourseAndSemesterService_Student</li>
+            <li>DataStorageManager</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">24. PasswordChangeService_Student</span>
+          <span class="crc-badge">&laquo;Sub-Service&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> None</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Verifies the student&#x27;s current password and validates the new password.</li>
+            <li>Persists the updated password in users.txt through DataStorageManager.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>UserService_Student</li>
+            <li>DataStorageManager</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">25. TodoListService_Student</span>
+          <span class="crc-badge">&laquo;Sub-Service&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> None</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Manages and displays the student&#x27;s personal tasks and academic reminders.</li>
+            <li>Reads and updates task entries via DataStorageManager.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>UserService_Student</li>
+            <li>DataStorageManager</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <h2 class="section-title">6. Academician Services Layer (Main Services)</h2>
+    <div class="card-grid">
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">26. GeneralOperationsService_Academician</span>
+          <span class="crc-badge">&laquo;Main Service&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> None</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Coordinates general informational operations for academicians.</li>
+            <li>Delegates requests to general info, academic calendar, advisee/class list info, exam schedule, and teaching schedule sub-services.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>AcademicianLayer</li>
+            <li>GeneralInformationService_Academician</li>
+            <li>AcademicCalendarService_Academician</li>
+            <li>AdvisorInformationService_Academician</li>
+            <li>ExamScheduleService_Academician</li>
+            <li>ScheduleService_Academician</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">27. CourseAndSemesterService_Academician</span>
+          <span class="crc-badge">&laquo;Main Service&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> None</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Coordinates grading, registration approval, student AGNO, transcript viewing, and attendance recording operations.</li>
+            <li>Delegates academic management requests to the corresponding academician sub-services.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>AcademicianLayer</li>
+            <li>GradeService_Academician</li>
+            <li>CourseRegistrationService_Academician</li>
+            <li>AgnoService_Academician</li>
+            <li>TranscriptService_Academician</li>
+            <li>AttendanceService_Academician</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">28. UserService_Academician</span>
+          <span class="crc-badge">&laquo;Main Service&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> None</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Coordinates personal account and productivity operations for academicians.</li>
+            <li>Delegates password changes and to-do list requests to academician user sub-services.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>AcademicianLayer</li>
+            <li>PasswordChangeService_Academician</li>
+            <li>TodoListService_Academician</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <h2 class="section-title">7. Academician Sub-Services Layer</h2>
+    <div class="card-grid">
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">29. GeneralInformationService_Academician</span>
+          <span class="crc-badge">&laquo;Sub-Service&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> None</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Retrieves and formats the academician&#x27;s profile (ID, full name/title, department) and taught courses.</li>
+            <li>Queries user and course records through DataStorageManager.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>GeneralOperationsService_Academician</li>
+            <li>DataStorageManager</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">30. AcademicCalendarService_Academician</span>
+          <span class="crc-badge">&laquo;Sub-Service&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> None</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Provides academic calendar milestones, announcements, and grading deadlines for academicians.</li>
+            <li>Reads calendar information via DataStorageManager.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>GeneralOperationsService_Academician</li>
+            <li>DataStorageManager</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">31. AdvisorInformationService_Academician</span>
+          <span class="crc-badge">&laquo;Sub-Service&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> None</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Lists all advisees whose advisorId matches the academician&#x27;s ID in users.txt, as well as enrolled class rosters.</li>
+            <li>Retrieves advisee and enrollment details via DataStorageManager.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>GeneralOperationsService_Academician</li>
+            <li>DataStorageManager</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">32. ExamScheduleService_Academician</span>
+          <span class="crc-badge">&laquo;Sub-Service&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> None</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Retrieves exam schedules for courses where instructorId matches the academician in courses.txt.</li>
+            <li>Reads course exam schedule data via DataStorageManager.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>GeneralOperationsService_Academician</li>
+            <li>DataStorageManager</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">33. ScheduleService_Academician</span>
+          <span class="crc-badge">&laquo;Sub-Service&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> None</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Builds and displays the academician&#x27;s weekly teaching schedule for courses assigned by instructorId.</li>
+            <li>Fetches assigned course details via DataStorageManager.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>GeneralOperationsService_Academician</li>
+            <li>DataStorageManager</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">34. GradeService_Academician</span>
+          <span class="crc-badge">&laquo;Sub-Service&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> None</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Enters and updates student scores by course and assessment type (midterm, final, lab, homework, practice) in grades.txt.</li>
+            <li>Validates score ranges (0-100) and updates final letter grades in enrollments.txt via DataStorageManager.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>CourseAndSemesterService_Academician</li>
+            <li>DataStorageManager</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">35. CourseRegistrationService_Academician</span>
+          <span class="crc-badge">&laquo;Sub-Service&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> None</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Reviews advisees&#x27; course registration requests, verifying prerequisites (onKosul) and course quotas (kontenjan).</li>
+            <li>Approves or rejects registrations and updates enrollments.txt via DataStorageManager.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>CourseAndSemesterService_Academician</li>
+            <li>DataStorageManager</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">36. AgnoService_Academician</span>
+          <span class="crc-badge">&laquo;Sub-Service&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> None</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Calculates and displays the cumulative GPA (AGNO) of a selected advisee/student from enrollments.txt and courses.txt.</li>
+            <li>Reads student grade and credit records via DataStorageManager.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>CourseAndSemesterService_Academician</li>
+            <li>DataStorageManager</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">37. TranscriptService_Academician</span>
+          <span class="crc-badge">&laquo;Sub-Service&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> None</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Retrieves and presents the full academic transcript (completed letter grades and IP courses) of an advisee or student.</li>
+            <li>Reads enrollment history and course data via DataStorageManager.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>CourseAndSemesterService_Academician</li>
+            <li>DataStorageManager</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">38. AttendanceService_Academician</span>
+          <span class="crc-badge">&laquo;Sub-Service&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> None</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Records and increments/updates student absence counts per course section ([courseCode]) in attendance.txt.</li>
+            <li>Persists attendance entries through DataStorageManager.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>CourseAndSemesterService_Academician</li>
+            <li>DataStorageManager</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">39. PasswordChangeService_Academician</span>
+          <span class="crc-badge">&laquo;Sub-Service&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> None</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Verifies the academician&#x27;s current password and enforces password validity.</li>
+            <li>Saves the updated password in users.txt through DataStorageManager.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>UserService_Academician</li>
+            <li>DataStorageManager</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">40. TodoListService_Academician</span>
+          <span class="crc-badge">&laquo;Sub-Service&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> None</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Manages and displays the academician&#x27;s tasks and reminders.</li>
+            <li>Reads and persists to-do items via DataStorageManager.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>UserService_Academician</li>
+            <li>DataStorageManager</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <h2 class="section-title">8. Data Storage Layer</h2>
+    <div class="card-grid">
+      <div class="crc-card">
+        <div class="crc-header">
+          <span class="crc-title">41. DataStorageManager</span>
+          <span class="crc-badge">&laquo;Storage Manager (TXT Persistence)&raquo;</span>
+        </div>
+        <div class="crc-meta">
+          <span><strong>Superclass:</strong> None</span>
+          <span><strong>Subclasses:</strong> None</span>
+        </div>
+        <div class="crc-body">
+          <div class="crc-col">
+            <div class="crc-col-header">Responsibilities</div>
+            <ul>
+            <li>Directly manages reading, caching, and atomic writing across all five data files: users.txt, courses.txt, enrollments.txt, grades.txt, and attendance.txt.</li>
+            <li>Parses user/advisor records (users.txt), course definitions with quota &amp; prerequisites (courses.txt), and student enrollment/letter-grade chains (enrollments.txt).</li>
+            <li>Parses and updates sectioned multi-assessment grades ([course:examType] in grades.txt) and course absence counts ([course] in attendance.txt).</li>
+            <li>Provides a unified persistence interface to AuthenticationLayer and all Student/Academician sub-services.</li>
+            </ul>
+          </div>
+          <div class="crc-col">
+            <div class="crc-col-header">Collaborators</div>
+            <ul class="collab-list">
+            <li>AuthenticationLayer</li>
+            <li>User</li>
+            <li>Student</li>
+            <li>Academician</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

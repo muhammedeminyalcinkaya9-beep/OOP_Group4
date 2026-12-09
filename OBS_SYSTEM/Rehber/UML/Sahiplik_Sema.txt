@@ -1,0 +1,121 @@
+==========================================================
+ SAHIPLIK SEMASI (kim kimin icinde duruyor?)
+==========================================================
+
+Okuma kurali:
+  A  --icinde tutar-->  B    =>  A sinifinin icinde B nesnesi var (sahiplik)
+  A  --miras alir-->    B    =>  A, B'nin cocugudur (kalitim)
+
+----------------------------------------------------------
+ 1) KALITIM (User ailesi)
+----------------------------------------------------------
+
+            User   (ID, password, fullname, department)
+           /    \
+          /      \
+     Student    Academician
+   (advisorID)
+
+
+----------------------------------------------------------
+ 2) OGRENCI ZINCIRI
+----------------------------------------------------------
+
+ StudentMainFrame          (ekran / frame)
+        |
+        |  icinde tutar
+        v
+     Student               (User'dan miras alir)
+        |
+        |  icinde tutar
+        v
+   StudentLayer            (Facade)
+        |
+        |-- icinde tutar --> GeneralOperationsService_Student
+        |                         |-- GeneralInformationService_Student
+        |                         |-- AcademicCalendarService_Student
+        |                         |-- AdvisorInformationService_Student
+        |                         |-- ExamScheduleService_Student
+        |                         |-- ScheduleService_Student
+        |
+        |-- icinde tutar --> CourseAndSemesterService_Student
+        |                         |-- GradeInformationService_Student
+        |                         |-- CourseRegistrationService_Student
+        |                         |-- SemesterGpaService_Student
+        |                         |-- TranscriptService_Student
+        |                         |-- AttendanceService_Student
+        |
+        |-- icinde tutar --> UserService_Student
+                                  |-- PasswordChangeService_Student
+                                  |-- TodoListService_Student
+
+
+----------------------------------------------------------
+ 3) AKADEMISYEN ZINCIRI (ogrenciyle ayni mantik)
+----------------------------------------------------------
+
+ AcademicianMainFrame
+        |
+        v
+    Academician            (User'dan miras alir)
+        |
+        v
+  AcademicianLayer
+        |
+        |-- GeneralOperationsService_Academician
+        |         |-- GeneralInformationService_Academician
+        |         |-- AcademicCalendarService_Academician
+        |         |-- AdvisorInformationService_Academician
+        |         |-- ExamScheduleService_Academician
+        |         |-- ScheduleService_Academician
+        |
+        |-- CourseAndSemesterService_Academician
+        |         |-- GradeService_Academician
+        |         |-- CourseRegistrationService_Academician
+        |         |-- AgnoService_Academician
+        |         |-- TranscriptService_Academician
+        |         |-- AttendanceService_Academician
+        |
+        |-- UserService_Academician
+                  |-- PasswordChangeService_Academician
+                  |-- TodoListService_Academician
+
+
+----------------------------------------------------------
+ 4) FRAMELER ARASI GECIS (sahiplik degil, sadece cagirma)
+----------------------------------------------------------
+
+ ANA MENU (FrameCaller)
+        |
+        |-- Ogrenci Giris Ekrani ----+
+        |                            |
+        '-- Akademisyen Giris Ekrani-+--> AuthFrame
+                                          |
+                                          |-- ogrenci girisi basariliysa     --> StudentMainFrame
+                                          '-- akademisyen girisi basariliysa --> AcademicianMainFrame
+
+ AuthFrame  --icinde tutar-->  AuthenticationLayer
+ AuthenticationLayer  --referans (&)-->  DataStorageManager
+ AuthenticationLayer  --giris basariliysa olusturur-->  Student / Academician
+
+
+----------------------------------------------------------
+ 5) ORTAK VERI KATMANI
+----------------------------------------------------------
+
+ DataStorageManager  (programda TEK tane, herkes & referansla kullanir)
+        |
+        |-- users.txt            |-- academic_calendar.txt
+        |-- courses.txt          |-- exam_schedule.txt
+        |-- enrollments.txt      |-- schedule.txt
+        |-- grades.txt
+        |-- attendance.txt
+
+
+----------------------------------------------------------
+ TEK SATIRDA OZET
+----------------------------------------------------------
+
+ Frame -> Student/Academician -> Layer -> Ana Servis -> Alt Servis
+                  |
+                  +-- User'dan miras alir

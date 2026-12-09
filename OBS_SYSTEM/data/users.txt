@@ -1,7 +1,8 @@
-# Format: rol|id|sifre|adSoyad|bolum|danismanId
-# Roller: STUDENT, ACADEMICIAN (akademisyen icin danismanId: -)
-STUDENT|23050111039|123|Ali Emre|CENG|1001
-STUDENT|23050111040|342|Arda Durum|CENG|1001
-STUDENT|23050111045|456|Mertcan Yavas|CENG|1002
-ACADEMICIAN|1001|admin1|Prof. Dr. Ahmet Yilmaz|CENG|-
-ACADEMICIAN|1002|admin2|Dr. Mehmet Kaya|CENG|-
+# Format: rol|id|sifre|adSoyad|bolum|danismanId|hazirlikDurumu
+# Roller: STUDENT, ACADEMICIAN (akademisyen icin danismanId ve hazirlikDurumu: -)
+# hazirlikDurumu: Gectiyse tarih (orn: 2024-06-15), gecmediyse NO
+STUDENT|23050111039|123|Ali Emre|CENG|1001|2024-06-15
+STUDENT|23050111040|342|Arda Durum|CENG|1001|2024-06-15
+STUDENT|23050111045|456|Mertcan Yavas|CENG|1002|NO
+ACADEMICIAN|1001|admin1|Prof. Dr. Ahmet Yilmaz|CENG|-|-
+ACADEMICIAN|1002|admin2|Dr. Mehmet Kaya|CENG|-|-

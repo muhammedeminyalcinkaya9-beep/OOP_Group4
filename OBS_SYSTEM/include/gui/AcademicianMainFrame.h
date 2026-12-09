@@ -3,8 +3,8 @@
 
 #include <QObject>
 #include <QString>
-#include "AuthFrame.h"
-#include "AcademicianLayer.h"
+#include <memory>
+#include "Academician.h"
 
 class AcademicianMainFrame : public QObject {
     Q_OBJECT
@@ -13,11 +13,14 @@ class AcademicianMainFrame : public QObject {
     Q_PROPERTY(QString contentText READ contentText NOTIFY contentTextChanged)
 
 public:
-    explicit AcademicianMainFrame(AuthFrame& authFrame, QObject* parent = nullptr);
+    explicit AcademicianMainFrame(QObject* parent = nullptr);
     ~AcademicianMainFrame() override = default;
 
     QString activeMenu() const;
     QString contentText() const;
+
+    // AuthFrame giris basarili olunca giris yapan Academician nesnesini buraya verir
+    void openSession(std::unique_ptr<Academician> academician);
 
 public slots:
     void onMenuSelected(const QString& menuName);
@@ -26,10 +29,10 @@ public slots:
 signals:
     void activeMenuChanged();
     void contentTextChanged();
+    void logoutRequested(); // AuthFrame dinler, ana menuye doner
 
 private:
-    AuthFrame& m_authFrame;
-    AcademicianLayer m_academicianLayer;
+    std::unique_ptr<Academician> m_academician; // Frame -> Academician -> AcademicianLayer
 
     QString m_activeMenu;
     QString m_contentText;

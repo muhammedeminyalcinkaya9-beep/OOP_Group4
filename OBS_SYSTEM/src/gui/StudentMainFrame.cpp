@@ -1,13 +1,16 @@
 #include "StudentMainFrame.h"
 
-StudentMainFrame::StudentMainFrame(AuthFrame& authFrame, QObject* parent)
+StudentMainFrame::StudentMainFrame(QObject* parent)
     : QObject(parent),
-      m_authFrame(authFrame),
       m_activeMenu("Genel Bakış"),
       m_contentText("Duyurular ve öğrenci bilgileri burada gösterilecek.") {}
 
 QString StudentMainFrame::activeMenu() const { return m_activeMenu; }
 QString StudentMainFrame::contentText() const { return m_contentText; }
+
+void StudentMainFrame::openSession(std::unique_ptr<Student> student) {
+    m_student = std::move(student);
+}
 
 void StudentMainFrame::setContentText(const QString& text) {
     if (m_contentText == text)
@@ -22,7 +25,7 @@ void StudentMainFrame::onMenuSelected(const QString& menuName) {
         emit activeMenuChanged();
     }
 
-    // TODO: Menüye göre m_studentLayer üzerinden ilgili servis çağrılacak
+    // TODO: Menüye göre m_student->studentLayer üzerinden ilgili servis çağrılacak
     if (menuName == "Genel Bakış") {
         setContentText("Duyurular ve öğrenci bilgileri burada gösterilecek.");
     } else if (menuName == "Ders Programım") {
@@ -48,5 +51,6 @@ void StudentMainFrame::onLogoutClicked() {
     m_activeMenu = "Genel Bakış";
     emit activeMenuChanged();
     setContentText("Duyurular ve öğrenci bilgileri burada gösterilecek.");
-    m_authFrame.logout();
+    m_student.reset();
+    emit logoutRequested();
 }

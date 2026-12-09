@@ -24,8 +24,12 @@ include_directories(
     include/gui
     include/auth
     include/layers
-    include/services/student
-    include/services/academician
+    include/services/student/GeneralOperationsService
+    include/services/student/CourseAndSemesterService
+    include/services/student/UserService
+    include/services/academician/GeneralOperationsService
+    include/services/academician/CourseAndSemesterService
+    include/services/academician/UserService
     include/storage
 )
 

@@ -1,0 +1,12 @@
+# Format: dersKodu|sinavTuru|tarih|saat|derslik
+# Sinav turleri: midterm, final
+CENG113|midterm|2026-11-10|10:00|B-201
+CENG114|midterm|2026-11-11|13:30|B-202
+MATH104|midterm|2026-11-12|09:30|Amfi-1
+CENG203|midterm|2026-11-13|14:00|D-104
+CENG207|midterm|2026-11-14|11:00|D-105
+CENG113|final|2027-01-05|10:00|B-201
+CENG114|final|2027-01-06|13:30|B-202
+MATH104|final|2027-01-07|09:30|Amfi-1
+CENG203|final|2027-01-08|14:00|D-104
+CENG207|final|2027-01-09|11:00|D-105

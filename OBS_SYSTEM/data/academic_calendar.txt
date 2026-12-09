@@ -1,0 +1,8 @@
+# Format: tarih|etkinlik|donem
+2026-09-14|Ders Kayitlari Baslangici|2026-2027 Guz
+2026-09-18|Ders Kayitlari Bitisi|2026-2027 Guz
+2026-09-21|Guz Donemi Ders Baslangici|2026-2027 Guz
+2026-11-09|Vize Sinavlari Baslangici|2026-2027 Guz
+2026-11-15|Vize Sinavlari Bitisi|2026-2027 Guz
+2027-01-04|Final Sinavlari Baslangici|2026-2027 Guz
+2027-01-15|Guz Donemi Bitisi|2026-2027 Guz

@@ -1,13 +1,16 @@
 #include "AcademicianMainFrame.h"
 
-AcademicianMainFrame::AcademicianMainFrame(AuthFrame& authFrame, QObject* parent)
+AcademicianMainFrame::AcademicianMainFrame(QObject* parent)
     : QObject(parent),
-      m_authFrame(authFrame),
       m_activeMenu("Genel Bakış"),
       m_contentText("Dersler ve akademik işlemler burada gösterilecek.") {}
 
 QString AcademicianMainFrame::activeMenu() const { return m_activeMenu; }
 QString AcademicianMainFrame::contentText() const { return m_contentText; }
+
+void AcademicianMainFrame::openSession(std::unique_ptr<Academician> academician) {
+    m_academician = std::move(academician);
+}
 
 void AcademicianMainFrame::setContentText(const QString& text) {
     if (m_contentText == text)
@@ -22,7 +25,7 @@ void AcademicianMainFrame::onMenuSelected(const QString& menuName) {
         emit activeMenuChanged();
     }
 
-    // TODO: Menüye göre m_academicianLayer üzerinden ilgili servis çağrılacak
+    // TODO: Menüye göre m_academician->academicianLayer üzerinden ilgili servis çağrılacak
     if (menuName == "Genel Bakış") {
         setContentText("Dersler ve akademik işlemler burada gösterilecek.");
     } else if (menuName == "Derslerim") {
@@ -48,5 +51,6 @@ void AcademicianMainFrame::onLogoutClicked() {
     m_activeMenu = "Genel Bakış";
     emit activeMenuChanged();
     setContentText("Dersler ve akademik işlemler burada gösterilecek.");
-    m_authFrame.logout();
+    m_academician.reset();
+    emit logoutRequested();
 }

@@ -3,8 +3,8 @@
 
 #include <QObject>
 #include <QString>
-#include "AuthFrame.h"
-#include "StudentLayer.h"
+#include <memory>
+#include "Student.h"
 
 class StudentMainFrame : public QObject {
     Q_OBJECT
@@ -13,11 +13,14 @@ class StudentMainFrame : public QObject {
     Q_PROPERTY(QString contentText READ contentText NOTIFY contentTextChanged)
 
 public:
-    explicit StudentMainFrame(AuthFrame& authFrame, QObject* parent = nullptr);
+    explicit StudentMainFrame(QObject* parent = nullptr);
     ~StudentMainFrame() override = default;
 
     QString activeMenu() const;
     QString contentText() const;
+
+    // AuthFrame giris basarili olunca giris yapan Student nesnesini buraya verir
+    void openSession(std::unique_ptr<Student> student);
 
 public slots:
     void onMenuSelected(const QString& menuName);
@@ -26,10 +29,10 @@ public slots:
 signals:
     void activeMenuChanged();
     void contentTextChanged();
+    void logoutRequested(); // AuthFrame dinler, ana menuye doner
 
 private:
-    AuthFrame& m_authFrame;
-    StudentLayer m_studentLayer;
+    std::unique_ptr<Student> m_student; // Frame -> Student -> StudentLayer
 
     QString m_activeMenu;
     QString m_contentText;
