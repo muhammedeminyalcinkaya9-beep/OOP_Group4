@@ -99,7 +99,6 @@ classDiagram
 
     UserService_Student *-- PasswordChangeService_Student
     UserService_Student *-- TodoListService_Student
-    UserService_Student o-- DataStorageManager : referans
 
     %% ===== AKADEMISYEN ZINCIRI: Frame -> Academician -> AcademicianLayer =====
     AcademicianMainFrame *-- Academician
@@ -114,14 +113,14 @@ classDiagram
 
     GeneralOperationsService_Academician *-- GeneralInformationService_Academician
     GeneralOperationsService_Academician *-- AcademicCalendarService_Academician
-    GeneralOperationsService_Academician *-- AdvisorInformationService_Academician
+    GeneralOperationsService_Academician *-- AdviseeAndClassListService_Academician
     GeneralOperationsService_Academician *-- ExamScheduleService_Academician
     GeneralOperationsService_Academician *-- ScheduleService_Academician
 
     CourseAndSemesterService_Academician *-- GradeService_Academician
-    CourseAndSemesterService_Academician *-- CourseRegistrationService_Academician
-    CourseAndSemesterService_Academician *-- AgnoService_Academician
-    CourseAndSemesterService_Academician *-- TranscriptService_Academician
+    CourseAndSemesterService_Academician *-- CourseRegistrationApprovalService_Academician
+    CourseAndSemesterService_Academician *-- StudentAgnoViewerService_Academician
+    CourseAndSemesterService_Academician *-- StudentTranscriptViewerService_Academician
     CourseAndSemesterService_Academician *-- AttendanceService_Academician
 
     UserService_Academician *-- PasswordChangeService_Academician
@@ -138,15 +137,16 @@ classDiagram
     SemesterGpaService_Student ..> DataStorageManager
     TranscriptService_Student ..> DataStorageManager
     AttendanceService_Student ..> DataStorageManager
+    PasswordChangeService_Student ..> DataStorageManager
 
     GeneralInformationService_Academician ..> DataStorageManager
-    AdvisorInformationService_Academician ..> DataStorageManager
+    AdviseeAndClassListService_Academician ..> DataStorageManager
     AcademicCalendarService_Academician ..> DataStorageManager
     ExamScheduleService_Academician ..> DataStorageManager
     ScheduleService_Academician ..> DataStorageManager
     GradeService_Academician ..> DataStorageManager
-    CourseRegistrationService_Academician ..> DataStorageManager
-    AgnoService_Academician ..> DataStorageManager
-    TranscriptService_Academician ..> DataStorageManager
+    CourseRegistrationApprovalService_Academician ..> DataStorageManager
+    StudentAgnoViewerService_Academician ..> DataStorageManager
+    StudentTranscriptViewerService_Academician ..> DataStorageManager
     AttendanceService_Academician ..> DataStorageManager
-    UserService_Academician ..> DataStorageManager
+    PasswordChangeService_Academician ..> DataStorageManager

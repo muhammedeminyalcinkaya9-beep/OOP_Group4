@@ -1,7 +1,9 @@
 #ifndef TRANSCRIPTSERVICE_STUDENT_H
 #define TRANSCRIPTSERVICE_STUDENT_H
+
 #include <string>
 #include <vector>
+#include "DataStorageManager.h"
 
 class TranscriptService_Student {
 private:
@@ -12,12 +14,18 @@ private:
     std::vector<std::string> letterGrades;     // courseCodes ile ayni sirada harf notlari (AA, BA, ...)
     std::vector<int> credits;                  // courseCodes ile ayni sirada krediler
 
-    // Akis: enrollments.txt satirini ogrenciNo ile bul -> "DERS:HARF" ciftlerini courseCodes/letterGrades'e ayir
-    // (IP olanlari atla) -> kredileri courses.txt'den credits'e doldur.
-    // Fonksiyonlar sonra yazilacak.
+    void parseCompletedCourses(const std::vector<std::string>& enrollmentsList); // IP olmayan ders:harf ciftlerini ayiklar
+    void matchCourseCredits(const std::vector<std::string>& courseList);         // courses.txt'den ders kredilerini eslestirir
+    double letterGradeToPoint(std::string letterGrade) const;                    // Harf notunu 4'luk katsayiya cevirir
+
 public:
     TranscriptService_Student();
     ~TranscriptService_Student();
+
+    void loadTranscript(std::string id, DataStorageManager& storage); // Transkript verilerini yukler
+    double calculateAgno() const;                                     // Tamamlanan derslerden genel ortalama (AGNO) hesaplar
+    int getTotalCompletedCredits() const;                             // Tamamlanan toplam krediyi dondurur
+    std::string getFormattedTranscript() const;                       // Qt ekraninda gostermek icin tek metin dondurur
 };
 
 #endif // TRANSCRIPTSERVICE_STUDENT_H

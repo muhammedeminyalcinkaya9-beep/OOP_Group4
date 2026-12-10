@@ -3,6 +3,7 @@
 
 #include <string>
 #include <vector>
+#include "DataStorageManager.h"
 
 // Akademisyen verdigi derslerin sinav notlarini (midterm, final, lab) girer/gunceller.
 // Veri kaynaklari: courses.txt (hocanin verdigi dersler) + grades.txt ([DERS:SINAV] bloklari)
@@ -16,9 +17,29 @@ private:
     std::vector<std::string> studentIds;   // Dersi alan ogrenci numaralari
     std::vector<double> scores;            // studentIds ile ayni sirada ogrenci notlari
 
+    bool isInstructorOfCourse(std::string courseCode) const;
+    void parseCourseGrades();
+
 public:
     GradeService_Academician();
     ~GradeService_Academician();
+
+    void loadCourseGrades(std::string academicianId,
+                          std::string courseCode,
+                          std::string examType,
+                          DataStorageManager& storage);
+    bool enterOrUpdateGrade(std::string courseCode,
+                            std::string examType,
+                            std::string studentId,
+                            double score,
+                            DataStorageManager& storage);
+    bool assignLetterGrade(std::string studentId,
+                           std::string courseCode,
+                           std::string letterGrade,
+                           DataStorageManager& storage);
+    const std::vector<std::string>& getStudentIds() const;
+    const std::vector<double>& getScores() const;
+    std::string getFormattedCourseGrades() const;
 };
 
 #endif // GRADESERVICE_ACADEMICIAN_H

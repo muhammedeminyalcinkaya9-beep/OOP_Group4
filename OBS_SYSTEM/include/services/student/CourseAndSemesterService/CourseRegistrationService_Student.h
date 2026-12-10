@@ -1,7 +1,9 @@
 #ifndef COURSEREGISTRATIONSERVICE_STUDENT_H
 #define COURSEREGISTRATIONSERVICE_STUDENT_H
+
 #include <string>
 #include <vector>
+#include "DataStorageManager.h"
 
 class CourseRegistrationService_Student {
 private:
@@ -11,12 +13,22 @@ private:
     std::vector<std::string> availableCourses;   // Ogrencinin alabilecegi dersler (on kosulu saglanmis, daha once gecmemis)
     std::vector<std::string> selectedCourses;    // Ogrencinin bu donem sectigi dersler (kayit onaya gidecek)
 
-    // Akis: courses.txt'deki her dersin onKosul alanini kontrol et. On kosul dersi enrollments.txt'de
-    // basarili (FF degil) ise ders availableCourses'a girer. Secim sonrasi enrollments.txt'ye ":IP" ile yazilir.
-    // Veri tipleri ayarlandi, fonksiyonlar sonra yazilacak.
+    bool checkPrerequisites(std::string prereqField) const; // On kosul ders(ler)i gecilmis mi kontrol eder
+    bool checkQuota(std::string courseCode) const;          // Dersin kontenjani uygun mu kontrol eder
+    bool isAlreadyPassedOrTaken(std::string courseCode) const; // Daha once gecilmis veya aktif aliniyor mu
+    void filterAvailableCourses();                          // Acilan derslerden uygun olanlari availableCourses'a doldurur
+
 public:
     CourseRegistrationService_Student();
     ~CourseRegistrationService_Student();
+
+    void loadAvailableCourses(std::string id, DataStorageManager& storage); // Uygun dersleri yukler ve filtreler
+    bool addCourseToSelection(std::string courseCode);                      // Secilen dersler listesine ders ekler
+    bool removeCourseFromSelection(std::string courseCode);                 // Secilen dersler listesinden ders cikarir
+    bool submitRegistration(DataStorageManager& storage);                   // Secilen dersleri enrollments.txt'ye (:IP) yazar
+    const std::vector<std::string>& getAvailableCourses() const;
+    const std::vector<std::string>& getSelectedCourses() const;
+    std::string getFormattedAvailableCourses() const;                       // Qt ekraninda gostermek icin tek metin dondurur
 };
 
 #endif // COURSEREGISTRATIONSERVICE_STUDENT_H

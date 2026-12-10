@@ -1,25 +1,29 @@
 #ifndef USERSERVICE_STUDENT_H
 #define USERSERVICE_STUDENT_H
+
+#include <string>
 #include "PasswordChangeService_Student.h"
-#include"TodoListService_Student.h"
-#include "storage/DataStorageManager.h"
+#include "TodoListService_Student.h"
+#include "DataStorageManager.h"
+
+// Ana servis (Facade): sadece alt servis nesnelerini tutar ve cagrilari onlara yonlendirir
 class UserService_Student {
 private:
-    PasswordChangeService_Student pcs_s; // facade pattern kullandığımız için nesne lazım
-
-    TodoListService_Student tls_s;
-    DataStorageManager &dtm;
-    std::vector<std::string> usersList;
-
+    PasswordChangeService_Student passwordChangeService;
+    TodoListService_Student todoListService;
 
 public:
-    UserService_Student(PasswordChangeService_Student pcs_s,
-                        TodoListService_Student tls_s,
-                        DataStorageManager& dtm);
+    UserService_Student();
     ~UserService_Student();
-    bool initalizeList();// userlisti doldurur
-    bool changePassword();// pcs_s.changepassword(vector,password) metodunu çağırcak.
 
+    bool changePassword(std::string studentId,
+                        std::string oldPassword,
+                        std::string newPassword,
+                        DataStorageManager& storage);
+
+    void addTodoTask(std::string task);
+    bool removeTodoTask(int index);
+    std::string getTodoList() const;
 };
 
 #endif // USERSERVICE_STUDENT_H

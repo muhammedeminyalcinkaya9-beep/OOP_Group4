@@ -31,7 +31,7 @@ void AcademicianMainFrame::onMenuSelected(const QString& menuName) {
     } else if (menuName == "Derslerim") {
         setContentText("Verilen dersler listesi burada gösterilecek.");
     } else if (menuName == "Sınıf Listeleri") {
-        setContentText("Danışman / sınıf listeleri (AdvisorInformationService_Academician) burada gösterilecek.");
+        setContentText("Danışman / sınıf listeleri (AdviseeAndClassListService_Academician) burada gösterilecek.");
     } else if (menuName == "Not Girişi") {
         setContentText("Not girişi ekranı (GradeService_Academician) burada gösterilecek.");
     } else if (menuName == "Devamsızlık İşlemleri") {

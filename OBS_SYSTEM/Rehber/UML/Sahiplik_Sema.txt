@@ -65,15 +65,15 @@ Okuma kurali:
         |-- GeneralOperationsService_Academician
         |         |-- GeneralInformationService_Academician
         |         |-- AcademicCalendarService_Academician
-        |         |-- AdvisorInformationService_Academician
+        |         |-- AdviseeAndClassListService_Academician
         |         |-- ExamScheduleService_Academician
         |         |-- ScheduleService_Academician
         |
         |-- CourseAndSemesterService_Academician
         |         |-- GradeService_Academician
-        |         |-- CourseRegistrationService_Academician
-        |         |-- AgnoService_Academician
-        |         |-- TranscriptService_Academician
+        |         |-- CourseRegistrationApprovalService_Academician
+        |         |-- StudentAgnoViewerService_Academician
+        |         |-- StudentTranscriptViewerService_Academician
         |         |-- AttendanceService_Academician
         |
         |-- UserService_Academician

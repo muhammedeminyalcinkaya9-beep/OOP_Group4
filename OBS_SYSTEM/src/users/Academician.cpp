@@ -9,3 +9,15 @@ Academician::Academician(std::string ID,
 
 Academician::~Academician() {
 }
+
+AcademicianLayer& Academician::getAcademicianLayer() {
+    return academicianLayer;
+}
+
+const AcademicianLayer& Academician::getAcademicianLayer() const {
+    return academicianLayer;
+}
+
+std::string Academician::getRoleName() const {
+    return "ACADEMICIAN";
+}

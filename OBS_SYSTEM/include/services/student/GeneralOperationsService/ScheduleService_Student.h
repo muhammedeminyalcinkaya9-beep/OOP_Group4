@@ -1,14 +1,26 @@
 #ifndef SCHEDULESERVICE_STUDENT_H
 #define SCHEDULESERVICE_STUDENT_H
-// Kullanim:
-// - Veri kaynaklari: data/enrollments.txt + data/schedule.txt (dersKodu|gun|saat|derslik)
-// - DataStorageManager icine scheduleFilePath + scheduleList eklenecek.
-// - 1) enrollments.txt'den ogrencinin aktif (:IP) ders kodlarini cek.
-// - 2) schedule.txt'den sadece bu derslerin gun/saat/derslik satirlarini filtreleyip goster.
+
+#include <string>
+#include <vector>
+#include "DataStorageManager.h"
+
+// Veri kaynaklari: data/enrollments.txt (:IP aktif dersler) + data/schedule.txt (dersKodu|gun|saat|derslik)
 class ScheduleService_Student {
+private:
+    std::string studentId;
+    std::vector<std::string> enrollmentsList;
+    std::vector<std::string> scheduleList;
+    std::vector<std::string> activeCourseCodes; // Ogrencinin aktif (:IP) dersleri
+
+    void parseActiveCourses(const std::vector<std::string>& enrollmentsList);
+
 public:
     ScheduleService_Student();
     ~ScheduleService_Student();
+
+    void loadSchedule(std::string id, DataStorageManager& storage); // Aktif derslerin haftalik programini yukler
+    std::string getFormattedSchedule() const;                       // Qt ekraninda gostermek icin tek metin dondurur
 };
 
 #endif // SCHEDULESERVICE_STUDENT_H
