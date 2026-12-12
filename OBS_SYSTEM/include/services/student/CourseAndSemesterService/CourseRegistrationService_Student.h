@@ -25,7 +25,7 @@ public:
     void loadAvailableCourses(std::string id, DataStorageManager& storage); // Uygun dersleri yukler ve filtreler
     bool addCourseToSelection(std::string courseCode);                      // Secilen dersler listesine ders ekler
     bool removeCourseFromSelection(std::string courseCode);                 // Secilen dersler listesinden ders cikarir
-    bool submitRegistration(DataStorageManager& storage);                   // Secilen dersleri enrollments.txt'ye (:IP) yazar
+    bool submitRegistration(DataStorageManager& storage);                   // Secilen dersleri enrollments.txt'ye (:PENDING) yazar
     const std::vector<std::string>& getAvailableCourses() const;
     const std::vector<std::string>& getSelectedCourses() const;
     std::string getFormattedAvailableCourses() const;                       // Qt ekraninda gostermek icin tek metin dondurur

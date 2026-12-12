@@ -1,23 +1,122 @@
+
 #include "DataStorageManager.h"
 
+#include <fstream>
+#include <iostream>
+
+// Dosya var mı
+bool DataStorageManager::fileIsExist(std::string fileName) {
+    std::ifstream file(fileName);
+    return file.good();
+}
+
+// Program başlarken dosya yollarını belirler ve mevcut verileri yükler.
 DataStorageManager::DataStorageManager() {
+    usersFilePath = "data/users.txt";
+    attendanceFilePath = "data/attendance.txt";
+    enrollmentsFilePath = "data/enrollments.txt";
+    gradesFilePath = "data/grades.txt";
+    coursesFilePath = "data/courses.txt";
+    academicCalendarFilePath = "data/academic_calendar.txt";
+    examScheduleFilePath = "data/exam_schedule.txt";
+    scheduleFilePath = "data/schedule.txt";
+
+    readSelectFile(usersFilePath);
+    readSelectFile(attendanceFilePath);
+    readSelectFile(enrollmentsFilePath);
+    readSelectFile(gradesFilePath);
+    readSelectFile(coursesFilePath);
+    readSelectFile(academicCalendarFilePath);
+    readSelectFile(examScheduleFilePath);
+    readSelectFile(scheduleFilePath);
 }
 
 DataStorageManager::~DataStorageManager() {
 }
 
-bool DataStorageManager::fileIsExist(std::string fileName) {
-    return false;
-}
-
+// Seçilen txt dosyasındaki verileri ilgili vector içerisine yükler.
 bool DataStorageManager::readSelectFile(std::string fileName) {
-    return false;
+    std::vector<std::string>* selectedList = nullptr;
+
+    if (fileName == usersFilePath)
+        selectedList = &usersList;
+    else if (fileName == attendanceFilePath)
+        selectedList = &attendanceList;
+    else if (fileName == enrollmentsFilePath)
+        selectedList = &enrollmentsList;
+    else if (fileName == gradesFilePath)
+        selectedList = &gradesList;
+    else if (fileName == coursesFilePath)
+        selectedList = &courseList;
+    else if (fileName == academicCalendarFilePath)
+        selectedList = &academicCalendarList;
+    else if (fileName == examScheduleFilePath)
+        selectedList = &examScheduleList;
+    else if (fileName == scheduleFilePath)
+        selectedList = &scheduleList;
+    else
+        return false;
+
+    if (!fileIsExist(fileName))
+        return false;
+
+    std::ifstream file(fileName);
+
+    if (!file.is_open())
+        return false;
+
+    selectedList->clear();
+
+    std::string line;
+
+    while (std::getline(file, line)) {
+        selectedList->push_back(line);
+    }
+
+    file.close();
+
+    return true;
 }
 
+// vectordeki verileri txtye kaydeder
 bool DataStorageManager::updateFile(std::string fileName) {
-    return false;
+    std::vector<std::string>* selectedList = nullptr;
+
+    if (fileName == usersFilePath)
+        selectedList = &usersList;
+    else if (fileName == attendanceFilePath)
+        selectedList = &attendanceList;
+    else if (fileName == enrollmentsFilePath)
+        selectedList = &enrollmentsList;
+    else if (fileName == gradesFilePath)
+        selectedList = &gradesList;
+    else if (fileName == coursesFilePath)
+        selectedList = &courseList;
+    else if (fileName == academicCalendarFilePath)
+        selectedList = &academicCalendarList;
+    else if (fileName == examScheduleFilePath)
+        selectedList = &examScheduleList;
+    else if (fileName == scheduleFilePath)
+        selectedList = &scheduleList;
+    else
+        return false;
+
+    std::ofstream file(fileName);
+
+    if (!file.is_open())
+        return false;
+
+    for (const std::string& line : *selectedList) {
+        file << line << '\n';
+    }
+
+    file.flush();
+    file.close();
+
+    return true;
 }
 
+// İveri listesine erisim
 std::vector<std::string>& DataStorageManager::getUsersList() {
     return usersList;
 }
