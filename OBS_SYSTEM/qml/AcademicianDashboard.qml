@@ -4,6 +4,77 @@ import QtQuick.Layouts
 
 Item {
     id: academicianDashboard
+    Dialog {
+        id: dateDialog
+
+        title: "Simülasyon Tarihini Değiştir"
+        anchors.centerIn: parent
+        modal: true
+        width: 340
+
+        standardButtons: Dialog.Ok | Dialog.Cancel
+
+        onOpened: {
+            dateInput.text = Qt.formatDate(
+                simulationDate.currentDate,
+                "dd.MM.yyyy"
+            )
+            errorText.visible = false
+        }
+
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: 12
+
+            Label {
+                text: "Yeni tarih (GG.AA.YYYY)"
+            }
+
+            TextField {
+                id: dateInput
+                Layout.fillWidth: true
+                inputMask: "99.99.9999"
+            }
+
+            Label {
+                id: errorText
+                text: "Geçersiz tarih!"
+                color: "red"
+                visible: false
+            }
+
+            Button {
+                Layout.fillWidth: true
+                text: "Bugünün Tarihine Dön"
+
+                onClicked: {
+                    simulationDate.resetDate()
+                    dateDialog.close()
+                }
+            }
+        }
+
+        onAccepted: {
+            var parts = dateInput.text.split(".")
+            var day = Number(parts[0])
+            var month = Number(parts[1])
+            var year = Number(parts[2])
+
+            var newDate = new Date(year, month - 1, day)
+
+            if (year < 1000 ||
+                newDate.getFullYear() !== year ||
+                newDate.getMonth() !== month - 1 ||
+                newDate.getDate() !== day) {
+
+                dateDialog.open()
+                errorText.visible = true
+                return
+            }
+
+            simulationDate.currentDate = newDate
+        }
+    }
 
     Rectangle {
         anchors.fill: parent
@@ -75,7 +146,103 @@ Item {
                 Item {
                     Layout.fillHeight: true
                 }
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 110
+                    radius: 8
+                    color: "#304a73"
 
+                    ColumnLayout {
+                        anchors.fill: parent
+                        anchors.margins: 8
+                        spacing: 4
+
+                        Text {
+                            Layout.alignment: Qt.AlignHCenter
+                            text: "Simülasyon Tarihi"
+                            color: "#cbd5e1"
+                            font.pixelSize: 12
+                        }
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 4
+
+                            Button {
+                                Layout.preferredWidth: 30
+                                Layout.preferredHeight: 30
+                                text: "❮"
+
+                                onClicked: simulationDate.previousImportantDate()
+
+                                background: Rectangle {
+                                    color: "#3974b9"
+                                    radius: 6
+                                }
+
+                                contentItem: Text {
+                                    text: parent.text
+                                    color: "white"
+                                    horizontalAlignment: Text.AlignHCenter
+                                    verticalAlignment: Text.AlignVCenter
+                                }
+                            }
+
+                            Text {
+                                Layout.fillWidth: true
+                                horizontalAlignment: Text.AlignHCenter
+
+                                text: Qt.formatDate(
+                                    simulationDate.currentDate,
+                                    "dd.MM.yyyy"
+                                )
+
+                                color: "white"
+                                font.pixelSize: 18
+                                font.bold: true
+                            }
+
+                            Button {
+                                Layout.preferredWidth: 30
+                                Layout.preferredHeight: 30
+                                text: "❯"
+
+                                onClicked: simulationDate.nextImportantDate()
+
+                                background: Rectangle {
+                                    color: "#3974b9"
+                                    radius: 6
+                                }
+
+                                contentItem: Text {
+                                    text: parent.text
+                                    color: "white"
+                                    horizontalAlignment: Text.AlignHCenter
+                                    verticalAlignment: Text.AlignVCenter
+                                }
+                            }
+                        }
+
+                        Button {
+                            Layout.fillWidth: true
+                            text: "Tarihi Değiştir"
+
+                            onClicked: dateDialog.open()
+
+                            background: Rectangle {
+                                color: "#3974b9"
+                                radius: 6
+                            }
+
+                            contentItem: Text {
+                                text: parent.text
+                                color: "white"
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
+                        }
+                    }
+                }
                 Button {
                     Layout.fillWidth: true
                     text: "Çıkış Yap"

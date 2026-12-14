@@ -2,7 +2,7 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
-
+#include "SimulationDate.h"
 #include "FrameCaller.h"
 #include "DataStorageManager.h"
 #include "AuthFrame.h"
@@ -18,6 +18,7 @@ int main(int argc, char *argv[])
     QQmlApplicationEngine engine;
 
     FrameCaller frameCaller;
+    SimulationDate simulationDate;
     DataStorageManager dataStorageManager;
     StudentMainFrame studentFrame;
     AcademicianMainFrame academicianFrame;
@@ -27,6 +28,8 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty("authFrame", &authFrame);
     engine.rootContext()->setContextProperty("studentFrame", &studentFrame);
     engine.rootContext()->setContextProperty("academicianFrame", &academicianFrame);
+    engine.rootContext()->setContextProperty(
+        "simulationDate", &simulationDate);
 
     engine.loadFromModule("OOP_Group4", "Main");
 
