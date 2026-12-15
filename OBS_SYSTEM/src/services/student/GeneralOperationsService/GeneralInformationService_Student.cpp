@@ -52,11 +52,11 @@ void GeneralInformationService_Student::parseUserInfo(std::vector<std::string> u
         while (std::getline(stream, field, '|'))
             fields.push_back(field);
 
-        if (fields.size() >= 7 && fields[0] == "STUDENT" &&
+        if (fields.size() >= 6 && fields[0] == "STUDENT" &&
             fields[1] == studentId) {
             fullName = fields[3];
             department = fields[4];
-            prepStatus = fields[6];
+            prepStatus = fields.size() >= 7 ? fields[6] : "";
 
             if (studentId.size() >= 2)
                 registrationYear = studentId.substr(0, 2);

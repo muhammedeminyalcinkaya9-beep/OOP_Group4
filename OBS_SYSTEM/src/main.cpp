@@ -20,7 +20,7 @@ int main(int argc, char *argv[])
     FrameCaller frameCaller;
     SimulationDate simulationDate;
     DataStorageManager dataStorageManager;
-    StudentMainFrame studentFrame;
+    StudentMainFrame studentFrame(dataStorageManager, simulationDate);
     AcademicianMainFrame academicianFrame;
     AuthFrame authFrame(frameCaller, dataStorageManager, studentFrame, academicianFrame);
 

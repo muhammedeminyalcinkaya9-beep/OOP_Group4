@@ -20,9 +20,12 @@ bool PasswordChangeService_Student::verifyAndUpdatePassword() {
         while (std::getline(stream, field, '|'))
             fields.push_back(field);
 
-        if (fields.size() < 7 || fields[0] != "STUDENT" ||
+        if (fields.size() < 6 || fields[0] != "STUDENT" ||
             fields[1] != studentId || fields[2] != oldPassword)
             continue;
+
+        if (fields.size() == 6)
+            fields.push_back("");
 
         fields[2] = newPassword;
         std::ostringstream updatedLine;
