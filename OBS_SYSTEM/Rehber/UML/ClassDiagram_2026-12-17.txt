@@ -1,0 +1,243 @@
+classDiagram
+    %% *-- sahiplik (composition) | o-- referans (aggregation) | ..> kullanim (dependency) | <|-- kalitim (inheritance)
+    %% Guncelleme Tarihi: 2026-12-17
+
+    %% ===== KULLANICI (KALITIM & POLIMORFIZM) =====
+    class User {
+        <<Abstract>>
+        #string ID
+        #string password
+        #string fullname
+        #string department
+        +getID() string
+        +getFullname() string
+        +getDepartment() string
+        +getRoleName()* string
+    }
+    class Student {
+        -string advisorID
+        -StudentLayer studentLayer
+        +getAdvisorID() string
+        +getRoleName() string
+    }
+    class Academician {
+        -AcademicianLayer academicianLayer
+        +getRoleName() string
+    }
+
+    User <|-- Student
+    User <|-- Academician
+
+    %% ===== VERI KATMANI =====
+    class DataStorageManager {
+        <<Storage Manager>>
+        -vector~string~ usersList
+        -vector~string~ attendanceList
+        -vector~string~ enrollmentsList
+        -vector~string~ gradesList
+        -vector~string~ courseList
+        -vector~string~ academicCalendarList
+        -vector~string~ examScheduleList
+        -vector~string~ scheduleList
+        +readSelectFile(string) bool
+        +updateFile(string) bool
+        +getUsersList() vector~string~&
+        +getAttendanceList() vector~string~&
+        +getEnrollmentsList() vector~string~&
+        +getGradesList() vector~string~&
+        +getCourseList() vector~string~&
+        +getAcademicCalendarList() vector~string~&
+        +getExamScheduleList() vector~string~&
+        +getScheduleList() vector~string~&
+    }
+    class UsersTxt["users.txt"]
+    class CoursesTxt["courses.txt"]
+    class EnrollmentsTxt["enrollments.txt"]
+    class GradesTxt["grades.txt"]
+    class AttendanceTxt["attendance.txt"]
+    class AcademicCalendarTxt["academic_calendar.txt"]
+    class ExamScheduleTxt["exam_schedule.txt"]
+    class ScheduleTxt["schedule.txt"]
+
+    DataStorageManager ..> UsersTxt
+    DataStorageManager ..> CoursesTxt
+    DataStorageManager ..> EnrollmentsTxt
+    DataStorageManager ..> GradesTxt
+    DataStorageManager ..> AttendanceTxt
+    DataStorageManager ..> AcademicCalendarTxt
+    DataStorageManager ..> ExamScheduleTxt
+    DataStorageManager ..> ScheduleTxt
+
+    %% ===== GUI & AUTHENTICATION =====
+    class MainWindow {
+        <<GUI Window>>
+    }
+    class FrameCaller {
+        <<GUI Navigation>>
+    }
+    class HomeWidget {
+        <<GUI Widget>>
+    }
+    class LoginWidget {
+        <<GUI Widget>>
+    }
+    class StudentDashboardWidget {
+        <<GUI Widget>>
+    }
+    class AcademicianDashboardWidget {
+        <<GUI Widget>>
+    }
+    class AuthFrame {
+        <<GUI Frame>>
+    }
+    class AuthenticationLayer {
+        +loginStudent(string, string) unique_ptr~Student~
+        +loginAcademician(string, string) unique_ptr~Academician~
+    }
+    class StudentMainFrame {
+        <<GUI Frame>>
+    }
+    class AcademicianMainFrame {
+        <<GUI Frame>>
+    }
+
+    MainWindow o-- FrameCaller
+    MainWindow *-- HomeWidget
+    MainWindow *-- LoginWidget
+    MainWindow *-- StudentDashboardWidget
+    MainWindow *-- AcademicianDashboardWidget
+
+    StudentDashboardWidget o-- StudentMainFrame
+    AcademicianDashboardWidget o-- AcademicianMainFrame
+
+    FrameCaller --> AuthFrame : ana menu -> ogrenci / akademisyen giris ekrani
+    AuthFrame --> StudentMainFrame : ogrenci girisi basariliysa acar
+    AuthFrame --> AcademicianMainFrame : akademisyen girisi basariliysa acar
+    AuthFrame *-- AuthenticationLayer
+    AuthenticationLayer o-- DataStorageManager : referans
+    AuthenticationLayer ..> Student : giris basariliysa olusturur
+    AuthenticationLayer ..> Academician : giris basariliysa olusturur
+
+    StudentMainFrame o-- DataStorageManager
+    AcademicianMainFrame o-- DataStorageManager
+
+    %% ===== OGRENCI ZINCIRI: Frame -> Student -> StudentLayer =====
+    StudentMainFrame *-- Student
+    Student *-- StudentLayer
+
+    class StudentLayer {
+        <<Facade>>
+    }
+    class GeneralOperationsService_Student {
+        <<Main Service>>
+    }
+    class CourseAndSemesterService_Student {
+        <<Main Service>>
+    }
+    class UserService_Student {
+        <<Main Service>>
+    }
+
+    StudentLayer *-- GeneralOperationsService_Student
+    StudentLayer *-- CourseAndSemesterService_Student
+    StudentLayer *-- UserService_Student
+
+    GeneralOperationsService_Student *-- GeneralInformationService_Student
+    GeneralOperationsService_Student *-- AcademicCalendarService_Student
+    GeneralOperationsService_Student *-- AdvisorInformationService_Student
+    GeneralOperationsService_Student *-- ExamScheduleService_Student
+    GeneralOperationsService_Student *-- ScheduleService_Student
+
+    CourseAndSemesterService_Student *-- GradeInformationService_Student
+    CourseAndSemesterService_Student *-- CourseRegistrationService_Student
+    CourseAndSemesterService_Student *-- SemesterGpaService_Student
+    CourseAndSemesterService_Student *-- TranscriptService_Student
+    CourseAndSemesterService_Student *-- AttendanceService_Student
+
+    UserService_Student *-- PasswordChangeService_Student
+    UserService_Student *-- TodoListService_Student
+
+    %% ===== AKADEMISYEN ZINCIRI: Frame -> Academician -> AcademicianLayer =====
+    AcademicianMainFrame *-- Academician
+    Academician *-- AcademicianLayer
+
+    class AcademicianLayer {
+        <<Facade>>
+    }
+    class GeneralOperationsService_Academician {
+        <<Main Service>>
+        +getGeneralInfo(string, DataStorageManager&) string
+    }
+    class CourseOperationsService_Academician {
+        <<Main Service>>
+        +getAcademicCalendar(DataStorageManager&) string
+        +getCourseSchedule(string, DataStorageManager&) string
+        +getClassList(string, DataStorageManager&) string
+        +getCourseAttendance(string, string, DataStorageManager&) string
+        +recordOrUpdateAttendance(string, string, int, DataStorageManager&) bool
+    }
+    class ExamOperationsService_Academician {
+        <<Main Service>>
+        +getExamSchedule(string, DataStorageManager&) string
+        +getCourseGrades(string, string, string, DataStorageManager&) string
+        +enterOrUpdateGrade(string, string, string, double, DataStorageManager&) bool
+        +assignLetterGrade(string, string, string, DataStorageManager&) bool
+    }
+    class AdvisorOperationsService_Academician {
+        <<Main Service>>
+        +getAdvisees(string, DataStorageManager&) string
+        +getPendingRegistrations(string, string, DataStorageManager&) string
+        +approveCourseRegistration(string, string, DataStorageManager&) bool
+        +rejectCourseRegistration(string, string, DataStorageManager&) bool
+    }
+    class UserOperationsService_Academician {
+        <<Main Service>>
+        +changePassword(string, string, string, DataStorageManager&) bool
+        +addTodoTask(string) void
+        +removeTodoTask(int) bool
+        +getTodoList() string
+    }
+
+    AcademicianLayer *-- GeneralOperationsService_Academician
+    AcademicianLayer *-- CourseOperationsService_Academician
+    AcademicianLayer *-- ExamOperationsService_Academician
+    AcademicianLayer *-- AdvisorOperationsService_Academician
+    AcademicianLayer *-- UserOperationsService_Academician
+
+    GeneralOperationsService_Academician *-- GeneralInformationService_Academician
+
+    CourseOperationsService_Academician *-- AcademicCalendarService_Academician
+    CourseOperationsService_Academician *-- CourseScheduleService_Academician
+    CourseOperationsService_Academician *-- AttendanceService_Academician
+
+    ExamOperationsService_Academician *-- ExamScheduleService_Academician
+    ExamOperationsService_Academician *-- GradeEnteringService_Academician
+
+    AdvisorOperationsService_Academician *-- AdviseeListService_Academician
+    AdvisorOperationsService_Academician *-- CourseRegistrationApprovalService_Academician
+
+    UserOperationsService_Academician *-- PasswordChangeService_Academician
+    UserOperationsService_Academician *-- TodoListService_Academician
+
+    %% ===== ALT SERVISLER -> DataStorageManager =====
+    GeneralInformationService_Student ..> DataStorageManager
+    AdvisorInformationService_Student ..> DataStorageManager
+    AcademicCalendarService_Student ..> DataStorageManager
+    ExamScheduleService_Student ..> DataStorageManager
+    ScheduleService_Student ..> DataStorageManager
+    GradeInformationService_Student ..> DataStorageManager
+    CourseRegistrationService_Student ..> DataStorageManager
+    SemesterGpaService_Student ..> DataStorageManager
+    TranscriptService_Student ..> DataStorageManager
+    AttendanceService_Student ..> DataStorageManager
+    PasswordChangeService_Student ..> DataStorageManager
+
+    GeneralInformationService_Academician ..> DataStorageManager
+    AcademicCalendarService_Academician ..> DataStorageManager
+    CourseScheduleService_Academician ..> DataStorageManager
+    AttendanceService_Academician ..> DataStorageManager
+    ExamScheduleService_Academician ..> DataStorageManager
+    GradeEnteringService_Academician ..> DataStorageManager
+    AdviseeListService_Academician ..> DataStorageManager
+    CourseRegistrationApprovalService_Academician ..> DataStorageManager
+    PasswordChangeService_Academician ..> DataStorageManager

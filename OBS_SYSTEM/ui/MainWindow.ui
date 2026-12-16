@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1200</width>
+    <height>750</height>
+   </rect>
+  </property>
+  <property name="minimumSize">
+   <size>
+    <width>950</width>
+    <height>620</height>
+   </size>
+  </property>
+  <property name="windowTitle">
+   <string>Öğrenci / Akademisyen Bilgi Sistemi</string>
+  </property>
+  <property name="styleSheet">
+   <string notr="true">QMainWindow {
+    background-color: #f1f3f6;
+}
+QLineEdit, QComboBox, QSpinBox, QDateEdit {
+    background-color: #ffffff;
+    color: #263b60;
+    border: 1px solid #cfd7e3;
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 13px;
+}
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDateEdit:focus {
+    border: 1px solid #3974b9;
+}
+QTableWidget {
+    background-color: #ffffff;
+    alternate-background-color: #f8f9fb;
+    color: #263b60;
+    border: 1px solid #e1e6ed;
+    border-radius: 10px;
+    gridline-color: #eef1f6;
+    font-size: 13px;
+    selection-background-color: #e6effa;
+    selection-color: #263b60;
+}
+QHeaderView::section {
+    background-color: #eef1f6;
+    color: #263b60;
+    font-weight: bold;
+    font-size: 13px;
+    border: none;
+    border-bottom: 1px solid #dce2ec;
+    padding: 10px 12px;
+}</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QVBoxLayout" name="verticalLayout">
+    <property name="spacing">
+     <number>0</number>
+    </property>
+    <property name="leftMargin">
+     <number>0</number>
+    </property>
+    <property name="topMargin">
+     <number>0</number>
+    </property>
+    <property name="rightMargin">
+     <number>0</number>
+    </property>
+    <property name="bottomMargin">
+     <number>0</number>
+    </property>
+    <item>
+     <widget class="QStackedWidget" name="pageStack"/>
+    </item>
+   </layout>
+  </widget>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

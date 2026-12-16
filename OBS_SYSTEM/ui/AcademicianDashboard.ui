@@ -1,0 +1,1670 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>AcademicianDashboard</class>
+ <widget class="QWidget" name="AcademicianDashboard">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1200</width>
+    <height>750</height>
+   </rect>
+  </property>
+  <property name="styleSheet">
+   <string notr="true">QWidget#AcademicianDashboard {
+    background-color: #f1f3f6;
+}
+QFrame#sidebarFrame {
+    background-color: #263b60;
+    border: none;
+}
+QLabel#sidebarTitleLabel {
+    color: #ffffff;
+    font-size: 22px;
+    font-weight: bold;
+}
+QFrame#sidebarDivider {
+    background-color: #526581;
+}
+QScrollArea#menuScrollArea {
+    background: transparent;
+    border: none;
+}
+QWidget#menuScrollContents {
+    background: transparent;
+}
+QFrame#sidebarFrame QPushButton[menuBtn=&quot;true&quot;] {
+    background-color: transparent;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    text-align: left;
+    padding: 8px 10px;
+    font-size: 13px;
+}
+QFrame#sidebarFrame QPushButton[menuBtn=&quot;true&quot;]:hover {
+    background-color: #304a73;
+}
+QFrame#sidebarFrame QPushButton[menuBtn=&quot;true&quot;]:checked {
+    background-color: #3974b9;
+    font-weight: bold;
+}
+QFrame#simDateCard {
+    background-color: #304a73;
+    border-radius: 8px;
+}
+QLabel#simDateCaptionLabel {
+    color: #cbd5e1;
+    font-size: 12px;
+}
+QLabel#simDateValueLabel {
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: bold;
+}
+QPushButton#prevDateBtn, QPushButton#nextDateBtn, QPushButton#changeDateBtn {
+    background-color: #3974b9;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 12px;
+}
+QPushButton#prevDateBtn:hover, QPushButton#nextDateBtn:hover, QPushButton#changeDateBtn:hover {
+    background-color: #4683cc;
+}
+QPushButton#logoutBtn {
+    background-color: #eef1f6;
+    color: #263b60;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    padding: 8px;
+}
+QPushButton#logoutBtn:hover {
+    background-color: #dce2ec;
+}
+QFrame#headerFrame {
+    background-color: #ffffff;
+    border-bottom: 1px solid #e1e6ed;
+}
+QLabel#panelTitleLabel {
+    color: #263b60;
+    font-size: 22px;
+    font-weight: bold;
+}
+QLabel#userNameLabel {
+    color: #68758a;
+    font-size: 13px;
+}
+QLabel#sectionTitleLabel {
+    color: #263b60;
+    font-size: 24px;
+    font-weight: bold;
+}
+QFrame[statCard=&quot;true&quot;], QFrame#passwordCard {
+    background-color: #ffffff;
+    border: 1px solid #e1e6ed;
+    border-radius: 12px;
+}
+QLabel[statTitle=&quot;true&quot;] {
+    color: #68758a;
+    font-size: 15px;
+}
+QLabel[statValue=&quot;true&quot;] {
+    color: #263b60;
+    font-size: 25px;
+    font-weight: bold;
+}
+QPushButton#addTodoBtn, QPushButton#changePassBtn {
+    background-color: #263b60;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 13px;
+    padding: 8px 16px;
+}
+QPushButton#addTodoBtn:hover, QPushButton#changePassBtn:hover {
+    background-color: #1d2e4b;
+}</string>
+  </property>
+  <layout class="QHBoxLayout" name="rootHorizontalLayout">
+   <property name="spacing">
+    <number>0</number>
+   </property>
+   <property name="leftMargin">
+    <number>0</number>
+   </property>
+   <property name="topMargin">
+    <number>0</number>
+   </property>
+   <property name="rightMargin">
+    <number>0</number>
+   </property>
+   <property name="bottomMargin">
+    <number>0</number>
+   </property>
+   <item>
+    <widget class="QFrame" name="sidebarFrame">
+     <property name="minimumSize">
+      <size>
+       <width>255</width>
+       <height>0</height>
+      </size>
+     </property>
+     <property name="maximumSize">
+      <size>
+       <width>255</width>
+       <height>16777215</height>
+      </size>
+     </property>
+     <layout class="QVBoxLayout" name="sidebarLayout">
+      <property name="spacing">
+       <number>10</number>
+      </property>
+      <property name="leftMargin">
+       <number>18</number>
+      </property>
+      <property name="topMargin">
+       <number>18</number>
+      </property>
+      <property name="rightMargin">
+       <number>18</number>
+      </property>
+      <property name="bottomMargin">
+       <number>18</number>
+      </property>
+      <item>
+       <widget class="QLabel" name="sidebarTitleLabel">
+        <property name="text">
+         <string>OBS Akademisyen</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QFrame" name="sidebarDivider">
+        <property name="minimumSize">
+         <size>
+          <width>0</width>
+          <height>1</height>
+         </size>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>16777215</width>
+          <height>1</height>
+         </size>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QScrollArea" name="menuScrollArea">
+        <property name="horizontalScrollBarPolicy">
+         <enum>Qt::ScrollBarPolicy::ScrollBarAlwaysOff</enum>
+        </property>
+        <property name="widgetResizable">
+         <bool>true</bool>
+        </property>
+        <widget class="QWidget" name="menuScrollContents">
+         <property name="geometry">
+          <rect>
+           <x>0</x>
+           <y>0</y>
+           <width>219</width>
+           <height>508</height>
+          </rect>
+         </property>
+         <layout class="QVBoxLayout" name="menuButtonsLayout">
+          <property name="spacing">
+           <number>4</number>
+          </property>
+          <property name="leftMargin">
+           <number>0</number>
+          </property>
+          <property name="topMargin">
+           <number>0</number>
+          </property>
+          <property name="rightMargin">
+           <number>0</number>
+          </property>
+          <property name="bottomMargin">
+           <number>0</number>
+          </property>
+          <item>
+           <widget class="QPushButton" name="menuOverviewBtn">
+            <property name="text">
+             <string>Genel Bakış</string>
+            </property>
+            <property name="checkable">
+             <bool>true</bool>
+            </property>
+            <property name="checked">
+             <bool>true</bool>
+            </property>
+            <property name="menuBtn" stdset="0">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="generalOperationsBtn">
+            <property name="styleSheet">
+             <string notr="true">QPushButton {
+    background-color: #423828;
+    color: #fbbf24;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 12px;
+    text-align: left;
+    font-weight: bold;
+}
+
+QPushButton:hover {
+    background-color: #524532;
+}
+
+QPushButton:checked {
+    background-color: #5c4d36;
+    color: #fde047;
+}</string>
+            </property>
+            <property name="text">
+             <string>General Operations</string>
+            </property>
+            <property name="checkable">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QFrame" name="generalOperationsFrame">
+            <property name="styleSheet">
+             <string notr="true">QFrame {
+    background-color: #09090b;
+    border: none;
+    border-left: 2px solid #52525b;
+    border-radius: 6px;
+    padding: 4px;
+}
+
+QPushButton {
+    background-color: #18181b;
+    color: #d4d4d8;
+    border: none;
+    border-radius: 6px;
+    padding: 7px 12px;
+    text-align: left;
+}
+
+QPushButton:hover {
+    background-color: #27272a;
+    color: #ffffff;
+}
+
+QPushButton:checked, QPushButton:pressed {
+    background-color: #3f3f46;
+    color: #ffffff;
+    font-weight: bold;
+}</string>
+            </property>
+            <property name="frameShape">
+             <enum>QFrame::Shape::StyledPanel</enum>
+            </property>
+            <property name="frameShadow">
+             <enum>QFrame::Shadow::Raised</enum>
+            </property>
+            <layout class="QVBoxLayout" name="verticalLayout_general">
+             <item>
+              <widget class="QPushButton" name="menuGeneralBtn">
+               <property name="text">
+                <string>Genel Bilgiler</string>
+               </property>
+               <property name="checkable">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="courseOperationsBtn">
+            <property name="styleSheet">
+             <string notr="true">QPushButton {
+    background-color: #423828;
+    color: #fbbf24;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 12px;
+    text-align: left;
+    font-weight: bold;
+}
+
+QPushButton:hover {
+    background-color: #524532;
+}
+
+QPushButton:checked {
+    background-color: #5c4d36;
+    color: #fde047;
+}</string>
+            </property>
+            <property name="text">
+             <string>Course Operations</string>
+            </property>
+            <property name="checkable">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QFrame" name="courseOperationsFrame">
+            <property name="styleSheet">
+             <string notr="true">QFrame {
+    background-color: #09090b;
+    border: none;
+    border-left: 2px solid #52525b;
+    border-radius: 6px;
+    padding: 4px;
+}
+
+QPushButton {
+    background-color: #18181b;
+    color: #d4d4d8;
+    border: none;
+    border-radius: 6px;
+    padding: 7px 12px;
+    text-align: left;
+}
+
+QPushButton:hover {
+    background-color: #27272a;
+    color: #ffffff;
+}
+
+QPushButton:checked, QPushButton:pressed {
+    background-color: #3f3f46;
+    color: #ffffff;
+    font-weight: bold;
+}</string>
+            </property>
+            <property name="frameShape">
+             <enum>QFrame::Shape::StyledPanel</enum>
+            </property>
+            <property name="frameShadow">
+             <enum>QFrame::Shadow::Raised</enum>
+            </property>
+            <layout class="QVBoxLayout" name="verticalLayout_course">
+             <item>
+              <widget class="QPushButton" name="menuCalendarBtn">
+               <property name="text">
+                <string>Akademik Takvim</string>
+               </property>
+               <property name="checkable">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="menuScheduleBtn">
+               <property name="text">
+                <string>Ders Programım</string>
+               </property>
+               <property name="checkable">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="menuAttendanceBtn">
+               <property name="text">
+                <string>Devamsızlık İşlemleri</string>
+               </property>
+               <property name="checkable">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="examOperationsBtn">
+            <property name="styleSheet">
+             <string notr="true">QPushButton {
+    background-color: #423828;
+    color: #fbbf24;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 12px;
+    text-align: left;
+    font-weight: bold;
+}
+
+QPushButton:hover {
+    background-color: #524532;
+}
+
+QPushButton:checked {
+    background-color: #5c4d36;
+    color: #fde047;
+}</string>
+            </property>
+            <property name="text">
+             <string>Exam Operations</string>
+            </property>
+            <property name="checkable">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QFrame" name="examOperationsFrame">
+            <property name="styleSheet">
+             <string notr="true">QFrame {
+    background-color: #09090b;
+    border: none;
+    border-left: 2px solid #52525b;
+    border-radius: 6px;
+    padding: 4px;
+}
+
+QPushButton {
+    background-color: #18181b;
+    color: #d4d4d8;
+    border: none;
+    border-radius: 6px;
+    padding: 7px 12px;
+    text-align: left;
+}
+
+QPushButton:hover {
+    background-color: #27272a;
+    color: #ffffff;
+}
+
+QPushButton:checked, QPushButton:pressed {
+    background-color: #3f3f46;
+    color: #ffffff;
+    font-weight: bold;
+}</string>
+            </property>
+            <property name="frameShape">
+             <enum>QFrame::Shape::StyledPanel</enum>
+            </property>
+            <property name="frameShadow">
+             <enum>QFrame::Shadow::Raised</enum>
+            </property>
+            <layout class="QVBoxLayout" name="verticalLayout_exam">
+             <item>
+              <widget class="QPushButton" name="menuExamsBtn">
+               <property name="text">
+                <string>Sınav Programı</string>
+               </property>
+               <property name="checkable">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="menuGradesBtn">
+               <property name="text">
+                <string>Not Girişi</string>
+               </property>
+               <property name="checkable">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="advisorOperationsBtn">
+            <property name="styleSheet">
+             <string notr="true">QPushButton {
+    background-color: #423828;
+    color: #fbbf24;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 12px;
+    text-align: left;
+    font-weight: bold;
+}
+
+QPushButton:hover {
+    background-color: #524532;
+}
+
+QPushButton:checked {
+    background-color: #5c4d36;
+    color: #fde047;
+}</string>
+            </property>
+            <property name="text">
+             <string>Advisor Operations</string>
+            </property>
+            <property name="checkable">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QFrame" name="advisorOperationsFrame">
+            <property name="styleSheet">
+             <string notr="true">QFrame {
+    background-color: #09090b;
+    border: none;
+    border-left: 2px solid #52525b;
+    border-radius: 6px;
+    padding: 4px;
+}
+
+QPushButton {
+    background-color: #18181b;
+    color: #d4d4d8;
+    border: none;
+    border-radius: 6px;
+    padding: 7px 12px;
+    text-align: left;
+}
+
+QPushButton:hover {
+    background-color: #27272a;
+    color: #ffffff;
+}
+
+QPushButton:checked, QPushButton:pressed {
+    background-color: #3f3f46;
+    color: #ffffff;
+    font-weight: bold;
+}</string>
+            </property>
+            <property name="frameShape">
+             <enum>QFrame::Shape::StyledPanel</enum>
+            </property>
+            <property name="frameShadow">
+             <enum>QFrame::Shadow::Raised</enum>
+            </property>
+            <layout class="QVBoxLayout" name="verticalLayout_advisor">
+             <item>
+              <widget class="QPushButton" name="menuAdviseesBtn">
+               <property name="text">
+                <string>Danışman Öğrencilerim</string>
+               </property>
+               <property name="checkable">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="menuApprovalsBtn">
+               <property name="text">
+                <string>Ders Kayıt Onayları</string>
+               </property>
+               <property name="checkable">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="userOperationsBtn">
+            <property name="styleSheet">
+             <string notr="true">QPushButton {
+    background-color: #423828;
+    color: #fbbf24;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 12px;
+    text-align: left;
+    font-weight: bold;
+}
+
+QPushButton:hover {
+    background-color: #524532;
+}
+
+QPushButton:checked {
+    background-color: #5c4d36;
+    color: #fde047;
+}</string>
+            </property>
+            <property name="text">
+             <string>User Operations</string>
+            </property>
+            <property name="checkable">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QFrame" name="userOperationsFrame">
+            <property name="styleSheet">
+             <string notr="true">QFrame {
+    background-color: #09090b;
+    border: none;
+    border-left: 2px solid #52525b;
+    border-radius: 6px;
+    padding: 4px;
+}
+
+QPushButton {
+    background-color: #18181b;
+    color: #d4d4d8;
+    border: none;
+    border-radius: 6px;
+    padding: 7px 12px;
+    text-align: left;
+}
+
+QPushButton:hover {
+    background-color: #27272a;
+    color: #ffffff;
+}
+
+QPushButton:checked, QPushButton:pressed {
+    background-color: #3f3f46;
+    color: #ffffff;
+    font-weight: bold;
+}</string>
+            </property>
+            <property name="frameShape">
+             <enum>QFrame::Shape::StyledPanel</enum>
+            </property>
+            <property name="frameShadow">
+             <enum>QFrame::Shadow::Raised</enum>
+            </property>
+            <layout class="QVBoxLayout" name="verticalLayout_user">
+             <item>
+              <widget class="QPushButton" name="menuPasswordBtn">
+               <property name="text">
+                <string>Şifre Değiştir</string>
+               </property>
+               <property name="checkable">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="menuTodoBtn">
+               <property name="text">
+                <string>Yapılacaklar</string>
+               </property>
+               <property name="checkable">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </widget>
+          </item>
+          <item>
+           <spacer name="menuBottomSpacer">
+            <property name="orientation">
+             <enum>Qt::Orientation::Vertical</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>20</width>
+              <height>20</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+         </layout>
+        </widget>
+       </widget>
+      </item>
+      <item>
+       <widget class="QFrame" name="simDateCard">
+        <property name="minimumSize">
+         <size>
+          <width>0</width>
+          <height>106</height>
+         </size>
+        </property>
+        <layout class="QVBoxLayout" name="simDateLayout">
+         <property name="spacing">
+          <number>6</number>
+         </property>
+         <property name="leftMargin">
+          <number>8</number>
+         </property>
+         <property name="topMargin">
+          <number>8</number>
+         </property>
+         <property name="rightMargin">
+          <number>8</number>
+         </property>
+         <property name="bottomMargin">
+          <number>8</number>
+         </property>
+         <item>
+          <widget class="QLabel" name="simDateCaptionLabel">
+           <property name="text">
+            <string>Simülasyon Tarihi</string>
+           </property>
+           <property name="alignment">
+            <set>Qt::AlignmentFlag::AlignCenter</set>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <layout class="QHBoxLayout" name="simDateControlsLayout">
+           <property name="spacing">
+            <number>4</number>
+           </property>
+           <item>
+            <widget class="QPushButton" name="prevDateBtn">
+             <property name="minimumSize">
+              <size>
+               <width>30</width>
+               <height>28</height>
+              </size>
+             </property>
+             <property name="maximumSize">
+              <size>
+               <width>30</width>
+               <height>28</height>
+              </size>
+             </property>
+             <property name="text">
+              <string>❮</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="simDateValueLabel">
+             <property name="text">
+              <string>16.12.2026</string>
+             </property>
+             <property name="alignment">
+              <set>Qt::AlignmentFlag::AlignCenter</set>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="nextDateBtn">
+             <property name="minimumSize">
+              <size>
+               <width>30</width>
+               <height>28</height>
+              </size>
+             </property>
+             <property name="maximumSize">
+              <size>
+               <width>30</width>
+               <height>28</height>
+              </size>
+             </property>
+             <property name="text">
+              <string>❯</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <widget class="QPushButton" name="changeDateBtn">
+           <property name="minimumSize">
+            <size>
+             <width>0</width>
+             <height>28</height>
+            </size>
+           </property>
+           <property name="text">
+            <string>Tarihi Değiştir</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="logoutBtn">
+        <property name="minimumSize">
+         <size>
+          <width>0</width>
+          <height>36</height>
+         </size>
+        </property>
+        <property name="text">
+         <string>Çıkış Yap</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <layout class="QVBoxLayout" name="rightAreaLayout">
+     <property name="spacing">
+      <number>0</number>
+     </property>
+     <item>
+      <widget class="QFrame" name="headerFrame">
+       <property name="minimumSize">
+        <size>
+         <width>0</width>
+         <height>75</height>
+        </size>
+       </property>
+       <property name="maximumSize">
+        <size>
+         <width>16777215</width>
+         <height>75</height>
+        </size>
+       </property>
+       <layout class="QHBoxLayout" name="headerLayout">
+        <property name="leftMargin">
+         <number>25</number>
+        </property>
+        <property name="rightMargin">
+         <number>25</number>
+        </property>
+        <item>
+         <layout class="QVBoxLayout" name="headerTitleBox">
+          <property name="spacing">
+           <number>2</number>
+          </property>
+          <item>
+           <widget class="QLabel" name="panelTitleLabel">
+            <property name="text">
+             <string>Akademisyen Paneli</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="userNameLabel">
+            <property name="text">
+             <string>Akademisyen Adı Soyadı</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </item>
+        <item>
+         <spacer name="headerSpacer">
+          <property name="orientation">
+           <enum>Qt::Orientation::Horizontal</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>40</width>
+            <height>20</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+        <item>
+         <widget class="QLabel" name="periodBadgeLabel">
+          <property name="text">
+           <string>Dönem Durumu</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignmentFlag::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </item>
+     <item>
+      <layout class="QVBoxLayout" name="bodyLayout">
+       <property name="spacing">
+        <number>16</number>
+       </property>
+       <property name="leftMargin">
+        <number>25</number>
+       </property>
+       <property name="topMargin">
+        <number>22</number>
+       </property>
+       <property name="rightMargin">
+        <number>25</number>
+       </property>
+       <property name="bottomMargin">
+        <number>22</number>
+       </property>
+       <item>
+        <widget class="QLabel" name="sectionTitleLabel">
+         <property name="text">
+          <string>Genel Bakış</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QStackedWidget" name="contentStack">
+         <property name="currentIndex">
+          <number>0</number>
+         </property>
+         <widget class="QWidget" name="pageOverview">
+          <layout class="QVBoxLayout" name="overviewOuterLayout">
+           <property name="leftMargin">
+            <number>0</number>
+           </property>
+           <property name="topMargin">
+            <number>0</number>
+           </property>
+           <property name="rightMargin">
+            <number>0</number>
+           </property>
+           <property name="bottomMargin">
+            <number>0</number>
+           </property>
+           <item>
+            <layout class="QGridLayout" name="cardsGridLayout">
+             <property name="spacing">
+              <number>16</number>
+             </property>
+             <item row="0" column="0">
+              <widget class="QFrame" name="card1Frame">
+               <property name="minimumSize">
+                <size>
+                 <width>0</width>
+                 <height>130</height>
+                </size>
+               </property>
+               <property name="statCard" stdset="0">
+                <bool>true</bool>
+               </property>
+               <layout class="QVBoxLayout" name="c1Layout">
+                <item>
+                 <widget class="QLabel" name="card1TitleLabel">
+                  <property name="text">
+                   <string>Verilen Ders Sayısı</string>
+                  </property>
+                  <property name="alignment">
+                   <set>Qt::AlignmentFlag::AlignCenter</set>
+                  </property>
+                  <property name="statTitle" stdset="0">
+                   <bool>true</bool>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLabel" name="card1ValueLabel">
+                  <property name="text">
+                   <string>0</string>
+                  </property>
+                  <property name="alignment">
+                   <set>Qt::AlignmentFlag::AlignCenter</set>
+                  </property>
+                  <property name="statValue" stdset="0">
+                   <bool>true</bool>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </widget>
+             </item>
+             <item row="0" column="1">
+              <widget class="QFrame" name="card2Frame">
+               <property name="minimumSize">
+                <size>
+                 <width>0</width>
+                 <height>130</height>
+                </size>
+               </property>
+               <property name="statCard" stdset="0">
+                <bool>true</bool>
+               </property>
+               <layout class="QVBoxLayout" name="c2Layout">
+                <item>
+                 <widget class="QLabel" name="card2TitleLabel">
+                  <property name="text">
+                   <string>Danışman Öğrenci Sayısı</string>
+                  </property>
+                  <property name="alignment">
+                   <set>Qt::AlignmentFlag::AlignCenter</set>
+                  </property>
+                  <property name="statTitle" stdset="0">
+                   <bool>true</bool>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLabel" name="card2ValueLabel">
+                  <property name="text">
+                   <string>0</string>
+                  </property>
+                  <property name="alignment">
+                   <set>Qt::AlignmentFlag::AlignCenter</set>
+                  </property>
+                  <property name="statValue" stdset="0">
+                   <bool>true</bool>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </widget>
+             </item>
+             <item row="1" column="0">
+              <widget class="QFrame" name="card3Frame">
+               <property name="minimumSize">
+                <size>
+                 <width>0</width>
+                 <height>130</height>
+                </size>
+               </property>
+               <property name="statCard" stdset="0">
+                <bool>true</bool>
+               </property>
+               <layout class="QVBoxLayout" name="c3Layout">
+                <item>
+                 <widget class="QLabel" name="card3TitleLabel">
+                  <property name="text">
+                   <string>Bekleyen Kayıt Onayı</string>
+                  </property>
+                  <property name="alignment">
+                   <set>Qt::AlignmentFlag::AlignCenter</set>
+                  </property>
+                  <property name="statTitle" stdset="0">
+                   <bool>true</bool>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLabel" name="card3ValueLabel">
+                  <property name="text">
+                   <string>0</string>
+                  </property>
+                  <property name="alignment">
+                   <set>Qt::AlignmentFlag::AlignCenter</set>
+                  </property>
+                  <property name="statValue" stdset="0">
+                   <bool>true</bool>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </widget>
+             </item>
+             <item row="1" column="1">
+              <widget class="QFrame" name="card4Frame">
+               <property name="minimumSize">
+                <size>
+                 <width>0</width>
+                 <height>130</height>
+                </size>
+               </property>
+               <property name="statCard" stdset="0">
+                <bool>true</bool>
+               </property>
+               <layout class="QVBoxLayout" name="c4Layout">
+                <item>
+                 <widget class="QLabel" name="card4TitleLabel">
+                  <property name="text">
+                   <string>Dönem Durumu</string>
+                  </property>
+                  <property name="alignment">
+                   <set>Qt::AlignmentFlag::AlignCenter</set>
+                  </property>
+                  <property name="statTitle" stdset="0">
+                   <bool>true</bool>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLabel" name="card4ValueLabel">
+                  <property name="text">
+                   <string>Dönem Dışı</string>
+                  </property>
+                  <property name="alignment">
+                   <set>Qt::AlignmentFlag::AlignCenter</set>
+                  </property>
+                  <property name="statValue" stdset="0">
+                   <bool>true</bool>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <spacer name="overviewSpacer">
+             <property name="orientation">
+              <enum>Qt::Orientation::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>200</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QWidget" name="pageTable">
+          <layout class="QVBoxLayout" name="tablePageLayout">
+           <property name="leftMargin">
+            <number>0</number>
+           </property>
+           <property name="topMargin">
+            <number>0</number>
+           </property>
+           <property name="rightMargin">
+            <number>0</number>
+           </property>
+           <property name="bottomMargin">
+            <number>0</number>
+           </property>
+           <item>
+            <widget class="QTableWidget" name="dataTableWidget">
+             <property name="editTriggers">
+              <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+             </property>
+             <property name="alternatingRowColors">
+              <bool>true</bool>
+             </property>
+             <property name="selectionBehavior">
+              <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QWidget" name="pageApprovals">
+          <layout class="QVBoxLayout" name="approvalsLayout">
+           <property name="spacing">
+            <number>12</number>
+           </property>
+           <property name="leftMargin">
+            <number>0</number>
+           </property>
+           <property name="topMargin">
+            <number>0</number>
+           </property>
+           <property name="rightMargin">
+            <number>0</number>
+           </property>
+           <property name="bottomMargin">
+            <number>0</number>
+           </property>
+           <item>
+            <widget class="QLabel" name="approvalFeedbackLabel">
+             <property name="text">
+              <string/>
+             </property>
+             <property name="wordWrap">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QTableWidget" name="approvalsTable">
+             <property name="editTriggers">
+              <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+             </property>
+             <property name="alternatingRowColors">
+              <bool>true</bool>
+             </property>
+             <property name="selectionBehavior">
+              <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QWidget" name="pageGrades">
+          <layout class="QVBoxLayout" name="gradesLayout">
+           <property name="spacing">
+            <number>12</number>
+           </property>
+           <property name="leftMargin">
+            <number>0</number>
+           </property>
+           <property name="topMargin">
+            <number>0</number>
+           </property>
+           <property name="rightMargin">
+            <number>0</number>
+           </property>
+           <property name="bottomMargin">
+            <number>0</number>
+           </property>
+           <item>
+            <layout class="QHBoxLayout" name="gradeCourseRow">
+             <property name="spacing">
+              <number>12</number>
+             </property>
+             <item>
+              <widget class="QLabel" name="gradeCourseCaption">
+               <property name="styleSheet">
+                <string notr="true">color: #263b60; font-weight: bold; font-size: 14px;</string>
+               </property>
+               <property name="text">
+                <string>Ders:</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QComboBox" name="gradeCourseCombo">
+               <property name="minimumSize">
+                <size>
+                 <width>360</width>
+                 <height>36</height>
+                </size>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <spacer name="gradeCourseSpacer">
+               <property name="orientation">
+                <enum>Qt::Orientation::Horizontal</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>40</width>
+                 <height>20</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <widget class="QLabel" name="gradeFeedbackLabel">
+             <property name="text">
+              <string/>
+             </property>
+             <property name="wordWrap">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QTableWidget" name="gradesTable">
+             <property name="editTriggers">
+              <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+             </property>
+             <property name="alternatingRowColors">
+              <bool>true</bool>
+             </property>
+             <property name="selectionBehavior">
+              <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QWidget" name="pageAttendance">
+          <layout class="QVBoxLayout" name="attendanceLayout">
+           <property name="spacing">
+            <number>12</number>
+           </property>
+           <property name="leftMargin">
+            <number>0</number>
+           </property>
+           <property name="topMargin">
+            <number>0</number>
+           </property>
+           <property name="rightMargin">
+            <number>0</number>
+           </property>
+           <property name="bottomMargin">
+            <number>0</number>
+           </property>
+           <item>
+            <layout class="QHBoxLayout" name="attCourseRow">
+             <property name="spacing">
+              <number>12</number>
+             </property>
+             <item>
+              <widget class="QLabel" name="attCourseCaption">
+               <property name="styleSheet">
+                <string notr="true">color: #263b60; font-weight: bold; font-size: 14px;</string>
+               </property>
+               <property name="text">
+                <string>Ders:</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QComboBox" name="attCourseCombo">
+               <property name="minimumSize">
+                <size>
+                 <width>360</width>
+                 <height>36</height>
+                </size>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <spacer name="attCourseSpacer">
+               <property name="orientation">
+                <enum>Qt::Orientation::Horizontal</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>40</width>
+                 <height>20</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <widget class="QLabel" name="attFeedbackLabel">
+             <property name="text">
+              <string/>
+             </property>
+             <property name="wordWrap">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QTableWidget" name="attendanceTable">
+             <property name="editTriggers">
+              <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+             </property>
+             <property name="alternatingRowColors">
+              <bool>true</bool>
+             </property>
+             <property name="selectionBehavior">
+              <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QWidget" name="pageTodo">
+          <layout class="QVBoxLayout" name="todoPageLayout">
+           <property name="spacing">
+            <number>12</number>
+           </property>
+           <property name="leftMargin">
+            <number>0</number>
+           </property>
+           <property name="topMargin">
+            <number>0</number>
+           </property>
+           <property name="rightMargin">
+            <number>0</number>
+           </property>
+           <property name="bottomMargin">
+            <number>0</number>
+           </property>
+           <item>
+            <layout class="QHBoxLayout" name="todoInputRow">
+             <property name="spacing">
+              <number>10</number>
+             </property>
+             <item>
+              <widget class="QLineEdit" name="todoInput">
+               <property name="minimumSize">
+                <size>
+                 <width>0</width>
+                 <height>38</height>
+                </size>
+               </property>
+               <property name="placeholderText">
+                <string>Yeni yapılacak görev yazın...</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="addTodoBtn">
+               <property name="minimumSize">
+                <size>
+                 <width>125</width>
+                 <height>38</height>
+                </size>
+               </property>
+               <property name="text">
+                <string>Görev Ekle</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <widget class="QLabel" name="todoFeedbackLabel">
+             <property name="text">
+              <string/>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QTableWidget" name="todoTable">
+             <property name="editTriggers">
+              <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+             </property>
+             <property name="alternatingRowColors">
+              <bool>true</bool>
+             </property>
+             <property name="selectionBehavior">
+              <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QWidget" name="pagePassword">
+          <layout class="QVBoxLayout" name="passPageOuter">
+           <property name="leftMargin">
+            <number>0</number>
+           </property>
+           <property name="topMargin">
+            <number>0</number>
+           </property>
+           <property name="rightMargin">
+            <number>0</number>
+           </property>
+           <property name="bottomMargin">
+            <number>0</number>
+           </property>
+           <item>
+            <widget class="QFrame" name="passwordCard">
+             <property name="maximumSize">
+              <size>
+               <width>440</width>
+               <height>320</height>
+              </size>
+             </property>
+             <layout class="QVBoxLayout" name="passCardLayout">
+              <property name="spacing">
+               <number>14</number>
+              </property>
+              <property name="leftMargin">
+               <number>28</number>
+              </property>
+              <property name="topMargin">
+               <number>28</number>
+              </property>
+              <property name="rightMargin">
+               <number>28</number>
+              </property>
+              <property name="bottomMargin">
+               <number>28</number>
+              </property>
+              <item>
+               <widget class="QLineEdit" name="oldPassEdit">
+                <property name="minimumSize">
+                 <size>
+                  <width>0</width>
+                  <height>40</height>
+                 </size>
+                </property>
+                <property name="echoMode">
+                 <enum>QLineEdit::EchoMode::Password</enum>
+                </property>
+                <property name="placeholderText">
+                 <string>Mevcut şifre</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QLineEdit" name="newPassEdit">
+                <property name="minimumSize">
+                 <size>
+                  <width>0</width>
+                  <height>40</height>
+                 </size>
+                </property>
+                <property name="echoMode">
+                 <enum>QLineEdit::EchoMode::Password</enum>
+                </property>
+                <property name="placeholderText">
+                 <string>Yeni şifre</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QLineEdit" name="repeatPassEdit">
+                <property name="minimumSize">
+                 <size>
+                  <width>0</width>
+                  <height>40</height>
+                 </size>
+                </property>
+                <property name="echoMode">
+                 <enum>QLineEdit::EchoMode::Password</enum>
+                </property>
+                <property name="placeholderText">
+                 <string>Yeni şifre (tekrar)</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QLabel" name="passFeedbackLabel">
+                <property name="text">
+                 <string/>
+                </property>
+                <property name="wordWrap">
+                 <bool>true</bool>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="changePassBtn">
+                <property name="minimumSize">
+                 <size>
+                  <width>0</width>
+                  <height>44</height>
+                 </size>
+                </property>
+                <property name="text">
+                 <string>ŞİFREYİ DEĞİŞTİR</string>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <spacer name="passSpacer">
+             <property name="orientation">
+              <enum>Qt::Orientation::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>180</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </widget>
+        </widget>
+       </item>
+      </layout>
+     </item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections>
+  <connection>
+   <sender>generalOperationsBtn</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>generalOperationsFrame</receiver>
+   <slot>setVisible(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>130</x>
+     <y>120</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>130</x>
+     <y>160</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>courseOperationsBtn</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>courseOperationsFrame</receiver>
+   <slot>setVisible(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>130</x>
+     <y>210</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>130</x>
+     <y>270</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>examOperationsBtn</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>examOperationsFrame</receiver>
+   <slot>setVisible(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>130</x>
+     <y>340</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>130</x>
+     <y>390</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>advisorOperationsBtn</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>advisorOperationsFrame</receiver>
+   <slot>setVisible(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>130</x>
+     <y>450</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>130</x>
+     <y>500</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>userOperationsBtn</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>userOperationsFrame</receiver>
+   <slot>setVisible(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>130</x>
+     <y>560</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>130</x>
+     <y>610</y>
+    </hint>
+   </hints>
+  </connection>
+ </connections>
+</ui>

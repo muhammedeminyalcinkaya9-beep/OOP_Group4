@@ -4,33 +4,45 @@
 #include <string>
 #include "DataStorageManager.h"
 #include "GeneralOperationsService_Academician.h"
-#include "CourseAndSemesterService_Academician.h"
-#include "UserService_Academician.h"
+#include "CourseOperationsService_Academician.h"
+#include "ExamOperationsService_Academician.h"
+#include "AdvisorOperationsService_Academician.h"
+#include "UserOperationsService_Academician.h"
 
 class AcademicianLayer {
 private:
-    GeneralOperationsService_Academician generalOpsService;
-    CourseAndSemesterService_Academician courseAndSemesterService;
-    UserService_Academician userService;
+    GeneralOperationsService_Academician generalOperationsService;
+    CourseOperationsService_Academician courseOperationsService;
+    ExamOperationsService_Academician examOperationsService;
+    AdvisorOperationsService_Academician advisorOperationsService;
+    UserOperationsService_Academician userOperationsService;
 
 public:
     AcademicianLayer();
     ~AcademicianLayer();
 
     // Ana servis erisim metotlari
-    GeneralOperationsService_Academician& getGeneralOpsService();
-    CourseAndSemesterService_Academician& getCourseAndSemesterService();
-    UserService_Academician& getUserService();
+    GeneralOperationsService_Academician& getGeneralOperationsService();
+    CourseOperationsService_Academician& getCourseOperationsService();
+    ExamOperationsService_Academician& getExamOperationsService();
+    AdvisorOperationsService_Academician& getAdvisorOperationsService();
+    UserOperationsService_Academician& getUserOperationsService();
 
     // GeneralOperationsService_Academician metotlarini cagiran Facade metotlari
     std::string getGeneralInfo(std::string academicianId, DataStorageManager& storage);
-    std::string getAcademicCalendar(DataStorageManager& storage);
-    std::string getAdvisees(std::string academicianId, DataStorageManager& storage);
-    std::string getClassList(std::string courseCode, DataStorageManager& storage);
-    std::string getExamSchedule(std::string academicianId, DataStorageManager& storage);
-    std::string getCourseSchedule(std::string academicianId, DataStorageManager& storage);
 
-    // CourseAndSemesterService_Academician metotlarini cagiran Facade metotlari
+    // CourseOperationsService_Academician metotlarini cagiran Facade metotlari
+    std::string getAcademicCalendar(DataStorageManager& storage);
+    std::string getCourseSchedule(std::string academicianId, DataStorageManager& storage);
+    std::string getClassList(std::string courseCode, DataStorageManager& storage);
+    std::string getCourseAttendance(std::string academicianId, std::string courseCode, DataStorageManager& storage);
+    bool recordOrUpdateAttendance(std::string courseCode,
+                                  std::string studentId,
+                                  int absenceCount,
+                                  DataStorageManager& storage);
+
+    // ExamOperationsService_Academician metotlarini cagiran Facade metotlari
+    std::string getExamSchedule(std::string academicianId, DataStorageManager& storage);
     std::string getCourseGrades(std::string academicianId,
                                 std::string courseCode,
                                 std::string examType,
@@ -44,20 +56,16 @@ public:
                            std::string courseCode,
                            std::string letterGrade,
                            DataStorageManager& storage);
+
+    // AdvisorOperationsService_Academician metotlarini cagiran Facade metotlari
+    std::string getAdvisees(std::string academicianId, DataStorageManager& storage);
     std::string getPendingRegistrations(std::string academicianId,
                                         std::string studentId,
                                         DataStorageManager& storage);
     bool approveCourseRegistration(std::string studentId, std::string courseCode, DataStorageManager& storage);
     bool rejectCourseRegistration(std::string studentId, std::string courseCode, DataStorageManager& storage);
-    double getStudentAgno(std::string academicianId, std::string studentId, DataStorageManager& storage);
-    std::string getStudentTranscript(std::string academicianId, std::string studentId, DataStorageManager& storage);
-    std::string getCourseAttendance(std::string academicianId, std::string courseCode, DataStorageManager& storage);
-    bool recordOrUpdateAttendance(std::string courseCode,
-                                  std::string studentId,
-                                  int absenceCount,
-                                  DataStorageManager& storage);
 
-    // UserService_Academician metotlarini cagiran Facade metotlari
+    // UserOperationsService_Academician metotlarini cagiran Facade metotlari
     bool changePassword(std::string academicianId,
                         std::string oldPassword,
                         std::string newPassword,

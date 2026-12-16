@@ -40,8 +40,6 @@ public:
     std::string viewPendingRegistrations(std::string studentId, DataStorageManager& storage);
     bool approveCourseRegistration(std::string studentId, std::string courseCode, DataStorageManager& storage);
     bool rejectCourseRegistration(std::string studentId, std::string courseCode, DataStorageManager& storage);
-    double viewStudentAgno(std::string studentId, DataStorageManager& storage);
-    std::string viewStudentTranscript(std::string studentId, DataStorageManager& storage);
     std::string viewCourseAttendance(std::string courseCode, DataStorageManager& storage);
     bool recordOrUpdateAttendance(std::string courseCode,
                                   std::string studentId,

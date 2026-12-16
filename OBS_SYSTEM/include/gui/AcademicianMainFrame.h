@@ -3,41 +3,70 @@
 
 #include <QObject>
 #include <QString>
+#include <QVariantList>
+#include <QVariantMap>
 #include <memory>
 #include "Academician.h"
+#include "DataStorageManager.h"
+#include "SimulationDate.h"
 
 class AcademicianMainFrame : public QObject {
     Q_OBJECT
 
-    Q_PROPERTY(QString activeMenu READ activeMenu NOTIFY activeMenuChanged)
-    Q_PROPERTY(QString contentText READ contentText NOTIFY contentTextChanged)
-
 public:
-    explicit AcademicianMainFrame(QObject* parent = nullptr);
+    explicit AcademicianMainFrame(DataStorageManager& storage,
+                                  SimulationDate& simulationDate,
+                                  QObject* parent = nullptr);
     ~AcademicianMainFrame() override = default;
 
-    QString activeMenu() const;
-    QString contentText() const;
+    QString academicianName() const;
 
-    // AuthFrame giris basarili olunca giris yapan Academician nesnesini buraya verir
     void openSession(std::unique_ptr<Academician> academician);
 
+    QVariantList initDashboardCards();
+    QVariantList viewGeneralInfo();
+    QVariantList viewAcademicCalendar();
+    QVariantList viewAdvisees();
+    QVariantList viewCourseSchedule();
+    QVariantList viewExamSchedule();
+    QVariantList viewTodoList();
+    QVariantList viewPendingRegistrations();
+    QVariantMap approveCourseRegistration(const QString& studentNo,
+                                          const QString& courseCode,
+                                          bool approve);
+    QVariantList viewCourseRoster(const QString& courseCode);
+    QVariantMap enterGrades(const QString& studentNo,
+                            const QString& courseCode,
+                            double midterm,
+                            double finalExam);
+    QVariantMap assignLetterGrade(const QString& studentNo,
+                                  const QString& courseCode,
+                                  const QString& letterGrade);
+    QVariantMap recordAttendance(const QString& studentNo,
+                                 const QString& courseCode,
+                                 int hours);
+    QVariantMap changePassword(const QString& oldPass, const QString& newPass);
+    QVariantMap addTodo(const QString& task);
+    QVariantMap removeTodo(int index);
+
 public slots:
-    void onMenuSelected(const QString& menuName);
-    void onLogoutClicked();
+    void logout();
 
 signals:
-    void activeMenuChanged();
-    void contentTextChanged();
-    void logoutRequested(); // AuthFrame dinler, ana menuye doner
+    void sessionOpened();
+    void summaryChanged();
+    void dataUpdated();
+    void logoutRequested();
 
 private:
-    std::unique_ptr<Academician> m_academician; // Frame -> Academician -> AcademicianLayer
+    DataStorageManager& m_storage;
+    SimulationDate& m_simulationDate;
+    std::unique_ptr<Academician> m_academician;
 
-    QString m_activeMenu;
-    QString m_contentText;
-
-    void setContentText(const QString& text);
+    QString lookupCourseName(const QString& code) const;
+    QString lookupCourseCredit(const QString& code) const;
+    QString lookupStudentDepartment(const QString& studentNo) const;
+    QString lookupEnrollmentLetter(const QString& studentNo, const QString& courseCode) const;
 };
 
 #endif // ACADEMICIANMAINFRAME_H

@@ -1,4 +1,5 @@
 #include "AuthFrame.h"
+#include <QRandomGenerator>
 
 AuthFrame::AuthFrame(FrameCaller& frameCaller,
                      DataStorageManager& dtm,
@@ -9,8 +10,8 @@ AuthFrame::AuthFrame(FrameCaller& frameCaller,
       m_frameCaller(frameCaller),
       m_studentFrame(studentFrame),
       m_academicianFrame(academicianFrame),
-      m_authLayer(dtm) {
-    // MainFrame'lerde cikis istenince ana menuye don
+      m_authLayer(dtm),
+      m_captchaCode(QRandomGenerator::global()->bounded(10000, 100000)) {
     connect(&m_studentFrame, &StudentMainFrame::logoutRequested, this, &AuthFrame::logout);
     connect(&m_academicianFrame, &AcademicianMainFrame::logoutRequested, this, &AuthFrame::logout);
 }
@@ -18,6 +19,7 @@ AuthFrame::AuthFrame(FrameCaller& frameCaller,
 QString AuthFrame::selectedRole() const { return m_selectedRole; }
 QString AuthFrame::currentUserId() const { return m_currentUserId; }
 QString AuthFrame::errorMessage() const { return m_errorMessage; }
+int AuthFrame::captchaCode() const { return m_captchaCode; }
 
 void AuthFrame::setErrorMessage(const QString& message) {
     if (m_errorMessage == message)
@@ -26,12 +28,18 @@ void AuthFrame::setErrorMessage(const QString& message) {
     emit errorMessageChanged();
 }
 
+void AuthFrame::refreshCaptcha() {
+    m_captchaCode = QRandomGenerator::global()->bounded(10000, 100000);
+    emit captchaCodeChanged();
+}
+
 void AuthFrame::selectRole(const QString& role) {
     setErrorMessage("");
     if (m_selectedRole != role) {
         m_selectedRole = role;
         emit selectedRoleChanged();
     }
+    refreshCaptcha();
 
     if (role == "student") {
         m_frameCaller.showStudentLogin();
@@ -40,10 +48,19 @@ void AuthFrame::selectRole(const QString& role) {
     }
 }
 
-void AuthFrame::onLoginButtonClick(const QString& userId, const QString& password) {
+void AuthFrame::onLoginButtonClick(const QString& userId,
+                                   const QString& password,
+                                   int enteredCaptcha) {
     const QString trimmedId = userId.trimmed();
     if (trimmedId.isEmpty() || password.isEmpty()) {
         setErrorMessage("Lütfen tüm alanları doldurun.");
+        refreshCaptcha();
+        return;
+    }
+
+    if (enteredCaptcha != m_captchaCode) {
+        setErrorMessage("Doğrulama kodu hatalı.");
+        refreshCaptcha();
         return;
     }
 
@@ -54,6 +71,7 @@ void AuthFrame::onLoginButtonClick(const QString& userId, const QString& passwor
         std::unique_ptr<Student> student = m_authLayer.loginStudent(id, pass);
         if (!student) {
             setErrorMessage("Numara veya şifre hatalı.");
+            refreshCaptcha();
             return;
         }
         setErrorMessage("");
@@ -65,6 +83,7 @@ void AuthFrame::onLoginButtonClick(const QString& userId, const QString& passwor
         std::unique_ptr<Academician> academician = m_authLayer.loginAcademician(id, pass);
         if (!academician) {
             setErrorMessage("Sicil no veya şifre hatalı.");
+            refreshCaptcha();
             return;
         }
         setErrorMessage("");
@@ -84,5 +103,6 @@ void AuthFrame::logout() {
     setErrorMessage("");
     m_currentUserId.clear();
     emit currentUserIdChanged();
+    refreshCaptcha();
     m_frameCaller.showHome();
 }

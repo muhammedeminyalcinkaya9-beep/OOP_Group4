@@ -1,40 +1,32 @@
-#include <QGuiApplication>
-#include <QQmlApplicationEngine>
-#include <QQmlContext>
-#include <QQuickStyle>
-#include "SimulationDate.h"
-#include "FrameCaller.h"
-#include "DataStorageManager.h"
-#include "AuthFrame.h"
-#include "StudentMainFrame.h"
+#include <QApplication>
+#include <QCoreApplication>
+#include <QDir>
+#include <QFile>
 #include "AcademicianMainFrame.h"
+#include "AuthFrame.h"
+#include "DataStorageManager.h"
+#include "FrameCaller.h"
+#include "MainWindow.h"
+#include "SimulationDate.h"
+#include "StudentMainFrame.h"
 
 int main(int argc, char *argv[])
 {
-    QQuickStyle::setStyle("Basic");
+    QApplication app(argc, argv);
 
-    QGuiApplication app(argc, argv);
-
-    QQmlApplicationEngine engine;
+    if (QFile::exists(QCoreApplication::applicationDirPath() + "/data/users.txt")) {
+        QDir::setCurrent(QCoreApplication::applicationDirPath());
+    }
 
     FrameCaller frameCaller;
     SimulationDate simulationDate;
     DataStorageManager dataStorageManager;
     StudentMainFrame studentFrame(dataStorageManager, simulationDate);
-    AcademicianMainFrame academicianFrame;
+    AcademicianMainFrame academicianFrame(dataStorageManager, simulationDate);
     AuthFrame authFrame(frameCaller, dataStorageManager, studentFrame, academicianFrame);
 
-    engine.rootContext()->setContextProperty("frameCaller", &frameCaller);
-    engine.rootContext()->setContextProperty("authFrame", &authFrame);
-    engine.rootContext()->setContextProperty("studentFrame", &studentFrame);
-    engine.rootContext()->setContextProperty("academicianFrame", &academicianFrame);
-    engine.rootContext()->setContextProperty(
-        "simulationDate", &simulationDate);
-
-    engine.loadFromModule("OOP_Group4", "Main");
-
-    if (engine.rootObjects().isEmpty())
-        return -1;
+    MainWindow mainWindow(frameCaller, authFrame, studentFrame, academicianFrame, simulationDate);
+    mainWindow.show();
 
     return app.exec();
 }

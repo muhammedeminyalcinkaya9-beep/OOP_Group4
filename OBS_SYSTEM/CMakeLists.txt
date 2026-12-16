@@ -11,12 +11,12 @@ elseif(APPLE AND EXISTS "/opt/homebrew/opt/qt")
     list(APPEND CMAKE_PREFIX_PATH "/opt/homebrew/opt/qt")
 endif()
 
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets)
 
 qt_standard_project_setup(REQUIRES 6.5)
-if(POLICY QTP0004)
-    qt_policy(SET QTP0004 NEW)
-endif()
+
+set(CMAKE_AUTOUIC ON)
+set(CMAKE_AUTOUIC_SEARCH_PATHS "${CMAKE_CURRENT_SOURCE_DIR}/ui")
 
 include_directories(
     include
@@ -28,38 +28,27 @@ include_directories(
     include/services/student/CourseAndSemesterService
     include/services/student/UserService
     include/services/academician/GeneralOperationsService
-    include/services/academician/CourseAndSemesterService
-    include/services/academician/UserService
+    include/services/academician/CourseOperationsService
+    include/services/academician/ExamOperationsService
+    include/services/academician/AdvisorOperationsService
+    include/services/academician/UserOperationsService
     include/storage
 )
 
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS "src/*.cpp")
 file(GLOB_RECURSE HEADERS CONFIGURE_DEPENDS "include/*.h")
+file(GLOB_RECURSE UI_FILES CONFIGURE_DEPENDS "ui/*.ui")
 
 qt_add_executable(obs_system
     ${SOURCES}
     ${HEADERS}
-)
-
-qt_add_qml_module(obs_system
-    URI OOP_Group4
-    VERSION 1.0
-    QML_FILES
-        qml/Main.qml
-        qml/HomeScreen.qml
-        qml/StudentLogin.qml
-        qml/AcademicianLogin.qml
-        qml/StudentDashboard.qml
-        qml/AcademicianDashboard.qml
+    ${UI_FILES}
 )
 
 target_link_libraries(obs_system PRIVATE
     Qt6::Core
     Qt6::Gui
     Qt6::Widgets
-    Qt6::Qml
-    Qt6::Quick
-    Qt6::QuickControls2
 )
 
 file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/data DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
