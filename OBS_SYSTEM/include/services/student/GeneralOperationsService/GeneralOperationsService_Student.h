@@ -22,7 +22,7 @@ public:
     GeneralOperationsService_Student();
     ~GeneralOperationsService_Student();
 
-    std::string getGeneralInfo(std::string studentId, DataStorageManager& storage);
+    std::string getGeneralInfo(std::string studentId, DataStorageManager& storage, int simYear = 2026);
     std::string getAcademicCalendar(DataStorageManager& storage);
     std::string getAdvisorInfo(std::string studentId, DataStorageManager& storage);
     std::string getExamSchedule(std::string studentId, DataStorageManager& storage);

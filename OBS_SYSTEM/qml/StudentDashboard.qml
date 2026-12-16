@@ -525,111 +525,191 @@ Item {
                             }
                         }
 
-                        Rectangle {
+                        ColumnLayout {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
-                            radius: 12
-                            color: "white"
-                            border.color: "#e1e6ed"
+                            spacing: 12
 
-                            ColumnLayout {
-                                anchors.fill: parent
-                                anchors.margins: 16
-                                spacing: 10
+                            Rectangle {
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                radius: 12
+                                color: "white"
+                                border.color: "#e1e6ed"
 
-                                Text {
-                                    text: "Seçilen Dersler"
-                                    color: "#263b60"
-                                    font.pixelSize: 16
-                                    font.bold: true
-                                }
+                                ColumnLayout {
+                                    anchors.fill: parent
+                                    anchors.margins: 16
+                                    spacing: 10
 
-                                ScrollView {
-                                    Layout.fillWidth: true
-                                    Layout.fillHeight: true
-                                    clip: true
-                                    contentWidth: availableWidth
+                                    Text {
+                                        text: "Seçilen Dersler"
+                                        color: "#263b60"
+                                        font.pixelSize: 16
+                                        font.bold: true
+                                    }
 
-                                    ColumnLayout {
-                                        width: parent.width
-                                        spacing: 8
+                                    ScrollView {
+                                        Layout.fillWidth: true
+                                        Layout.fillHeight: true
+                                        clip: true
+                                        contentWidth: availableWidth
 
-                                        Text {
-                                            Layout.fillWidth: true
-                                            visible: studentFrame.selectedCourses.length === 0
-                                            text: "Henüz ders seçilmedi."
-                                            color: "#68758a"
-                                            font.pixelSize: 14
-                                            wrapMode: Text.WordWrap
-                                        }
+                                        ColumnLayout {
+                                            width: parent.width
+                                            spacing: 8
 
-                                        Repeater {
-                                            model: studentFrame.selectedCourses
-
-                                            delegate: Rectangle {
+                                            Text {
                                                 Layout.fillWidth: true
-                                                implicitHeight: 44
-                                                radius: 8
-                                                color: "#f8fafc"
-                                                border.color: "#e2e8f0"
+                                                visible: studentFrame.selectedCourses.length === 0
+                                                text: "Henüz ders seçilmedi."
+                                                color: "#68758a"
+                                                font.pixelSize: 14
+                                                wrapMode: Text.WordWrap
+                                            }
 
-                                                RowLayout {
-                                                    anchors.fill: parent
-                                                    anchors.margins: 8
-                                                    spacing: 8
+                                            Repeater {
+                                                model: studentFrame.selectedCourses
 
-                                                    Text {
-                                                        Layout.fillWidth: true
-                                                        text: modelData
-                                                        color: "#263b60"
-                                                        font.pixelSize: 14
-                                                        font.bold: true
-                                                    }
+                                                delegate: Rectangle {
+                                                    Layout.fillWidth: true
+                                                    implicitHeight: 44
+                                                    radius: 8
+                                                    color: "#f8fafc"
+                                                    border.color: "#e2e8f0"
 
-                                                    Button {
-                                                        text: "Çıkar"
-                                                        enabled: studentFrame.courseRegistrationOpen
-                                                        onClicked: studentFrame.removeCourse(modelData)
+                                                    RowLayout {
+                                                        anchors.fill: parent
+                                                        anchors.margins: 8
+                                                        spacing: 8
 
-                                                        background: Rectangle {
-                                                            radius: 6
-                                                            color: parent.enabled ? "#d33b3b" : "#cbd5e1"
+                                                        Text {
+                                                            Layout.fillWidth: true
+                                                            text: modelData
+                                                            color: "#263b60"
+                                                            font.pixelSize: 14
+                                                            font.bold: true
                                                         }
 
-                                                        contentItem: Text {
-                                                            text: parent.text
-                                                            color: "white"
-                                                            font.pixelSize: 12
-                                                            font.bold: true
-                                                            horizontalAlignment: Text.AlignHCenter
-                                                            verticalAlignment: Text.AlignVCenter
+                                                        Button {
+                                                            text: "Çıkar"
+                                                            enabled: studentFrame.courseRegistrationOpen
+                                                            onClicked: studentFrame.removeCourse(modelData)
+
+                                                            background: Rectangle {
+                                                                radius: 6
+                                                                color: parent.enabled ? "#d33b3b" : "#cbd5e1"
+                                                            }
+
+                                                            contentItem: Text {
+                                                                text: parent.text
+                                                                color: "white"
+                                                                font.pixelSize: 12
+                                                                font.bold: true
+                                                                horizontalAlignment: Text.AlignHCenter
+                                                                verticalAlignment: Text.AlignVCenter
+                                                            }
                                                         }
                                                     }
                                                 }
                                             }
                                         }
                                     }
+
+                                    Button {
+                                        Layout.fillWidth: true
+                                        Layout.preferredHeight: 44
+                                        text: "Danışman Onayına Gönder"
+                                        enabled: studentFrame.courseRegistrationOpen && studentFrame.selectedCourses.length > 0
+                                        onClicked: studentFrame.submitCourseRegistration()
+
+                                        background: Rectangle {
+                                            radius: 8
+                                            color: parent.enabled ? "#263b60" : "#cbd5e1"
+                                        }
+
+                                        contentItem: Text {
+                                            text: parent.text
+                                            color: "white"
+                                            font.pixelSize: 14
+                                            font.bold: true
+                                            horizontalAlignment: Text.AlignHCenter
+                                            verticalAlignment: Text.AlignVCenter
+                                        }
+                                    }
                                 }
+                            }
 
-                                Button {
-                                    Layout.fillWidth: true
-                                    Layout.preferredHeight: 44
-                                    text: "Danışman Onayına Gönder"
-                                    enabled: studentFrame.courseRegistrationOpen && studentFrame.selectedCourses.length > 0
-                                    onClicked: studentFrame.submitCourseRegistration()
+                            Rectangle {
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: 165
+                                radius: 12
+                                color: "white"
+                                border.color: "#e1e6ed"
 
-                                    background: Rectangle {
-                                        radius: 8
-                                        color: parent.enabled ? "#263b60" : "#cbd5e1"
+                                ColumnLayout {
+                                    anchors.fill: parent
+                                    anchors.margins: 14
+                                    spacing: 8
+
+                                    Text {
+                                        text: "Danışman Onayı Bekleyen Dersler (PENDING)"
+                                        color: "#263b60"
+                                        font.pixelSize: 15
+                                        font.bold: true
                                     }
 
-                                    contentItem: Text {
-                                        text: parent.text
-                                        color: "white"
-                                        font.pixelSize: 14
-                                        font.bold: true
-                                        horizontalAlignment: Text.AlignHCenter
-                                        verticalAlignment: Text.AlignVCenter
+                                    ScrollView {
+                                        Layout.fillWidth: true
+                                        Layout.fillHeight: true
+                                        clip: true
+                                        contentWidth: availableWidth
+
+                                        ColumnLayout {
+                                            width: parent.width
+                                            spacing: 6
+
+                                            Text {
+                                                Layout.fillWidth: true
+                                                visible: studentFrame.pendingCourses.length === 0
+                                                text: "Onay bekleyen ders bulunmuyor."
+                                                color: "#68758a"
+                                                font.pixelSize: 13
+                                            }
+
+                                            Repeater {
+                                                model: studentFrame.pendingCourses
+
+                                                delegate: Rectangle {
+                                                    Layout.fillWidth: true
+                                                    implicitHeight: 36
+                                                    radius: 8
+                                                    color: "#fff8e1"
+                                                    border.color: "#ffe082"
+
+                                                    RowLayout {
+                                                        anchors.fill: parent
+                                                        anchors.leftMargin: 10
+                                                        anchors.rightMargin: 10
+
+                                                        Text {
+                                                            Layout.fillWidth: true
+                                                            text: modelData
+                                                            color: "#263b60"
+                                                            font.pixelSize: 13
+                                                            font.bold: true
+                                                        }
+
+                                                        Text {
+                                                            text: "Onay Bekliyor"
+                                                            color: "#b26a00"
+                                                            font.pixelSize: 12
+                                                            font.bold: true
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -856,29 +936,68 @@ Item {
                 }
 
                 // 4) DIGER TUM OKUMA EKRANLARI (VARSAYILAN)
-                Rectangle {
+                ColumnLayout {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    radius: 12
-                    color: "white"
-                    border.color: "#e1e6ed"
+                    spacing: 12
                     visible: studentFrame.activeMenu !== "Ders Kayıt İşlemleri" &&
                              studentFrame.activeMenu !== "Şifre Değiştir" &&
                              studentFrame.activeMenu !== "Yapılacaklar Listesi"
 
-                    ScrollView {
-                        anchors.fill: parent
-                        anchors.margins: 20
-                        clip: true
-                        contentWidth: availableWidth
+                    Flow {
+                        Layout.fillWidth: true
+                        spacing: 8
+                        visible: studentFrame.activeMenu === "Notlarım" &&
+                                 studentFrame.activeCourseCodes.length > 0
 
-                        Text {
-                            width: parent.width
-                            text: studentFrame.contentText
-                            color: "#263b60"
-                            font.pixelSize: 15
-                            lineHeight: 1.35
-                            wrapMode: Text.WordWrap
+                        Repeater {
+                            model: studentFrame.activeCourseCodes
+
+                            delegate: Button {
+                                text: modelData
+                                onClicked: studentFrame.selectGradeCourse(modelData)
+
+                                background: Rectangle {
+                                    radius: 16
+                                    color: studentFrame.selectedGradeCourse === modelData ? "#263b60" : "white"
+                                    border.color: studentFrame.selectedGradeCourse === modelData ? "#263b60" : "#cbd5e1"
+                                }
+
+                                contentItem: Text {
+                                    text: parent.text
+                                    color: studentFrame.selectedGradeCourse === modelData ? "white" : "#263b60"
+                                    font.pixelSize: 13
+                                    font.bold: studentFrame.selectedGradeCourse === modelData
+                                    horizontalAlignment: Text.AlignHCenter
+                                    verticalAlignment: Text.AlignVCenter
+                                    leftPadding: 10
+                                    rightPadding: 10
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        radius: 12
+                        color: "white"
+                        border.color: "#e1e6ed"
+
+                        ScrollView {
+                            anchors.fill: parent
+                            anchors.margins: 20
+                            clip: true
+                            contentWidth: availableWidth
+
+                            Text {
+                                width: parent.width
+                                text: studentFrame.contentText
+                                color: "#263b60"
+                                font.pixelSize: 15
+                                lineHeight: 1.35
+                                wrapMode: Text.WordWrap
+                            }
                         }
                     }
                 }

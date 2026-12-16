@@ -18,10 +18,22 @@ std::string CourseAndSemesterService_Student::getGradesByCourse(
     return gradeInfoService.getFormattedGradesByCourse(courseCode);
 }
 
+std::vector<std::string> CourseAndSemesterService_Student::getActiveCourseCodes(
+    std::string studentId, DataStorageManager& storage) {
+    gradeInfoService.loadGrades(studentId, storage);
+    return gradeInfoService.getCurrentCourseCodes();
+}
+
 std::string CourseAndSemesterService_Student::getAvailableCourses(
     std::string studentId, DataStorageManager& storage) {
     courseRegistrationService.loadAvailableCourses(studentId, storage);
     return courseRegistrationService.getFormattedAvailableCourses();
+}
+
+std::string CourseAndSemesterService_Student::getPendingCourses(
+    std::string studentId, DataStorageManager& storage) {
+    courseRegistrationService.loadPendingCourses(studentId, storage);
+    return courseRegistrationService.getFormattedPendingCourses();
 }
 
 bool CourseAndSemesterService_Student::addCourseToSelection(std::string courseCode) {

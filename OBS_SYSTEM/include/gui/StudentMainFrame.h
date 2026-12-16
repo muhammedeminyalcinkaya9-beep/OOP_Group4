@@ -23,6 +23,9 @@ class StudentMainFrame : public QObject {
     Q_PROPERTY(QString registrationStatusText READ registrationStatusText NOTIFY registrationStateChanged)
     Q_PROPERTY(QStringList availableCourses READ availableCourses NOTIFY registrationDataChanged)
     Q_PROPERTY(QStringList selectedCourses READ selectedCourses NOTIFY registrationDataChanged)
+    Q_PROPERTY(QStringList pendingCourses READ pendingCourses NOTIFY registrationDataChanged)
+    Q_PROPERTY(QStringList activeCourseCodes READ activeCourseCodes NOTIFY gradesFilterChanged)
+    Q_PROPERTY(QString selectedGradeCourse READ selectedGradeCourse NOTIFY gradesFilterChanged)
     Q_PROPERTY(QStringList todoItems READ todoItems NOTIFY todoItemsChanged)
     Q_PROPERTY(QString actionFeedback READ actionFeedback NOTIFY actionFeedbackChanged)
     Q_PROPERTY(bool actionFeedbackIsError READ actionFeedbackIsError NOTIFY actionFeedbackChanged)
@@ -44,6 +47,9 @@ public:
     QString registrationStatusText() const;
     QStringList availableCourses() const;
     QStringList selectedCourses() const;
+    QStringList pendingCourses() const;
+    QStringList activeCourseCodes() const;
+    QString selectedGradeCourse() const;
     QStringList todoItems() const;
     QString actionFeedback() const;
     bool actionFeedbackIsError() const;
@@ -53,6 +59,7 @@ public:
 
 public slots:
     void onMenuSelected(const QString& menuName);
+    void selectGradeCourse(const QString& courseCode);
     void addCourse(const QString& courseItem);
     void removeCourse(const QString& courseCode);
     void submitCourseRegistration();
@@ -69,6 +76,7 @@ signals:
     void summaryChanged();
     void registrationStateChanged();
     void registrationDataChanged();
+    void gradesFilterChanged();
     void todoItemsChanged();
     void actionFeedbackChanged();
     void logoutRequested(); // AuthFrame dinler, ana menuye doner
@@ -90,6 +98,9 @@ private:
     QString m_totalAbsencesText;
     QStringList m_availableCourses;
     QStringList m_selectedCourses;
+    QStringList m_pendingCourses;
+    QStringList m_activeCourseCodes;
+    QString m_selectedGradeCourse;
     QStringList m_todoItems;
     QString m_actionFeedback;
     bool m_actionFeedbackIsError;

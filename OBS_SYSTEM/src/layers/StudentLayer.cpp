@@ -18,8 +18,9 @@ UserService_Student& StudentLayer::getUserService() {
     return userService_Student;
 }
 
-std::string StudentLayer::getGeneralInfo(std::string studentId, DataStorageManager& storage) {
-    return generalOpsService.getGeneralInfo(studentId, storage);
+std::string StudentLayer::getGeneralInfo(
+    std::string studentId, DataStorageManager& storage, int simYear) {
+    return generalOpsService.getGeneralInfo(studentId, storage, simYear);
 }
 
 std::string StudentLayer::getAcademicCalendar(DataStorageManager& storage) {
@@ -47,8 +48,17 @@ std::string StudentLayer::getGradesByCourse(
     return courseAndSemesterService.getGradesByCourse(studentId, courseCode, storage);
 }
 
+std::vector<std::string> StudentLayer::getActiveCourseCodes(
+    std::string studentId, DataStorageManager& storage) {
+    return courseAndSemesterService.getActiveCourseCodes(studentId, storage);
+}
+
 std::string StudentLayer::getAvailableCourses(std::string studentId, DataStorageManager& storage) {
     return courseAndSemesterService.getAvailableCourses(studentId, storage);
+}
+
+std::string StudentLayer::getPendingCourses(std::string studentId, DataStorageManager& storage) {
+    return courseAndSemesterService.getPendingCourses(studentId, storage);
 }
 
 bool StudentLayer::addCourseToSelection(std::string courseCode) {

@@ -32,8 +32,8 @@ std::string Student::getRoleName() const {
     return "STUDENT";
 }
 
-std::string Student::viewGeneralInfo(DataStorageManager& storage) {
-    return studentLayer.getGeneralInfo(ID, storage);
+std::string Student::viewGeneralInfo(DataStorageManager& storage, int simYear) {
+    return studentLayer.getGeneralInfo(ID, storage, simYear);
 }
 
 std::string Student::viewAcademicCalendar(DataStorageManager& storage) {
@@ -60,8 +60,16 @@ std::string Student::viewGradesByCourse(std::string courseCode, DataStorageManag
     return studentLayer.getGradesByCourse(ID, courseCode, storage);
 }
 
+std::vector<std::string> Student::getActiveCourseCodes(DataStorageManager& storage) {
+    return studentLayer.getActiveCourseCodes(ID, storage);
+}
+
 std::string Student::viewAvailableCourses(DataStorageManager& storage) {
     return studentLayer.getAvailableCourses(ID, storage);
+}
+
+std::string Student::viewPendingCourses(DataStorageManager& storage) {
+    return studentLayer.getPendingCourses(ID, storage);
 }
 
 bool Student::addCourseToSelection(std::string courseCode) {

@@ -7,8 +7,8 @@ GeneralOperationsService_Student::~GeneralOperationsService_Student() {
 }
 
 std::string GeneralOperationsService_Student::getGeneralInfo(
-    std::string studentId, DataStorageManager& storage) {
-    generalInfoService.loadGeneralInfo(studentId, storage);
+    std::string studentId, DataStorageManager& storage, int simYear) {
+    generalInfoService.loadGeneralInfo(studentId, storage, simYear);
     return generalInfoService.getFormattedInfo();
 }
 

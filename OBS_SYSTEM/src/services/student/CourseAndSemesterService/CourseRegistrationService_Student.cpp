@@ -142,6 +142,32 @@ void CourseRegistrationService_Student::filterAvailableCourses() {
     }
 }
 
+void CourseRegistrationService_Student::parsePendingCourses() {
+    pendingCourses.clear();
+    for (const std::string& line : enrollmentsList) {
+        const std::size_t arrow = line.find("->");
+        if (arrow == std::string::npos || line.substr(0, arrow) != studentId)
+            continue;
+
+        std::size_t start = arrow + 2;
+        while (start < line.size()) {
+            const std::size_t end = line.find("->", start);
+            const std::string item = line.substr(
+                start, end == std::string::npos ? std::string::npos : end - start);
+            const std::size_t colon = item.rfind(':');
+            if (colon != std::string::npos && item.substr(colon + 1) == "PENDING") {
+                const std::string code = item.substr(0, colon);
+                if (std::find(pendingCourses.begin(), pendingCourses.end(), code) ==
+                    pendingCourses.end())
+                    pendingCourses.push_back(code);
+            }
+            if (end == std::string::npos)
+                break;
+            start = end + 2;
+        }
+    }
+}
+
 void CourseRegistrationService_Student::loadAvailableCourses(
     std::string id, DataStorageManager& storage) {
     studentId = id;
@@ -149,6 +175,14 @@ void CourseRegistrationService_Student::loadAvailableCourses(
     enrollmentsList = storage.getEnrollmentsList();
     selectedCourses.clear();
     filterAvailableCourses();
+    parsePendingCourses();
+}
+
+void CourseRegistrationService_Student::loadPendingCourses(
+    std::string id, DataStorageManager& storage) {
+    studentId = id;
+    enrollmentsList = storage.getEnrollmentsList();
+    parsePendingCourses();
 }
 
 bool CourseRegistrationService_Student::addCourseToSelection(std::string courseCode) {
@@ -214,6 +248,7 @@ bool CourseRegistrationService_Student::submitRegistration(DataStorageManager& s
     enrollmentsList = updatedEnrollments;
     selectedCourses.clear();
     filterAvailableCourses();
+    parsePendingCourses();
     return true;
 }
 
@@ -223,6 +258,10 @@ const std::vector<std::string>& CourseRegistrationService_Student::getAvailableC
 
 const std::vector<std::string>& CourseRegistrationService_Student::getSelectedCourses() const {
     return selectedCourses;
+}
+
+const std::vector<std::string>& CourseRegistrationService_Student::getPendingCourses() const {
+    return pendingCourses;
 }
 
 std::string CourseRegistrationService_Student::getFormattedAvailableCourses() const {
@@ -237,6 +276,19 @@ std::string CourseRegistrationService_Student::getFormattedAvailableCourses() co
         if (!result.empty())
             result += '\n';
         result += fields[0] + " - " + fields[1] + " (" + fields[2] + " kredi)";
+    }
+    return result;
+}
+
+std::string CourseRegistrationService_Student::getFormattedPendingCourses() const {
+    if (pendingCourses.empty())
+        return "Onay bekleyen ders bulunamadi.";
+
+    std::string result;
+    for (const std::string& code : pendingCourses) {
+        if (!result.empty())
+            result += '\n';
+        result += code;
     }
     return result;
 }

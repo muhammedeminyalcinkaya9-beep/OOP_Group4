@@ -1,11 +1,11 @@
 #include "GeneralInformationService_Student.h"
 
-#include <ctime>
 #include <sstream>
 #include <vector>
 
 GeneralInformationService_Student::GeneralInformationService_Student()
-    : activeCourseCount(0) {
+    : activeCourseCount(0),
+      currentYear(2026) {
 }
 
 GeneralInformationService_Student::~GeneralInformationService_Student() {
@@ -15,15 +15,12 @@ std::string GeneralInformationService_Student::calculateClassLevel(std::string r
     if (prep == "NO")
         return "Hazirlik";
 
+    if (studentId.size() < 4 || regYear.size() < 2)
+        return "Belirtilmedi";
+
     try {
         int admissionYear = 2000 + std::stoi(regYear);
-
-        std::time_t now = std::time(nullptr);
-        std::tm* localTime = std::localtime(&now);
-        if (localTime == nullptr)
-            return "Sinif bilgisi hesaplanamadi";
-
-        int classNumber = localTime->tm_year + 1900 - admissionYear;
+        int classNumber = currentYear - admissionYear;
         if (classNumber < 1)
             classNumber = 1;
 
@@ -99,9 +96,10 @@ void GeneralInformationService_Student::parseActiveCourseCount(std::vector<std::
     }
 }
 
-void GeneralInformationService_Student::loadGeneralInfo(std::string id, DataStorageManager& storage) {
+void GeneralInformationService_Student::loadGeneralInfo(std::string id, DataStorageManager& storage, int simYear) {
     studentId = id;
     activeCourseCount = 0;
+    currentYear = simYear;
 
     usersList = storage.getUsersList();
     enrollmentsList = storage.getEnrollmentsList();

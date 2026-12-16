@@ -26,9 +26,11 @@ public:
     // GradeInformationService_Student metotlarini cagiran Facade metotlari
     std::string getGrades(std::string studentId, DataStorageManager& storage);
     std::string getGradesByCourse(std::string studentId, std::string courseCode, DataStorageManager& storage);
+    std::vector<std::string> getActiveCourseCodes(std::string studentId, DataStorageManager& storage);
 
     // CourseRegistrationService_Student metotlarini cagiran Facade metotlari
     std::string getAvailableCourses(std::string studentId, DataStorageManager& storage);
+    std::string getPendingCourses(std::string studentId, DataStorageManager& storage);
     bool addCourseToSelection(std::string courseCode);
     bool removeCourseFromSelection(std::string courseCode);
     bool submitCourseRegistration(DataStorageManager& storage);

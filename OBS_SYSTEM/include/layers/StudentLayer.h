@@ -2,6 +2,7 @@
 #define STUDENTLAYER_H
 
 #include <string>
+#include <vector>
 #include "DataStorageManager.h"
 #include "GeneralOperationsService_Student.h"
 #include "CourseAndSemesterService_Student.h"
@@ -23,7 +24,7 @@ public:
     UserService_Student& getUserService();
 
     // GeneralOperationsService_Student metotlarini cagiran Facade metotlari
-    std::string getGeneralInfo(std::string studentId, DataStorageManager& storage);
+    std::string getGeneralInfo(std::string studentId, DataStorageManager& storage, int simYear = 2026);
     std::string getAcademicCalendar(DataStorageManager& storage);
     std::string getAdvisorInfo(std::string studentId, DataStorageManager& storage);
     std::string getExamSchedule(std::string studentId, DataStorageManager& storage);
@@ -32,7 +33,9 @@ public:
     // CourseAndSemesterService_Student metotlarini cagiran Facade metotlari
     std::string getGrades(std::string studentId, DataStorageManager& storage);
     std::string getGradesByCourse(std::string studentId, std::string courseCode, DataStorageManager& storage);
+    std::vector<std::string> getActiveCourseCodes(std::string studentId, DataStorageManager& storage);
     std::string getAvailableCourses(std::string studentId, DataStorageManager& storage);
+    std::string getPendingCourses(std::string studentId, DataStorageManager& storage);
     bool addCourseToSelection(std::string courseCode);
     bool removeCourseFromSelection(std::string courseCode);
     bool submitCourseRegistration(DataStorageManager& storage);

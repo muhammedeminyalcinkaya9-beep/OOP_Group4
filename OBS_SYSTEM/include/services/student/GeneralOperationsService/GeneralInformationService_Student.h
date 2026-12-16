@@ -13,6 +13,7 @@ private:
     std::string classOfStudent;    // Hesaplanan sinif bilgisi (Hazirlik, 1. Sinif vb.)
     std::string registrationYear;  // Ogrenci numarasinin ilk 2 hanesinden cikarilan kayit yili
     int activeCourseCount;         // enrollments.txt'den sayilan bu donemki aktif ders (:IP) sayisi
+    int currentYear;               // Simulasyon tarihinden gelen yil (sistem saati yerine)
     std::string prepStatus;        // users.txt'den gelen hazirlik durumu ("NO" veya gecis tarihi)
     std::vector<std::string> usersList;       // users.txt'den alinan ham kullanici satirlari
     std::vector<std::string> enrollmentsList; // enrollments.txt'den alinan ham ders kayit satirlari
@@ -25,7 +26,7 @@ public:
     GeneralInformationService_Student();
     ~GeneralInformationService_Student();
 
-    void loadGeneralInfo(std::string id, DataStorageManager& storage); // Storage'dan verileri alip tum alanlari doldurur
+    void loadGeneralInfo(std::string id, DataStorageManager& storage, int simYear = 2026); // Storage'dan verileri alip tum alanlari doldurur
     std::string getFormattedInfo() const;                            // Qt ekraninda gostermek icin tum bilgileri tek metin yapar
 };
 

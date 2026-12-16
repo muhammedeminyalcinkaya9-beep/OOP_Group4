@@ -23,6 +23,7 @@ StudentMainFrame::StudentMainFrame(DataStorageManager& storage,
       m_totalCreditsText("0"),
       m_activeCoursesText("0"),
       m_totalAbsencesText("0"),
+      m_selectedGradeCourse("Tümü"),
       m_actionFeedbackIsError(false) {
     connect(&m_simulationDate,
             &SimulationDate::currentDateChanged,
@@ -52,6 +53,9 @@ QString StudentMainFrame::registrationStatusText() const {
 
 QStringList StudentMainFrame::availableCourses() const { return m_availableCourses; }
 QStringList StudentMainFrame::selectedCourses() const { return m_selectedCourses; }
+QStringList StudentMainFrame::pendingCourses() const { return m_pendingCourses; }
+QStringList StudentMainFrame::activeCourseCodes() const { return m_activeCourseCodes; }
+QString StudentMainFrame::selectedGradeCourse() const { return m_selectedGradeCourse; }
 QStringList StudentMainFrame::todoItems() const { return m_todoItems; }
 QString StudentMainFrame::actionFeedback() const { return m_actionFeedback; }
 bool StudentMainFrame::actionFeedbackIsError() const { return m_actionFeedbackIsError; }
@@ -75,8 +79,12 @@ void StudentMainFrame::openSession(std::unique_ptr<Student> student) {
     m_student = std::move(student);
     m_selectedCourses.clear();
     m_availableCourses.clear();
+    m_pendingCourses.clear();
+    m_activeCourseCodes.clear();
+    m_selectedGradeCourse = "Tümü";
     m_todoItems.clear();
     emit registrationDataChanged();
+    emit gradesFilterChanged();
     emit todoItemsChanged();
     setActionFeedback("", false);
 
@@ -101,7 +109,8 @@ void StudentMainFrame::refreshSummaryStats() {
         return;
     }
 
-    const QString generalInfo = QString::fromStdString(m_student->viewGeneralInfo(m_storage));
+    const QString generalInfo = QString::fromStdString(
+        m_student->viewGeneralInfo(m_storage, m_simulationDate.currentDate().year()));
     const QString fallbackId = QString::fromStdString(m_student->getID());
     m_studentDisplayName = extractPrefixedValue(generalInfo, "Ad Soyad:", fallbackId);
     m_activeCoursesText = extractPrefixedValue(generalInfo, "Aktif Ders Sayisi:", "0");
@@ -136,11 +145,16 @@ void StudentMainFrame::refreshRegistrationState() {
 void StudentMainFrame::refreshCourseRegistrationData() {
     m_availableCourses.clear();
     m_selectedCourses.clear();
+    m_pendingCourses.clear();
 
     if (m_student) {
-        const QString raw = QString::fromStdString(m_student->viewAvailableCourses(m_storage));
-        if (raw != "Alinabilecek ders bulunamadi.")
-            m_availableCourses = raw.split('\n', Qt::SkipEmptyParts);
+        const QString rawAvailable = QString::fromStdString(m_student->viewAvailableCourses(m_storage));
+        if (rawAvailable != "Alinabilecek ders bulunamadi.")
+            m_availableCourses = rawAvailable.split('\n', Qt::SkipEmptyParts);
+
+        const QString rawPending = QString::fromStdString(m_student->viewPendingCourses(m_storage));
+        if (rawPending != "Onay bekleyen ders bulunamadi.")
+            m_pendingCourses = rawPending.split('\n', Qt::SkipEmptyParts);
     }
 
     emit registrationDataChanged();
@@ -168,7 +182,8 @@ void StudentMainFrame::refreshCurrentMenuContent() {
     }
 
     if (m_activeMenu == "Genel Bakış") {
-        const QString generalInfo = QString::fromStdString(m_student->viewGeneralInfo(m_storage));
+        const QString generalInfo = QString::fromStdString(
+            m_student->viewGeneralInfo(m_storage, m_simulationDate.currentDate().year()));
         const QString advisorInfo = QString::fromStdString(m_student->viewAdvisorInfo(m_storage));
         const QString overview =
             generalInfo +
@@ -183,6 +198,12 @@ void StudentMainFrame::refreshCurrentMenuContent() {
     } else if (m_activeMenu == "Sınav Takvimi") {
         setContentText(QString::fromStdString(m_student->viewExamSchedule(m_storage)));
     } else if (m_activeMenu == "Notlarım") {
+        m_activeCourseCodes.clear();
+        m_activeCourseCodes.append("Tümü");
+        for (const std::string& code : m_student->getActiveCourseCodes(m_storage))
+            m_activeCourseCodes.append(QString::fromStdString(code));
+        m_selectedGradeCourse = "Tümü";
+        emit gradesFilterChanged();
         setContentText(QString::fromStdString(m_student->viewGrades(m_storage)));
     } else if (m_activeMenu == "Devamsızlık Bilgilerim") {
         setContentText(QString::fromStdString(m_student->viewAttendance(m_storage)));
@@ -197,7 +218,8 @@ void StudentMainFrame::refreshCurrentMenuContent() {
     } else if (m_activeMenu == "Danışman Bilgisi") {
         setContentText(QString::fromStdString(m_student->viewAdvisorInfo(m_storage)));
     } else if (m_activeMenu == "Kişisel Bilgilerim") {
-        setContentText(QString::fromStdString(m_student->viewGeneralInfo(m_storage)));
+        setContentText(QString::fromStdString(
+            m_student->viewGeneralInfo(m_storage, m_simulationDate.currentDate().year())));
     } else if (m_activeMenu == "Akademik Takvim" || m_activeMenu == "Duyurular") {
         setContentText(QString::fromStdString(m_student->viewAcademicCalendar(m_storage)));
     } else if (m_activeMenu == "Şifre Değiştir") {
@@ -219,6 +241,20 @@ void StudentMainFrame::onMenuSelected(const QString& menuName) {
     }
 
     refreshCurrentMenuContent();
+}
+
+void StudentMainFrame::selectGradeCourse(const QString& courseCode) {
+    if (!m_student)
+        return;
+
+    m_selectedGradeCourse = courseCode;
+    emit gradesFilterChanged();
+
+    if (courseCode == "Tümü" || courseCode.isEmpty())
+        setContentText(QString::fromStdString(m_student->viewGrades(m_storage)));
+    else
+        setContentText(QString::fromStdString(
+            m_student->viewGradesByCourse(courseCode.toStdString(), m_storage)));
 }
 
 void StudentMainFrame::addCourse(const QString& courseItem) {
@@ -345,7 +381,10 @@ void StudentMainFrame::onSimulationDateChanged() {
     if (!m_student)
         return;
 
-    if (m_activeMenu == "Genel Bakış" || m_activeMenu == "Ders Kayıt İşlemleri")
+    refreshSummaryStats();
+    if (m_activeMenu == "Genel Bakış" ||
+        m_activeMenu == "Ders Kayıt İşlemleri" ||
+        m_activeMenu == "Kişisel Bilgilerim")
         refreshCurrentMenuContent();
 }
 
@@ -356,8 +395,12 @@ void StudentMainFrame::onLogoutClicked() {
     m_student.reset();
     m_selectedCourses.clear();
     m_availableCourses.clear();
+    m_pendingCourses.clear();
+    m_activeCourseCodes.clear();
+    m_selectedGradeCourse = "Tümü";
     m_todoItems.clear();
     emit registrationDataChanged();
+    emit gradesFilterChanged();
     emit todoItemsChanged();
     setActionFeedback("", false);
     refreshSummaryStats();
