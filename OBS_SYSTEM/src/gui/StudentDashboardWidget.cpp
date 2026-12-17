@@ -261,10 +261,13 @@ void StudentDashboardWidget::populateRegistrationSection() {
     table->setColumnWidth(5, 120);
 
     table->setRowCount(rows.size());
+
     for (int r = 0; r < rows.size(); ++r) {
         const QVariantMap m = rows[r].toMap();
+        const int idx = m.value("index").toInt();
+
         const QString code = m.value("code").toString();
-        table->setItem(r, 0, new QTableWidgetItem(code));
+        table->setItem(r, 0, new QTableWidgetItem(QString::number(idx + 1)));
         table->setItem(r, 1, new QTableWidgetItem(m.value("name").toString()));
         table->setItem(r, 2, new QTableWidgetItem(m.value("credit").toString()));
         table->setItem(r, 3, new QTableWidgetItem(m.value("instructor").toString()));
@@ -320,7 +323,7 @@ void StudentDashboardWidget::populateTodoSection() {
     for (int r = 0; r < rows.size(); ++r) {
         const QVariantMap m = rows[r].toMap();
         const int idx = m.value("index").toInt();
-        table->setItem(r, 0, new QTableWidgetItem(QString::number(idx)));
+        table->setItem(r, 0, new QTableWidgetItem(QString::number(idx+1)));
         table->setItem(r, 1, new QTableWidgetItem(m.value("text").toString()));
         table->setItem(r, 2, new QTableWidgetItem(m.value("status").toString()));
 

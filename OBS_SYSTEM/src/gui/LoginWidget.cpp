@@ -44,7 +44,14 @@ void LoginWidget::syncFromAuthFrame() {
     ui->idLineEdit->setPlaceholderText(isStudent ? QStringLiteral("Öğrenci numarası")
                                                  : QStringLiteral("Sicil numarası"));
     ui->captchaCodeLabel->setText(QString::number(m_authFrame.captchaCode()));
-    ui->errorLabel->setText(m_authFrame.errorMessage());
+    const QString error = m_authFrame.errorMessage();
+    ui->errorLabel->setText(error);
+
+    if (error == "Numara veya şifre hatalı." ||
+        error == "Sicil no veya şifre hatalı.") {
+        ui->idLineEdit->clear();
+        ui->passwordLineEdit->clear();
+    }
 }
 
 void LoginWidget::submitLogin() {

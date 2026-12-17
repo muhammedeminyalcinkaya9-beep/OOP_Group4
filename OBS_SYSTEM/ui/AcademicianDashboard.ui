@@ -201,7 +201,7 @@ QPushButton#addTodoBtn:hover, QPushButton#changePassBtn:hover {
       <item>
        <widget class="QScrollArea" name="menuScrollArea">
         <property name="horizontalScrollBarPolicy">
-         <enum>Qt::ScrollBarPolicy::ScrollBarAlwaysOff</enum>
+         <enum>Qt::ScrollBarAsNeeded</enum>
         </property>
         <property name="widgetResizable">
          <bool>true</bool>
@@ -211,8 +211,8 @@ QPushButton#addTodoBtn:hover, QPushButton#changePassBtn:hover {
           <rect>
            <x>0</x>
            <y>0</y>
-           <width>219</width>
-           <height>508</height>
+           <width>211</width>
+           <height>731</height>
           </rect>
          </property>
          <layout class="QVBoxLayout" name="menuButtonsLayout">
@@ -233,6 +233,225 @@ QPushButton#addTodoBtn:hover, QPushButton#changePassBtn:hover {
           </property>
           <item>
            <widget class="QPushButton" name="menuOverviewBtn">
+            <property name="palette">
+             <palette>
+              <active>
+               <colorrole role="WindowText">
+                <brush brushstyle="SolidPattern">
+                 <color alpha="255">
+                  <red>251</red>
+                  <green>191</green>
+                  <blue>36</blue>
+                 </color>
+                </brush>
+               </colorrole>
+               <colorrole role="Button">
+                <brush brushstyle="SolidPattern">
+                 <color alpha="255">
+                  <red>99</red>
+                  <green>69</green>
+                  <blue>44</blue>
+                 </color>
+                </brush>
+               </colorrole>
+               <colorrole role="Text">
+                <brush brushstyle="SolidPattern">
+                 <color alpha="255">
+                  <red>251</red>
+                  <green>191</green>
+                  <blue>36</blue>
+                 </color>
+                </brush>
+               </colorrole>
+               <colorrole role="ButtonText">
+                <brush brushstyle="SolidPattern">
+                 <color alpha="255">
+                  <red>251</red>
+                  <green>191</green>
+                  <blue>36</blue>
+                 </color>
+                </brush>
+               </colorrole>
+               <colorrole role="Base">
+                <brush brushstyle="SolidPattern">
+                 <color alpha="255">
+                  <red>66</red>
+                  <green>56</green>
+                  <blue>40</blue>
+                 </color>
+                </brush>
+               </colorrole>
+               <colorrole role="Window">
+                <brush brushstyle="SolidPattern">
+                 <color alpha="255">
+                  <red>66</red>
+                  <green>56</green>
+                  <blue>40</blue>
+                 </color>
+                </brush>
+               </colorrole>
+               <colorrole role="PlaceholderText">
+                <brush brushstyle="SolidPattern">
+                 <color alpha="255">
+                  <red>251</red>
+                  <green>191</green>
+                  <blue>36</blue>
+                 </color>
+                </brush>
+               </colorrole>
+              </active>
+              <inactive>
+               <colorrole role="WindowText">
+                <brush brushstyle="SolidPattern">
+                 <color alpha="255">
+                  <red>251</red>
+                  <green>191</green>
+                  <blue>36</blue>
+                 </color>
+                </brush>
+               </colorrole>
+               <colorrole role="Button">
+                <brush brushstyle="SolidPattern">
+                 <color alpha="255">
+                  <red>99</red>
+                  <green>69</green>
+                  <blue>44</blue>
+                 </color>
+                </brush>
+               </colorrole>
+               <colorrole role="Text">
+                <brush brushstyle="SolidPattern">
+                 <color alpha="255">
+                  <red>251</red>
+                  <green>191</green>
+                  <blue>36</blue>
+                 </color>
+                </brush>
+               </colorrole>
+               <colorrole role="ButtonText">
+                <brush brushstyle="SolidPattern">
+                 <color alpha="255">
+                  <red>251</red>
+                  <green>191</green>
+                  <blue>36</blue>
+                 </color>
+                </brush>
+               </colorrole>
+               <colorrole role="Base">
+                <brush brushstyle="SolidPattern">
+                 <color alpha="255">
+                  <red>66</red>
+                  <green>56</green>
+                  <blue>40</blue>
+                 </color>
+                </brush>
+               </colorrole>
+               <colorrole role="Window">
+                <brush brushstyle="SolidPattern">
+                 <color alpha="255">
+                  <red>66</red>
+                  <green>56</green>
+                  <blue>40</blue>
+                 </color>
+                </brush>
+               </colorrole>
+               <colorrole role="PlaceholderText">
+                <brush brushstyle="SolidPattern">
+                 <color alpha="255">
+                  <red>251</red>
+                  <green>191</green>
+                  <blue>36</blue>
+                 </color>
+                </brush>
+               </colorrole>
+              </inactive>
+              <disabled>
+               <colorrole role="WindowText">
+                <brush brushstyle="SolidPattern">
+                 <color alpha="255">
+                  <red>251</red>
+                  <green>191</green>
+                  <blue>36</blue>
+                 </color>
+                </brush>
+               </colorrole>
+               <colorrole role="Button">
+                <brush brushstyle="SolidPattern">
+                 <color alpha="255">
+                  <red>99</red>
+                  <green>69</green>
+                  <blue>44</blue>
+                 </color>
+                </brush>
+               </colorrole>
+               <colorrole role="Text">
+                <brush brushstyle="SolidPattern">
+                 <color alpha="255">
+                  <red>251</red>
+                  <green>191</green>
+                  <blue>36</blue>
+                 </color>
+                </brush>
+               </colorrole>
+               <colorrole role="ButtonText">
+                <brush brushstyle="SolidPattern">
+                 <color alpha="255">
+                  <red>251</red>
+                  <green>191</green>
+                  <blue>36</blue>
+                 </color>
+                </brush>
+               </colorrole>
+               <colorrole role="Base">
+                <brush brushstyle="SolidPattern">
+                 <color alpha="255">
+                  <red>66</red>
+                  <green>56</green>
+                  <blue>40</blue>
+                 </color>
+                </brush>
+               </colorrole>
+               <colorrole role="Window">
+                <brush brushstyle="SolidPattern">
+                 <color alpha="255">
+                  <red>66</red>
+                  <green>56</green>
+                  <blue>40</blue>
+                 </color>
+                </brush>
+               </colorrole>
+               <colorrole role="PlaceholderText">
+                <brush brushstyle="SolidPattern">
+                 <color alpha="255">
+                  <red>251</red>
+                  <green>191</green>
+                  <blue>36</blue>
+                 </color>
+                </brush>
+               </colorrole>
+              </disabled>
+             </palette>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">QPushButton {
+    background-color: #423828;
+    color: #fbbf24;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 12px;
+    text-align: left;
+    font-weight: bold;
+}
+
+QPushButton:hover {
+    background-color: #524532;
+}
+
+QPushButton:checked {
+    background-color: #5c4d36;
+    color: #fde047;
+}</string>
+            </property>
             <property name="text">
              <string>Genel Bakış</string>
             </property>
@@ -309,10 +528,7 @@ QPushButton:checked, QPushButton:pressed {
 }</string>
             </property>
             <property name="frameShape">
-             <enum>QFrame::Shape::StyledPanel</enum>
-            </property>
-            <property name="frameShadow">
-             <enum>QFrame::Shadow::Raised</enum>
+             <enum>QFrame::NoFrame</enum>
             </property>
             <layout class="QVBoxLayout" name="verticalLayout_general">
              <item>
@@ -390,10 +606,7 @@ QPushButton:checked, QPushButton:pressed {
 }</string>
             </property>
             <property name="frameShape">
-             <enum>QFrame::Shape::StyledPanel</enum>
-            </property>
-            <property name="frameShadow">
-             <enum>QFrame::Shadow::Raised</enum>
+             <enum>QFrame::NoFrame</enum>
             </property>
             <layout class="QVBoxLayout" name="verticalLayout_course">
              <item>
@@ -491,10 +704,7 @@ QPushButton:checked, QPushButton:pressed {
 }</string>
             </property>
             <property name="frameShape">
-             <enum>QFrame::Shape::StyledPanel</enum>
-            </property>
-            <property name="frameShadow">
-             <enum>QFrame::Shadow::Raised</enum>
+             <enum>QFrame::NoFrame</enum>
             </property>
             <layout class="QVBoxLayout" name="verticalLayout_exam">
              <item>
@@ -582,10 +792,7 @@ QPushButton:checked, QPushButton:pressed {
 }</string>
             </property>
             <property name="frameShape">
-             <enum>QFrame::Shape::StyledPanel</enum>
-            </property>
-            <property name="frameShadow">
-             <enum>QFrame::Shadow::Raised</enum>
+             <enum>QFrame::NoFrame</enum>
             </property>
             <layout class="QVBoxLayout" name="verticalLayout_advisor">
              <item>
@@ -673,10 +880,7 @@ QPushButton:checked, QPushButton:pressed {
 }</string>
             </property>
             <property name="frameShape">
-             <enum>QFrame::Shape::StyledPanel</enum>
-            </property>
-            <property name="frameShadow">
-             <enum>QFrame::Shadow::Raised</enum>
+             <enum>QFrame::NoFrame</enum>
             </property>
             <layout class="QVBoxLayout" name="verticalLayout_user">
              <item>
@@ -704,9 +908,6 @@ QPushButton:checked, QPushButton:pressed {
           </item>
           <item>
            <spacer name="menuBottomSpacer">
-            <property name="orientation">
-             <enum>Qt::Orientation::Vertical</enum>
-            </property>
             <property name="sizeHint" stdset="0">
              <size>
               <width>20</width>
@@ -748,9 +949,6 @@ QPushButton:checked, QPushButton:pressed {
            <property name="text">
             <string>Simülasyon Tarihi</string>
            </property>
-           <property name="alignment">
-            <set>Qt::AlignmentFlag::AlignCenter</set>
-           </property>
           </widget>
          </item>
          <item>
@@ -781,9 +979,6 @@ QPushButton:checked, QPushButton:pressed {
             <widget class="QLabel" name="simDateValueLabel">
              <property name="text">
               <string>16.12.2026</string>
-             </property>
-             <property name="alignment">
-              <set>Qt::AlignmentFlag::AlignCenter</set>
              </property>
             </widget>
            </item>
@@ -880,6 +1075,26 @@ QPushButton:checked, QPushButton:pressed {
           </item>
           <item>
            <widget class="QLabel" name="userNameLabel">
+            <property name="styleSheet">
+             <string notr="true">QPushButton {
+    background-color: #423828;
+    color: #fbbf24;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 12px;
+    text-align: left;
+    font-weight: bold;
+}
+
+QPushButton:hover {
+    background-color: #524532;
+}
+
+QPushButton:checked {
+    background-color: #5c4d36;
+    color: #fde047;
+}</string>
+            </property>
             <property name="text">
              <string>Akademisyen Adı Soyadı</string>
             </property>
@@ -889,9 +1104,6 @@ QPushButton:checked, QPushButton:pressed {
         </item>
         <item>
          <spacer name="headerSpacer">
-          <property name="orientation">
-           <enum>Qt::Orientation::Horizontal</enum>
-          </property>
           <property name="sizeHint" stdset="0">
            <size>
             <width>40</width>
@@ -904,9 +1116,6 @@ QPushButton:checked, QPushButton:pressed {
          <widget class="QLabel" name="periodBadgeLabel">
           <property name="text">
            <string>Dönem Durumu</string>
-          </property>
-          <property name="alignment">
-           <set>Qt::AlignmentFlag::AlignCenter</set>
           </property>
          </widget>
         </item>
@@ -978,9 +1187,6 @@ QPushButton:checked, QPushButton:pressed {
                   <property name="text">
                    <string>Verilen Ders Sayısı</string>
                   </property>
-                  <property name="alignment">
-                   <set>Qt::AlignmentFlag::AlignCenter</set>
-                  </property>
                   <property name="statTitle" stdset="0">
                    <bool>true</bool>
                   </property>
@@ -990,9 +1196,6 @@ QPushButton:checked, QPushButton:pressed {
                  <widget class="QLabel" name="card1ValueLabel">
                   <property name="text">
                    <string>0</string>
-                  </property>
-                  <property name="alignment">
-                   <set>Qt::AlignmentFlag::AlignCenter</set>
                   </property>
                   <property name="statValue" stdset="0">
                    <bool>true</bool>
@@ -1019,9 +1222,6 @@ QPushButton:checked, QPushButton:pressed {
                   <property name="text">
                    <string>Danışman Öğrenci Sayısı</string>
                   </property>
-                  <property name="alignment">
-                   <set>Qt::AlignmentFlag::AlignCenter</set>
-                  </property>
                   <property name="statTitle" stdset="0">
                    <bool>true</bool>
                   </property>
@@ -1031,9 +1231,6 @@ QPushButton:checked, QPushButton:pressed {
                  <widget class="QLabel" name="card2ValueLabel">
                   <property name="text">
                    <string>0</string>
-                  </property>
-                  <property name="alignment">
-                   <set>Qt::AlignmentFlag::AlignCenter</set>
                   </property>
                   <property name="statValue" stdset="0">
                    <bool>true</bool>
@@ -1060,9 +1257,6 @@ QPushButton:checked, QPushButton:pressed {
                   <property name="text">
                    <string>Bekleyen Kayıt Onayı</string>
                   </property>
-                  <property name="alignment">
-                   <set>Qt::AlignmentFlag::AlignCenter</set>
-                  </property>
                   <property name="statTitle" stdset="0">
                    <bool>true</bool>
                   </property>
@@ -1072,9 +1266,6 @@ QPushButton:checked, QPushButton:pressed {
                  <widget class="QLabel" name="card3ValueLabel">
                   <property name="text">
                    <string>0</string>
-                  </property>
-                  <property name="alignment">
-                   <set>Qt::AlignmentFlag::AlignCenter</set>
                   </property>
                   <property name="statValue" stdset="0">
                    <bool>true</bool>
@@ -1101,9 +1292,6 @@ QPushButton:checked, QPushButton:pressed {
                   <property name="text">
                    <string>Dönem Durumu</string>
                   </property>
-                  <property name="alignment">
-                   <set>Qt::AlignmentFlag::AlignCenter</set>
-                  </property>
                   <property name="statTitle" stdset="0">
                    <bool>true</bool>
                   </property>
@@ -1113,9 +1301,6 @@ QPushButton:checked, QPushButton:pressed {
                  <widget class="QLabel" name="card4ValueLabel">
                   <property name="text">
                    <string>Dönem Dışı</string>
-                  </property>
-                  <property name="alignment">
-                   <set>Qt::AlignmentFlag::AlignCenter</set>
                   </property>
                   <property name="statValue" stdset="0">
                    <bool>true</bool>
@@ -1129,9 +1314,6 @@ QPushButton:checked, QPushButton:pressed {
            </item>
            <item>
             <spacer name="overviewSpacer">
-             <property name="orientation">
-              <enum>Qt::Orientation::Vertical</enum>
-             </property>
              <property name="sizeHint" stdset="0">
               <size>
                <width>20</width>
@@ -1159,13 +1341,13 @@ QPushButton:checked, QPushButton:pressed {
            <item>
             <widget class="QTableWidget" name="dataTableWidget">
              <property name="editTriggers">
-              <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+              <set>QAbstractItemView::NoEditTriggers</set>
              </property>
              <property name="alternatingRowColors">
               <bool>true</bool>
              </property>
              <property name="selectionBehavior">
-              <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
+              <enum>QAbstractItemView::SelectItems</enum>
              </property>
             </widget>
            </item>
@@ -1201,13 +1383,13 @@ QPushButton:checked, QPushButton:pressed {
            <item>
             <widget class="QTableWidget" name="approvalsTable">
              <property name="editTriggers">
-              <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+              <set>QAbstractItemView::NoEditTriggers</set>
              </property>
              <property name="alternatingRowColors">
               <bool>true</bool>
              </property>
              <property name="selectionBehavior">
-              <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
+              <enum>QAbstractItemView::SelectItems</enum>
              </property>
             </widget>
            </item>
@@ -1257,9 +1439,6 @@ QPushButton:checked, QPushButton:pressed {
              </item>
              <item>
               <spacer name="gradeCourseSpacer">
-               <property name="orientation">
-                <enum>Qt::Orientation::Horizontal</enum>
-               </property>
                <property name="sizeHint" stdset="0">
                 <size>
                  <width>40</width>
@@ -1283,13 +1462,13 @@ QPushButton:checked, QPushButton:pressed {
            <item>
             <widget class="QTableWidget" name="gradesTable">
              <property name="editTriggers">
-              <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+              <set>QAbstractItemView::NoEditTriggers</set>
              </property>
              <property name="alternatingRowColors">
               <bool>true</bool>
              </property>
              <property name="selectionBehavior">
-              <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
+              <enum>QAbstractItemView::SelectItems</enum>
              </property>
             </widget>
            </item>
@@ -1339,9 +1518,6 @@ QPushButton:checked, QPushButton:pressed {
              </item>
              <item>
               <spacer name="attCourseSpacer">
-               <property name="orientation">
-                <enum>Qt::Orientation::Horizontal</enum>
-               </property>
                <property name="sizeHint" stdset="0">
                 <size>
                  <width>40</width>
@@ -1365,13 +1541,13 @@ QPushButton:checked, QPushButton:pressed {
            <item>
             <widget class="QTableWidget" name="attendanceTable">
              <property name="editTriggers">
-              <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+              <set>QAbstractItemView::NoEditTriggers</set>
              </property>
              <property name="alternatingRowColors">
               <bool>true</bool>
              </property>
              <property name="selectionBehavior">
-              <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
+              <enum>QAbstractItemView::SelectItems</enum>
              </property>
             </widget>
            </item>
@@ -1437,13 +1613,13 @@ QPushButton:checked, QPushButton:pressed {
            <item>
             <widget class="QTableWidget" name="todoTable">
              <property name="editTriggers">
-              <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+              <set>QAbstractItemView::NoEditTriggers</set>
              </property>
              <property name="alternatingRowColors">
               <bool>true</bool>
              </property>
              <property name="selectionBehavior">
-              <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
+              <enum>QAbstractItemView::SelectItems</enum>
              </property>
             </widget>
            </item>
@@ -1496,7 +1672,7 @@ QPushButton:checked, QPushButton:pressed {
                  </size>
                 </property>
                 <property name="echoMode">
-                 <enum>QLineEdit::EchoMode::Password</enum>
+                 <enum>QLineEdit::Normal</enum>
                 </property>
                 <property name="placeholderText">
                  <string>Mevcut şifre</string>
@@ -1512,7 +1688,7 @@ QPushButton:checked, QPushButton:pressed {
                  </size>
                 </property>
                 <property name="echoMode">
-                 <enum>QLineEdit::EchoMode::Password</enum>
+                 <enum>QLineEdit::Normal</enum>
                 </property>
                 <property name="placeholderText">
                  <string>Yeni şifre</string>
@@ -1528,7 +1704,7 @@ QPushButton:checked, QPushButton:pressed {
                  </size>
                 </property>
                 <property name="echoMode">
-                 <enum>QLineEdit::EchoMode::Password</enum>
+                 <enum>QLineEdit::Normal</enum>
                 </property>
                 <property name="placeholderText">
                  <string>Yeni şifre (tekrar)</string>
@@ -1563,9 +1739,6 @@ QPushButton:checked, QPushButton:pressed {
            </item>
            <item>
             <spacer name="passSpacer">
-             <property name="orientation">
-              <enum>Qt::Orientation::Vertical</enum>
-             </property>
              <property name="sizeHint" stdset="0">
               <size>
                <width>20</width>

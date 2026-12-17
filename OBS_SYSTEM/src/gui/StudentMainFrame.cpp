@@ -485,7 +485,7 @@ QVariantList StudentMainFrame::viewTodoList() {
     refreshTodoItems();
     for (int i = 0; i < m_todoItems.size(); ++i) {
         rows.append(QVariantMap{
-            {"index", i + 1},
+            {"index", i},
             {"text", m_todoItems[i]},
             {"status", QStringLiteral("Aktif")}
         });
