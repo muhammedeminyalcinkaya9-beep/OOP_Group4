@@ -1,6 +1,7 @@
 #include "SemesterGpaService_Student.h"
 
 #include <algorithm>
+#include <map>
 #include <sstream>
 
 SemesterGpaService_Student::SemesterGpaService_Student() {
@@ -25,8 +26,22 @@ double SemesterGpaService_Student::letterGradeToPoint(std::string grade) const {
 void SemesterGpaService_Student::calculateAllSemesters() {
     semesterNames.clear();
     semesterGpas.clear();
-    std::vector<double> weightedTotals;
-    std::vector<int> creditTotals;
+
+    // Student number's first two digits represent the enrollment year.
+    // Example: 22xxxx -> 2022-2023 academic year.
+    int entryYear = 0;
+    try {
+        if (studentId.size() < 2)
+            return;
+        entryYear = 2000 + std::stoi(studentId.substr(0, 2));
+    }
+    catch (...) {
+        return;
+    }
+
+    // Key: curriculum semester (1..8)
+    // Value: weighted grade total and total course credits.
+    std::map<int, std::pair<double, int>> semesterTotals;
 
     for (const std::string& enrollment : enrollmentsList) {
         const std::size_t arrow = enrollment.find("->");
@@ -45,44 +60,31 @@ void SemesterGpaService_Student::calculateAllSemesters() {
                 const std::string grade = item.substr(colon + 1);
                 const double point = letterGradeToPoint(grade);
 
+                // In-progress and pending courses are not included in DNO.
                 if (grade != "IP" && grade != "PENDING" && point >= 0.0) {
                     for (const std::string& course : courseList) {
                         if (course.empty() || course[0] == '#')
                             continue;
+
                         std::stringstream stream(course);
                         std::vector<std::string> fields;
                         std::string field;
                         while (std::getline(stream, field, '|'))
                             fields.push_back(field);
 
-                        // The optional seventh field is the course's semester.
+                        // Field 7 stores the course's curriculum semester.
                         if (fields.size() < 7 || fields[0] != code)
                             continue;
 
                         try {
                             const int credits = std::stoi(fields[2]);
-                            if (credits <= 0)
+                            const int semesterNumber = std::stoi(fields[6]);
+                            if (credits <= 0 || semesterNumber < 1 || semesterNumber > 8)
                                 break;
 
-                            std::string semester = fields[6];
-                            try {
-                                semester = std::to_string(std::stoi(semester)) + ". Donem";
-                            }
-                            catch (...) {
-                            }
-
-                            auto position = std::find(semesterNames.begin(),
-                                                      semesterNames.end(), semester);
-                            if (position == semesterNames.end()) {
-                                semesterNames.push_back(semester);
-                                weightedTotals.push_back(0.0);
-                                creditTotals.push_back(0);
-                                position = semesterNames.end() - 1;
-                            }
-                            const std::size_t index = static_cast<std::size_t>(
-                                position - semesterNames.begin());
-                            weightedTotals[index] += point * credits;
-                            creditTotals[index] += credits;
+                            auto& totals = semesterTotals[semesterNumber];
+                            totals.first += point * credits;
+                            totals.second += credits;
                         }
                         catch (...) {
                         }
@@ -97,9 +99,21 @@ void SemesterGpaService_Student::calculateAllSemesters() {
         }
     }
 
-    for (std::size_t i = 0; i < weightedTotals.size(); ++i)
-        semesterGpas.push_back(creditTotals[i] == 0 ? 0.0 :
-                               weightedTotals[i] / creditTotals[i]);
+    // std::map keeps semesters in chronological curriculum order.
+    for (const auto& entry : semesterTotals) {
+        const int semesterNumber = entry.first;
+        const int academicYear = entryYear + (semesterNumber - 1) / 2;
+        const bool isFall = (semesterNumber % 2) == 1;
+
+        semesterNames.push_back(
+            std::to_string(academicYear) + "-" +
+            std::to_string(academicYear + 1) +
+            (isFall ? " Güz" : " Bahar"));
+
+        const double average = entry.second.second == 0 ? 0.0 :
+            entry.second.first / entry.second.second;
+        semesterGpas.push_back(average);
+    }
 }
 
 void SemesterGpaService_Student::loadSemesterGpas(
