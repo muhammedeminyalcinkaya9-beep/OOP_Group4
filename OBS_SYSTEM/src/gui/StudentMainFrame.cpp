@@ -354,8 +354,10 @@ QVariantList StudentMainFrame::viewGrades() {
             if (colon > 0 && dash > colon) {
                 const QString code = line.left(colon).trimmed();
                 const QString examType = line.mid(colon + 1, dash - colon - 1).trimmed().toLower();
-                const QString score = line.mid(dash + 3).trimmed();
-                gradeMap[code][examType] = score;
+                const QString rawScore = line.mid(dash + 3).trimmed();
+                bool okScore = false;
+                const double scoreVal = rawScore.toDouble(&okScore);
+                gradeMap[code][examType] = okScore ? QString::number(scoreVal, 'g', 4) : rawScore;
             }
         }
     }
@@ -607,6 +609,7 @@ QVariantMap StudentMainFrame::changePassword(const QString& oldPass, const QStri
     }
 
     if (m_student->changePassword(oldPass.toStdString(), newPass.toStdString(), m_storage)) {
+        m_student->setPassword(newPass.toStdString());
         return QVariantMap{
             {"ok", true},
             {"message", QStringLiteral("Şifreniz başarıyla güncellendi ve kaydedildi.")}

@@ -1,19 +1,81 @@
-ders kayıttta sadece ceng dersleirnin  gözükmeli(menü bar ile dönem dönem ayırabirlisn ) birde bağlı ders olayı öğrenci kısmında deil akademisyen kısnında gözüküp orada reddelicek öğrenci seçebilir, ama kararı akademsiyen vericek. 
+================================================================================
+                    YAPILACAKLAR VE BUG TAKIP LISTESI
+================================================================================
 
-dönem oraltamalrı sadece agnoyu gösterior dönem dönem göstersin 
+--- TAMAMLANANLAR ---
 
-devamsızlık sadece o dönemdekini göstermeli menü bar eklenmeli 
+[YAPILDI] 2. Donem ortalamalari sadece AGNO degil donem donem (DNO) gosterilsin
+  -> Mertcan tarafindan SemesterGpaService_Student ve courses.txt ile eklendi.
 
-bazı tarihelrde bazı serviceler çalışmamalı örenk oalrak ders kayıt sürecinde notların gözükmesi ne alaka bunu düzeltmek lazım ,simülasyon tarihi ile alakalıdır onda düzeltimesi gerken şeyler var .   
+[YAPILDI] 5. Ders kayit onaylari calismiyor (akademisyen tarafi)
+  -> CourseRegistrationApprovalService_Academician, AcademicianMainFrame ve
+     AcademicianDashboardWidget icindeki targetStudentId state cakismasi ve
+     senkron tablo temizleme sorunu duzeltildi.
 
-ders kayıt onayalrı çalışmıor (akademisyen tarfında sorun ney belirsiz )
+[YAPILDI] Ek Duzeltilen Buglar:
+  - Ogrenci Ders Kayit tablosunda "Kod" sutununun her satirda "1" gostermesi
+    duzeltildi (StudentDashboardWidget.cpp -> gercek ders kodu yaziliyor).
+  - Akademisyen Not Girisi artik sadece vize veya sadece final girisine izin
+    veriyor; notlarin "85.000000" seklinde gorunmesi hem kayit hem ogrenci
+    ekraninda duzeltildi.
+  - Tablo ici butonlarda (Kayit Ol, Onayla/Reddet, Not Kaydet, Devamsizlik
+    Ekle, To-Do Sil) Qt crash riskine karsi QTimer::singleShot korumasi eklendi.
+  - Cikis yapip yeni kullaniciyla girince yan menu klasorleri ve todoInput
+    temizleniyor.
+  - Akademisyen Not Girisi / Devamsizlik ders listesi artik schedule.txt yerine
+    dogrudan courses.txt'den (tekrarsiz ve eksiksiz) cekiliyor.
+  - Sifre degistirilince bellek icindeki User nesnesinin password alani da
+    guncelleniyor.
 
-görev ekleme ekelyince tekrar silinemior
+--- DEVAM EDEN / ARKADASLARIN YAPACAGI ISLER ---
 
-bunalr bulduğum buglar.
+[YAPILACAK] 1. Ders kayitta sadece ogrencinin kendi bolum dersleri (orn. CENG)
+  gozukmeli (menu bar ile donem donem ayrilabilir). Bir de on kosul / bagli
+  ders kontrolu ogrenci tarafinda engellenmek yerine ogrenci secebilmeli,
+  bagli ders uyarisi akademisyen onay ekraninda gozukup karari akademisyen
+  vermeli (onayla / reddet).
 
-!!! ve ai ya  sakın design kısmında bazı butonalrun rengini değiştirdim ve değiştircez onalra ellememesi gerektiğini söyleyin.
+[YAPILACAK] 3. Devamsizlik sadece o donemdeki (aktif) dersleri gostermeli,
+  donem filtresi / menu bar eklenmeli.
 
+[YAPILACAK] 4. Simulasyon tarihine gore bazi servisler bazi tarihlerde
+  calismamali (orn. ders kayit surecinde notlarin gozukmemesi, vize/final
+  tarihinden once ilgili not girisinin kapali olmasi vb.).
 
+[YAPILACAK - ARKADASLAR ICIN DETAY A] AuthenticationLayer.cpp kullanici alanlarini doldurmuyor:
+  - Dosya: OBS_SYSTEM/src/auth/AuthenticationLayer.cpp (satir 11-75)
+  - Sorun: loginStudent() ve loginAcademician() sadece rol, id ve sifre
+    alanlarini okuyup fullname, department ve advisorID alanlarini bos ("")
+    geciyor:
+      * Student("", savedId, savedPassword, "", "")   -> advisorID bos kaldigi
+        icin Ogrenci Danisman Bilgisi ekraninda "Danisman Sicil No" cikmiyor.
+      * Academician(savedId, savedPassword, "", "")   -> fullname bos kaldigi
+        icin Akademisyen ust barda adi yerine sadece sicil no (1001) yaziyor.
+  - Cozum: users.txt formati (rol|id|sifre|adSoyad|bolum|danismanId|hazirlik)
+    uzerinden 4., 5. ve 6. sutunlari da parse edip Student(advisorId, savedId,
+    savedPassword, fullName, department) ve Academician(savedId, savedPassword,
+    fullName, department) seklinde olusturun.
 
+[YAPILACAK - ARKADASLAR ICIN DETAY B] 6. Gorev ekleme / silinememe bugi (Akademisyen To-Do):
+  - Dosya 1: OBS_SYSTEM/src/gui/AcademicianMainFrame.cpp (satir 267)
+  - Dosya 2: OBS_SYSTEM/src/gui/AcademicianDashboardWidget.cpp (satir 510)
+  - Sorun: AcademicianMainFrame::viewTodoList() icinde {"index", i + 1}
+    (1-tabanli) donduruluyor; fakat TodoListService_Academician::removeTask(int)
+    0-tabanli index bekliyor. Bu yuzden tek gorev varken removeTask(1) cagirildigi
+    icin asla silinmiyor, birden fazla gorev varken yanlis gorevi siliyor.
+  - Cozum:
+      1) AcademicianMainFrame.cpp satir 267'de {"index", i + 1} yerine
+         {"index", i} yapin (tipki StudentMainFrame.cpp satir 488 gibi).
+      2) AcademicianDashboardWidget.cpp satir 510'da tablo 0. sutununda sira
+         numarasi gosterirken QString::number(idx) yerine
+         QString::number(idx + 1) yazin (tipki StudentDashboardWidget.cpp
+         satir 326 gibi).
+      3) (Not: AcademicianDashboardWidget.cpp satir 523'teki QTimer crash
+         korumasi zaten eklendi.)
 
+--- KRITIK TASARIM KURALI ---
+
+!!! AI'YA VE HERKESE NOT:
+.ui dosyalarindaki (design kismi) bazi butonlarin renklerini degistirdik ve
+degistirmeye devam edecegiz. .ui dosyalarindaki buton renklerine ve stillere
+KESINLIKLE DOKUNMAYIN!

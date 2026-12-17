@@ -27,6 +27,7 @@ public:
     QVariantList viewGeneralInfo();
     QVariantList viewAcademicCalendar();
     QVariantList viewAdvisees();
+    QVariantList viewGivenCourses();
     QVariantList viewCourseSchedule();
     QVariantList viewExamSchedule();
     QVariantList viewTodoList();

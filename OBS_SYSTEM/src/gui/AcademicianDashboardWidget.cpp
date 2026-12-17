@@ -1,6 +1,7 @@
 #include "AcademicianDashboardWidget.h"
 #include <QHBoxLayout>
 #include <QIntValidator>
+#include <QTimer>
 #include "UiHelpers.h"
 #include "ui_AcademicianDashboard.h"
 
@@ -112,11 +113,22 @@ AcademicianDashboardWidget::~AcademicianDashboardWidget() {
 }
 
 void AcademicianDashboardWidget::onSessionOpened() {
+    ui->generalOperationsBtn->setChecked(false);
+    ui->courseOperationsBtn->setChecked(false);
+    ui->examOperationsBtn->setChecked(false);
+    ui->advisorOperationsBtn->setChecked(false);
+    ui->userOperationsBtn->setChecked(false);
+    ui->generalOperationsFrame->hide();
+    ui->courseOperationsFrame->hide();
+    ui->examOperationsFrame->hide();
+    ui->advisorOperationsFrame->hide();
+    ui->userOperationsFrame->hide();
     ui->menuOverviewBtn->setChecked(true);
     ui->approvalFeedbackLabel->setVisible(false);
     ui->gradeFeedbackLabel->setVisible(false);
     ui->attFeedbackLabel->setVisible(false);
     ui->todoFeedbackLabel->setVisible(false);
+    ui->todoInput->clear();
     ui->passFeedbackLabel->setVisible(false);
     ui->oldPassEdit->clear();
     ui->newPassEdit->clear();
@@ -266,14 +278,14 @@ void AcademicianDashboardWidget::populateApprovalsSection() {
             UiHelpers::setFeedbackLabel(ui->approvalFeedbackLabel,
                                         res.value("message").toString(),
                                         res.value("ok").toBool());
-            populateApprovalsSection();
+            QTimer::singleShot(0, this, [this]() { populateApprovalsSection(); });
         });
         connect(rejBtn, &QPushButton::clicked, this, [this, stuNo, code]() {
             const QVariantMap res = m_frame.approveCourseRegistration(stuNo, code, false);
             UiHelpers::setFeedbackLabel(ui->approvalFeedbackLabel,
                                         res.value("message").toString(),
                                         res.value("ok").toBool());
-            populateApprovalsSection();
+            QTimer::singleShot(0, this, [this]() { populateApprovalsSection(); });
         });
         lay->addWidget(okBtn);
         lay->addWidget(rejBtn);
@@ -286,7 +298,7 @@ void AcademicianDashboardWidget::reloadGradeCoursesAndRoster() {
     ui->gradeCourseCombo->blockSignals(true);
     ui->gradeCourseCombo->clear();
 
-    const QVariantList courses = m_frame.viewCourseSchedule();
+    const QVariantList courses = m_frame.viewGivenCourses();
     int restoreIdx = 0;
     for (int i = 0; i < courses.size(); ++i) {
         const QVariantMap c = courses[i].toMap();
@@ -368,18 +380,21 @@ void AcademicianDashboardWidget::populateGradesRoster() {
         btnLay->setContentsMargins(6, 6, 6, 6);
         auto* saveBtn = UiHelpers::makeTableButton(QStringLiteral("Kaydet"));
         connect(saveBtn, &QPushButton::clicked, this, [this, stuNo, courseCode, midEdit, finEdit]() {
-            if (midEdit->text().trimmed().isEmpty() || finEdit->text().trimmed().isEmpty()) {
+            const QString midText = midEdit->text().trimmed();
+            const QString finText = finEdit->text().trimmed();
+            if (midText.isEmpty() && finText.isEmpty()) {
                 UiHelpers::setFeedbackLabel(ui->gradeFeedbackLabel,
-                                            QStringLiteral("Vize ve final notunu birlikte girin."),
+                                            QStringLiteral("Lütfen en az bir not (vize veya final) girin."),
                                             false);
                 return;
             }
-            const QVariantMap res = m_frame.enterGrades(
-                stuNo, courseCode, midEdit->text().toDouble(), finEdit->text().toDouble());
+            const double midVal = midText.isEmpty() ? -1.0 : midText.toDouble();
+            const double finVal = finText.isEmpty() ? -1.0 : finText.toDouble();
+            const QVariantMap res = m_frame.enterGrades(stuNo, courseCode, midVal, finVal);
             const bool ok = res.value("ok").toBool();
             UiHelpers::setFeedbackLabel(ui->gradeFeedbackLabel, res.value("message").toString(), ok);
             if (ok)
-                populateGradesRoster();
+                QTimer::singleShot(0, this, [this]() { populateGradesRoster(); });
         });
         btnLay->addWidget(saveBtn);
         table->setCellWidget(r, 5, btnWrap);
@@ -391,7 +406,7 @@ void AcademicianDashboardWidget::reloadAttendanceCoursesAndRoster() {
     ui->attCourseCombo->blockSignals(true);
     ui->attCourseCombo->clear();
 
-    const QVariantList courses = m_frame.viewCourseSchedule();
+    const QVariantList courses = m_frame.viewGivenCourses();
     int restoreIdx = 0;
     for (int i = 0; i < courses.size(); ++i) {
         const QVariantMap c = courses[i].toMap();
@@ -467,7 +482,7 @@ void AcademicianDashboardWidget::populateAttendanceRoster() {
             const bool ok = res.value("ok").toBool();
             UiHelpers::setFeedbackLabel(ui->attFeedbackLabel, res.value("message").toString(), ok);
             if (ok)
-                populateAttendanceRoster();
+                QTimer::singleShot(0, this, [this]() { populateAttendanceRoster(); });
         });
         btnLay->addWidget(addBtn);
         table->setCellWidget(r, 4, btnWrap);
@@ -520,7 +535,7 @@ void AcademicianDashboardWidget::populateTodoSection() {
             UiHelpers::setFeedbackLabel(ui->todoFeedbackLabel,
                                         res.value("message").toString(),
                                         res.value("ok").toBool());
-            populateTodoSection();
+            QTimer::singleShot(0, this, [this]() { populateTodoSection(); });
         });
         lay->addWidget(delBtn);
         table->setCellWidget(r, 3, cell);

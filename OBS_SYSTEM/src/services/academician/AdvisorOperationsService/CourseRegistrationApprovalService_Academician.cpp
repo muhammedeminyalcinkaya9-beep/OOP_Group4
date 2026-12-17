@@ -117,8 +117,9 @@ bool CourseRegistrationApprovalService_Academician::approveCourseRegistration(
     std::string studentId, std::string courseCode, DataStorageManager& storage) {
     usersList = storage.getUsersList();
     enrollmentsList = storage.getEnrollmentsList();
-    if (studentId != targetStudentId || !isAdvisorOfStudent(studentId))
+    if (academicianId.empty() || !isAdvisorOfStudent(studentId))
         return false;
+    targetStudentId = studentId;
     parsePendingCourses();
     if (std::find(pendingCourses.begin(), pendingCourses.end(), courseCode) ==
         pendingCourses.end())
@@ -142,8 +143,9 @@ bool CourseRegistrationApprovalService_Academician::rejectCourseRegistration(
     std::string studentId, std::string courseCode, DataStorageManager& storage) {
     usersList = storage.getUsersList();
     enrollmentsList = storage.getEnrollmentsList();
-    if (studentId != targetStudentId || !isAdvisorOfStudent(studentId))
+    if (academicianId.empty() || !isAdvisorOfStudent(studentId))
         return false;
+    targetStudentId = studentId;
     parsePendingCourses();
     if (std::find(pendingCourses.begin(), pendingCourses.end(), courseCode) ==
         pendingCourses.end())

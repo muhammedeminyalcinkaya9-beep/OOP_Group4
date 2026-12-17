@@ -1,5 +1,6 @@
 #include "AcademicianMainFrame.h"
 #include <QMap>
+#include <QSet>
 #include <QStringList>
 
 namespace {
@@ -196,6 +197,31 @@ QVariantList AcademicianMainFrame::viewAdvisees() {
     return rows;
 }
 
+QVariantList AcademicianMainFrame::viewGivenCourses() {
+    QVariantList rows;
+    if (!m_academician)
+        return rows;
+
+    const QString acadId = QString::fromStdString(m_academician->getID());
+    QSet<QString> seen;
+    for (const std::string& line : m_storage.getCourseList()) {
+        if (line.empty() || line[0] == '#')
+            continue;
+        const QStringList parts = QString::fromStdString(line).split('|');
+        if (parts.size() >= 5 && parts[4].trimmed() == acadId) {
+            const QString code = parts[0].trimmed();
+            if (code.isEmpty() || code == "dersKodu" || seen.contains(code))
+                continue;
+            seen.insert(code);
+            rows.append(QVariantMap{
+                {"code", code},
+                {"name", parts[1].trimmed()}
+            });
+        }
+    }
+    return rows;
+}
+
 QVariantList AcademicianMainFrame::viewCourseSchedule() {
     QVariantList rows;
     if (!m_academician)
@@ -310,16 +336,21 @@ QVariantMap AcademicianMainFrame::approveCourseRegistration(const QString& stude
     if (!m_academician)
         return QVariantMap{{"ok", false}, {"message", QStringLiteral("Oturum bulunamadı.")}};
 
+    const std::string stuId = studentNo.trimmed().toStdString();
+    const std::string code = courseCode.trimmed().toStdString();
+
+    // Ensure academicianId and targetStudentId are bound to this exact student before approving/rejecting
+    m_academician->viewPendingRegistrations(stuId, m_storage);
+
     const bool ok = approve
-                        ? m_academician->approveCourseRegistration(
-                              studentNo.toStdString(), courseCode.toStdString(), m_storage)
-                        : m_academician->rejectCourseRegistration(
-                              studentNo.toStdString(), courseCode.toStdString(), m_storage);
+                        ? m_academician->approveCourseRegistration(stuId, code, m_storage)
+                        : m_academician->rejectCourseRegistration(stuId, code, m_storage);
     emit summaryChanged();
 
     if (!ok)
         return QVariantMap{{"ok", false}, {"message", QStringLiteral("Kayıt işlemi güncellenemedi.")}};
 
+    emit dataUpdated();
     return QVariantMap{
         {"ok", true},
         {"message", studentNo + " numaralı öğrencinin " + courseCode + " ders kaydı " +
@@ -415,15 +446,33 @@ QVariantMap AcademicianMainFrame::enterGrades(const QString& studentNo,
     if (!m_academician)
         return QVariantMap{{"ok", false}, {"message", QStringLiteral("Oturum bulunamadı.")}};
 
-    const bool okMid = m_academician->enterOrUpdateGrade(
-        courseCode.toStdString(), "midterm", studentNo.toStdString(), midterm, m_storage);
-    const bool okFin = m_academician->enterOrUpdateGrade(
-        courseCode.toStdString(), "final", studentNo.toStdString(), finalExam, m_storage);
+    const bool hasMid = (midterm >= 0.0);
+    const bool hasFin = (finalExam >= 0.0);
+    if (!hasMid && !hasFin) {
+        return QVariantMap{
+            {"ok", false},
+            {"message", QStringLiteral("Lütfen en az bir not (vize veya final) girin.")}
+        };
+    }
+
+    const std::string code = courseCode.trimmed().toStdString();
+    const std::string stuId = studentNo.trimmed().toStdString();
+    m_academician->viewCourseGrades(code, hasMid ? "midterm" : "final", m_storage);
+
+    bool okMid = true;
+    bool okFin = true;
+    if (hasMid)
+        okMid = m_academician->enterOrUpdateGrade(code, "midterm", stuId, midterm, m_storage);
+    if (hasFin)
+        okFin = m_academician->enterOrUpdateGrade(code, "final", stuId, finalExam, m_storage);
 
     if (okMid && okFin) {
+        QString label = (hasMid && hasFin)
+                            ? QStringLiteral("vize ve final notu")
+                            : (hasMid ? QStringLiteral("vize notu") : QStringLiteral("final notu"));
         return QVariantMap{
             {"ok", true},
-            {"message", studentNo + QStringLiteral(" numaralı öğrencinin vize ve final notu kaydedildi.")}
+            {"message", studentNo + QStringLiteral(" numaralı öğrencinin ") + label + QStringLiteral(" kaydedildi.")}
         };
     }
     return QVariantMap{
@@ -496,6 +545,7 @@ QVariantMap AcademicianMainFrame::changePassword(const QString& oldPass, const Q
     }
 
     if (m_academician->changePassword(oldPass.toStdString(), newPass.toStdString(), m_storage)) {
+        m_academician->setPassword(newPass.toStdString());
         return QVariantMap{
             {"ok", true},
             {"message", QStringLiteral("Şifreniz başarıyla güncellendi ve kaydedildi.")}

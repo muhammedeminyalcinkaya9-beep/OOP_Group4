@@ -128,7 +128,9 @@ bool GradeEnteringService_Academician::enterOrUpdateGrade(
         }
     }
 
-    const std::string record = studentId + "|" + std::to_string(score);
+    std::ostringstream scoreStream;
+    scoreStream << score;
+    const std::string record = studentId + "|" + scoreStream.str();
     if (sectionStart == updated.size()) {
         if (!updated.empty() && !updated.back().empty())
             updated.push_back("");

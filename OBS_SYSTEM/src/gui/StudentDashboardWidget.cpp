@@ -1,5 +1,6 @@
 #include "StudentDashboardWidget.h"
 #include <QHBoxLayout>
+#include <QTimer>
 #include "UiHelpers.h"
 #include "ui_StudentDashboard.h"
 
@@ -103,11 +104,18 @@ StudentDashboardWidget::~StudentDashboardWidget() {
 }
 
 void StudentDashboardWidget::onSessionOpened() {
+    ui->pushButton->setChecked(false);
+    ui->courseAndSemesterOperationsBtn->setChecked(false);
+    ui->userOperationsBtn->setChecked(false);
+    ui->generalOperationsFrame->hide();
+    ui->courseAndSemesterOperationsFrame->hide();
+    ui->userOperationsFrame->hide();
     ui->menuOverviewBtn->setChecked(true);
     ui->regFeedbackLabel->clear();
     ui->regFeedbackLabel->setVisible(false);
     ui->todoFeedbackLabel->clear();
     ui->todoFeedbackLabel->setVisible(false);
+    ui->todoInput->clear();
     ui->passFeedbackLabel->clear();
     ui->passFeedbackLabel->setVisible(false);
     ui->oldPassEdit->clear();
@@ -264,10 +272,8 @@ void StudentDashboardWidget::populateRegistrationSection() {
 
     for (int r = 0; r < rows.size(); ++r) {
         const QVariantMap m = rows[r].toMap();
-        const int idx = m.value("index").toInt();
-
         const QString code = m.value("code").toString();
-        table->setItem(r, 0, new QTableWidgetItem(QString::number(idx + 1)));
+        table->setItem(r, 0, new QTableWidgetItem(code));
         table->setItem(r, 1, new QTableWidgetItem(m.value("name").toString()));
         table->setItem(r, 2, new QTableWidgetItem(m.value("credit").toString()));
         table->setItem(r, 3, new QTableWidgetItem(m.value("instructor").toString()));
@@ -283,7 +289,7 @@ void StudentDashboardWidget::populateRegistrationSection() {
             UiHelpers::setFeedbackLabel(ui->regFeedbackLabel,
                                         res.value("message").toString(),
                                         res.value("ok").toBool());
-            populateRegistrationSection();
+            QTimer::singleShot(0, this, [this]() { populateRegistrationSection(); });
         });
         lay->addWidget(btn);
         table->setCellWidget(r, 5, cell);
@@ -336,7 +342,7 @@ void StudentDashboardWidget::populateTodoSection() {
             UiHelpers::setFeedbackLabel(ui->todoFeedbackLabel,
                                         res.value("message").toString(),
                                         res.value("ok").toBool());
-            populateTodoSection();
+            QTimer::singleShot(0, this, [this]() { populateTodoSection(); });
         });
         lay->addWidget(delBtn);
         table->setCellWidget(r, 3, cell);
