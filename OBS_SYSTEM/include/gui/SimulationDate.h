@@ -16,13 +16,38 @@ class SimulationDate : public QObject
     Q_PROPERTY(QString activePeriodStatus READ activePeriodStatus NOTIFY currentDateChanged)
 
 public:
+    struct TermDates {
+        QDate registrationStart;
+        QDate registrationEnd;
+        QDate semesterStart;
+        QDate midtermStart;
+        QDate midtermEnd;
+        QDate finalStart;
+        QDate semesterEnd;
+    };
+
     explicit SimulationDate(QObject *parent = nullptr);
 
     QDate currentDate() const;
+    QDate earliestDate() const;
     void setCurrentDate(const QDate &date);
 
+    bool isSpringTerm() const;
+    bool isFallTerm() const;
+    QString activeTermLabel() const;
+
     bool isCourseRegistrationOpen() const;
+    bool isRegistrationApprovalOpen() const;
+    bool hasSemesterStarted() const;
+    bool isSemesterActive() const;
+    bool isMidtermPeriodStarted() const;
+    bool isFinalPeriodStarted() const;
+
     QString registrationPeriodText() const;
+    QString approvalPeriodText() const;
+    QString semesterStartText() const;
+    QString midtermStartText() const;
+    QString finalStartText() const;
     QString activePeriodStatus() const;
 
     Q_INVOKABLE void resetDate();
@@ -33,15 +58,12 @@ signals:
     void currentDateChanged();
 
 private:
+    const TermDates& activeTermDates() const;
+
     QDate m_currentDate;
     QList<QDate> importantDates;
-    QDate m_registrationStart;
-    QDate m_registrationEnd;
-    QDate m_semesterStart;
-    QDate m_midtermStart;
-    QDate m_midtermEnd;
-    QDate m_finalStart;
-    QDate m_semesterEnd;
+    TermDates m_fall;
+    TermDates m_spring;
 };
 
 #endif

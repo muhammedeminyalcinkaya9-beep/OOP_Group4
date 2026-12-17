@@ -53,13 +53,13 @@ void AuthFrame::onLoginButtonClick(const QString& userId,
                                    int enteredCaptcha) {
     const QString trimmedId = userId.trimmed();
     if (trimmedId.isEmpty() || password.isEmpty()) {
-        setErrorMessage("Lütfen tüm alanları doldurun.");
+        setErrorMessage("Please fill in all fields.");
         refreshCaptcha();
         return;
     }
 
     if (enteredCaptcha != m_captchaCode) {
-        setErrorMessage("Doğrulama kodu hatalı.");
+        setErrorMessage("Invalid verification code.");
         refreshCaptcha();
         return;
     }
@@ -70,7 +70,7 @@ void AuthFrame::onLoginButtonClick(const QString& userId,
     if (m_selectedRole == "student") {
         std::unique_ptr<Student> student = m_authLayer.loginStudent(id, pass);
         if (!student) {
-            setErrorMessage("Numara veya şifre hatalı.");
+            setErrorMessage("Invalid Student ID or password.");
             refreshCaptcha();
             return;
         }
@@ -82,7 +82,7 @@ void AuthFrame::onLoginButtonClick(const QString& userId,
     } else if (m_selectedRole == "academician") {
         std::unique_ptr<Academician> academician = m_authLayer.loginAcademician(id, pass);
         if (!academician) {
-            setErrorMessage("Sicil no veya şifre hatalı.");
+            setErrorMessage("Invalid Academician ID or password.");
             refreshCaptcha();
             return;
         }

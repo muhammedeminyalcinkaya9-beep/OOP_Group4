@@ -163,7 +163,7 @@ QPushButton#addTodoBtn:hover, QPushButton#changePassBtn:hover {
       <item>
        <widget class="QLabel" name="sidebarTitleLabel">
         <property name="text">
-         <string>OBS Öğrenci</string>
+         <string>OBS Student</string>
         </property>
        </widget>
       </item>
@@ -219,7 +219,7 @@ QPushButton#addTodoBtn:hover, QPushButton#changePassBtn:hover {
           <item>
            <widget class="QPushButton" name="menuOverviewBtn">
             <property name="text">
-             <string>Genel Bakış</string>
+             <string>Overview</string>
             </property>
             <property name="checkable">
              <bool>true</bool>
@@ -303,7 +303,7 @@ QPushButton:checked, QPushButton:pressed {
              <item>
               <widget class="QPushButton" name="menuGeneralBtn">
                <property name="text">
-                <string>Genel Bilgiler</string>
+                <string>General Information</string>
                </property>
                <property name="checkable">
                 <bool>true</bool>
@@ -313,7 +313,7 @@ QPushButton:checked, QPushButton:pressed {
              <item>
               <widget class="QPushButton" name="menuCalendarBtn">
                <property name="text">
-                <string>Akademik Takvim</string>
+                <string>Academic Calendar</string>
                </property>
                <property name="checkable">
                 <bool>true</bool>
@@ -323,7 +323,7 @@ QPushButton:checked, QPushButton:pressed {
              <item>
               <widget class="QPushButton" name="menuAdvisorBtn">
                <property name="text">
-                <string>Danışman Bilgisi</string>
+                <string>Advisor Information</string>
                </property>
                <property name="checkable">
                 <bool>true</bool>
@@ -333,7 +333,7 @@ QPushButton:checked, QPushButton:pressed {
              <item>
               <widget class="QPushButton" name="menuScheduleBtn">
                <property name="text">
-                <string>Ders Programı</string>
+                <string>Course Schedule</string>
                </property>
                <property name="checkable">
                 <bool>true</bool>
@@ -343,7 +343,7 @@ QPushButton:checked, QPushButton:pressed {
              <item>
               <widget class="QPushButton" name="menuExamsBtn">
                <property name="text">
-                <string>Sınav Programı</string>
+                <string>Exam Schedule</string>
                </property>
                <property name="checkable">
                 <bool>true</bool>
@@ -424,7 +424,7 @@ QPushButton:checked, QPushButton:pressed {
              <item>
               <widget class="QPushButton" name="menuGradesBtn">
                <property name="text">
-                <string>Notlarım</string>
+                <string>My Grades</string>
                </property>
                <property name="checkable">
                 <bool>true</bool>
@@ -434,7 +434,7 @@ QPushButton:checked, QPushButton:pressed {
              <item>
               <widget class="QPushButton" name="menuRegisterBtn">
                <property name="text">
-                <string>Ders Kayıt İşlemleri</string>
+                <string>Course Registration</string>
                </property>
                <property name="checkable">
                 <bool>true</bool>
@@ -444,7 +444,7 @@ QPushButton:checked, QPushButton:pressed {
              <item>
               <widget class="QPushButton" name="menuGpaBtn">
                <property name="text">
-                <string>Dönem Ortalaması</string>
+                <string>Semester GPA</string>
                </property>
                <property name="checkable">
                 <bool>true</bool>
@@ -454,7 +454,7 @@ QPushButton:checked, QPushButton:pressed {
              <item>
               <widget class="QPushButton" name="menuTranscriptBtn">
                <property name="text">
-                <string>Transkript</string>
+                <string>Transcript</string>
                </property>
                <property name="checkable">
                 <bool>true</bool>
@@ -464,7 +464,7 @@ QPushButton:checked, QPushButton:pressed {
              <item>
               <widget class="QPushButton" name="menuAttendanceBtn">
                <property name="text">
-                <string>Devamsızlık Bilgilerim</string>
+                <string>My Attendance</string>
                </property>
                <property name="checkable">
                 <bool>true</bool>
@@ -545,7 +545,7 @@ QPushButton:checked, QPushButton:pressed {
              <item>
               <widget class="QPushButton" name="menuPasswordBtn">
                <property name="text">
-                <string>Şifre Değiştir</string>
+                <string>Change Password</string>
                </property>
                <property name="checkable">
                 <bool>true</bool>
@@ -555,7 +555,7 @@ QPushButton:checked, QPushButton:pressed {
              <item>
               <widget class="QPushButton" name="menuTodoBtn">
                <property name="text">
-                <string>Yapılacaklar</string>
+                <string>To-Do List</string>
                </property>
                <property name="checkable">
                 <bool>true</bool>
@@ -609,7 +609,7 @@ QPushButton:checked, QPushButton:pressed {
          <item>
           <widget class="QLabel" name="simDateCaptionLabel">
            <property name="text">
-            <string>Simülasyon Tarihi</string>
+            <string>Simulation Date</string>
            </property>
            <property name="alignment">
             <set>Qt::AlignmentFlag::AlignCenter</set>
@@ -680,7 +680,7 @@ QPushButton:checked, QPushButton:pressed {
             </size>
            </property>
            <property name="text">
-            <string>Tarihi Değiştir</string>
+            <string>Change Date</string>
            </property>
           </widget>
          </item>
@@ -696,7 +696,7 @@ QPushButton:checked, QPushButton:pressed {
          </size>
         </property>
         <property name="text">
-         <string>Çıkış Yap</string>
+         <string>Log Out</string>
         </property>
        </widget>
       </item>
@@ -737,14 +737,14 @@ QPushButton:checked, QPushButton:pressed {
           <item>
            <widget class="QLabel" name="panelTitleLabel">
             <property name="text">
-             <string>Öğrenci Paneli</string>
+             <string>Student Dashboard</string>
             </property>
            </widget>
           </item>
           <item>
            <widget class="QLabel" name="userNameLabel">
             <property name="text">
-             <string>Öğrenci Adı Soyadı</string>
+             <string>Student Full Name</string>
             </property>
            </widget>
           </item>
@@ -766,7 +766,7 @@ QPushButton:checked, QPushButton:pressed {
         <item>
          <widget class="QLabel" name="periodBadgeLabel">
           <property name="text">
-           <string>Dönem Durumu</string>
+           <string>Term Status</string>
           </property>
           <property name="alignment">
            <set>Qt::AlignmentFlag::AlignCenter</set>
@@ -796,7 +796,7 @@ QPushButton:checked, QPushButton:pressed {
        <item>
         <widget class="QLabel" name="sectionTitleLabel">
          <property name="text">
-          <string>Genel Bakış</string>
+          <string>Overview</string>
          </property>
         </widget>
        </item>
@@ -839,7 +839,7 @@ QPushButton:checked, QPushButton:pressed {
                 <item>
                  <widget class="QLabel" name="card1TitleLabel">
                   <property name="text">
-                   <string>Genel Ortalama (AGNO)</string>
+                   <string>Cumulative GPA (CGPA)</string>
                   </property>
                   <property name="alignment">
                    <set>Qt::AlignmentFlag::AlignCenter</set>
@@ -880,7 +880,7 @@ QPushButton:checked, QPushButton:pressed {
                 <item>
                  <widget class="QLabel" name="card2TitleLabel">
                   <property name="text">
-                   <string>Tamamlanan Kredi</string>
+                   <string>Completed Credits</string>
                   </property>
                   <property name="alignment">
                    <set>Qt::AlignmentFlag::AlignCenter</set>
@@ -921,7 +921,7 @@ QPushButton:checked, QPushButton:pressed {
                 <item>
                  <widget class="QLabel" name="card3TitleLabel">
                   <property name="text">
-                   <string>Aktif Ders Sayısı</string>
+                   <string>Active Courses</string>
                   </property>
                   <property name="alignment">
                    <set>Qt::AlignmentFlag::AlignCenter</set>
@@ -962,7 +962,7 @@ QPushButton:checked, QPushButton:pressed {
                 <item>
                  <widget class="QLabel" name="card4TitleLabel">
                   <property name="text">
-                   <string>Toplam Devamsızlık (Saat)</string>
+                   <string>Total Absences (Hours)</string>
                   </property>
                   <property name="alignment">
                    <set>Qt::AlignmentFlag::AlignCenter</set>
@@ -1060,7 +1060,7 @@ QPushButton:checked, QPushButton:pressed {
               </size>
              </property>
              <property name="text">
-              <string>Ders kayıt dönemi durumu</string>
+              <string>Course registration period status</string>
              </property>
              <property name="wordWrap">
               <bool>true</bool>
@@ -1123,7 +1123,7 @@ QPushButton:checked, QPushButton:pressed {
                 </size>
                </property>
                <property name="placeholderText">
-                <string>Yeni yapılacak görev yazın...</string>
+                <string>Enter a new task...</string>
                </property>
               </widget>
              </item>
@@ -1136,7 +1136,7 @@ QPushButton:checked, QPushButton:pressed {
                 </size>
                </property>
                <property name="text">
-                <string>Görev Ekle</string>
+                <string>Add Task</string>
                </property>
               </widget>
              </item>
@@ -1214,7 +1214,7 @@ QPushButton:checked, QPushButton:pressed {
                  <enum>QLineEdit::EchoMode::Password</enum>
                 </property>
                 <property name="placeholderText">
-                 <string>Mevcut şifre</string>
+                 <string>Current password</string>
                 </property>
                </widget>
               </item>
@@ -1230,7 +1230,7 @@ QPushButton:checked, QPushButton:pressed {
                  <enum>QLineEdit::EchoMode::Password</enum>
                 </property>
                 <property name="placeholderText">
-                 <string>Yeni şifre</string>
+                 <string>New password</string>
                 </property>
                </widget>
               </item>
@@ -1246,7 +1246,7 @@ QPushButton:checked, QPushButton:pressed {
                  <enum>QLineEdit::EchoMode::Password</enum>
                 </property>
                 <property name="placeholderText">
-                 <string>Yeni şifre (tekrar)</string>
+                 <string>Confirm new password</string>
                 </property>
                </widget>
               </item>
@@ -1269,7 +1269,7 @@ QPushButton:checked, QPushButton:pressed {
                  </size>
                 </property>
                 <property name="text">
-                 <string>ŞİFREYİ DEĞİŞTİR</string>
+                 <string>CHANGE PASSWORD</string>
                 </property>
                </widget>
               </item>

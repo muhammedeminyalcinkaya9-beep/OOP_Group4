@@ -61,7 +61,7 @@ inline void openSimulationDateDialog(QWidget* parent, SimulationDate& simDate) {
 inline void populateDataTable(QTableWidget* table,
                               const QList<ColumnSpec>& cols,
                               const QVariantList& rows,
-                              const QString& emptyText = QStringLiteral("Gösterilecek kayıt yok.")) {
+                              const QString& emptyText = QStringLiteral("No records to display.")) {
     table->clear();
     table->setColumnCount(cols.size());
 

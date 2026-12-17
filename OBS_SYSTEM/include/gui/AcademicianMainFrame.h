@@ -27,6 +27,7 @@ public:
     QVariantList viewGeneralInfo();
     QVariantList viewAcademicCalendar();
     QVariantList viewAdvisees();
+    QVariantList viewGivenCourses();
     QVariantList viewCourseSchedule();
     QVariantList viewExamSchedule();
     QVariantList viewTodoList();
@@ -37,8 +38,7 @@ public:
     QVariantList viewCourseRoster(const QString& courseCode);
     QVariantMap enterGrades(const QString& studentNo,
                             const QString& courseCode,
-                            double midterm,
-                            double finalExam);
+                            const QVariantMap& scores);
     QVariantMap assignLetterGrade(const QString& studentNo,
                                   const QString& courseCode,
                                   const QString& letterGrade);
@@ -65,8 +65,12 @@ private:
 
     QString lookupCourseName(const QString& code) const;
     QString lookupCourseCredit(const QString& code) const;
+    bool isCourseInActiveTerm(const QString& code) const;
     QString lookupStudentDepartment(const QString& studentNo) const;
     QString lookupEnrollmentLetter(const QString& studentNo, const QString& courseCode) const;
+    QString evaluateCoursePrerequisites(const QString& studentNo,
+                                        const QString& courseCode,
+                                        bool& allMet) const;
 };
 
 #endif // ACADEMICIANMAINFRAME_H

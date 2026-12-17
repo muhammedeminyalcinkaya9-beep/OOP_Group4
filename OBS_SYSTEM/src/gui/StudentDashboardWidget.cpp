@@ -1,5 +1,6 @@
 #include "StudentDashboardWidget.h"
 #include <QHBoxLayout>
+#include <QTimer>
 #include "UiHelpers.h"
 #include "ui_StudentDashboard.h"
 
@@ -11,6 +12,11 @@ StudentDashboardWidget::StudentDashboardWidget(StudentMainFrame& studentFrame,
       m_frame(studentFrame),
       m_simDate(simulationDate),
       m_menuGroup(new QButtonGroup(this)),
+      m_semesterTabBar(nullptr),
+      m_tableTabBar(nullptr),
+      m_transcriptBar(nullptr),
+      m_exportTranscriptBtn(nullptr),
+      m_transcriptFeedbackLabel(nullptr),
       m_currentKey("overview") {
 
 
@@ -18,6 +24,74 @@ StudentDashboardWidget::StudentDashboardWidget(StudentMainFrame& studentFrame,
     ui->generalOperationsFrame->hide();
     ui->courseAndSemesterOperationsFrame->hide();
     ui->userOperationsFrame->hide();
+
+    m_semesterTabBar = new QTabBar(this);
+    m_semesterTabBar->setExpanding(false);
+    m_semesterTabBar->setUsesScrollButtons(true);
+    m_semesterTabBar->setDrawBase(false);
+    m_semesterTabBar->setStyleSheet(
+        "QTabBar::tab {"
+        "  background: #e4e9f2; color: #263b60; padding: 7px 12px;"
+        "  margin-right: 4px; border-radius: 8px; font-weight: 600; font-size: 12px;"
+        "}"
+        "QTabBar::tab:selected {"
+        "  background: #263b60; color: #ffffff;"
+        "}"
+        "QTabBar::tab:hover:!selected {"
+        "  background: #d0d9e8;"
+        "}");
+
+    const QStringList classLabels = {
+        QStringLiteral("All"),
+        QStringLiteral("1st Year"),
+        QStringLiteral("2nd Year"),
+        QStringLiteral("3rd Year"),
+        QStringLiteral("4th Year")
+    };
+    for (const QString& label : classLabels)
+        m_semesterTabBar->addTab(label);
+
+    m_semesterTabBar->setCurrentIndex(1);
+    ui->regPageLayout->insertWidget(2, m_semesterTabBar);
+    connect(m_semesterTabBar, &QTabBar::currentChanged, this, [this](int) {
+        if (m_currentKey == "register")
+            populateRegistrationSection();
+    });
+
+    m_tableTabBar = new QTabBar(this);
+    m_tableTabBar->setExpanding(false);
+    m_tableTabBar->setUsesScrollButtons(true);
+    m_tableTabBar->setDrawBase(false);
+    m_tableTabBar->setStyleSheet(m_semesterTabBar->styleSheet());
+    m_tableTabBar->hide();
+    ui->tablePageLayout->insertWidget(0, m_tableTabBar);
+    connect(m_tableTabBar, &QTabBar::currentChanged, this, [this](int) {
+        if (m_currentKey == "gpa" || m_currentKey == "attendance")
+            refreshTableWithTab();
+    });
+
+    m_transcriptBar = new QWidget(this);
+    auto* trLay = new QHBoxLayout(m_transcriptBar);
+    trLay->setContentsMargins(0, 8, 0, 0);
+    trLay->setSpacing(12);
+    m_exportTranscriptBtn = new QPushButton(QStringLiteral("Save Transcript to Desktop"), m_transcriptBar);
+    m_exportTranscriptBtn->setCursor(Qt::PointingHandCursor);
+    m_exportTranscriptBtn->setStyleSheet(
+        "QPushButton { background-color: #263b60; color: #ffffff; border: none; "
+        "border-radius: 8px; padding: 9px 18px; font-weight: 600; font-size: 13px; }"
+        "QPushButton:hover { background-color: #1c2d4a; }");
+    m_transcriptFeedbackLabel = new QLabel(m_transcriptBar);
+    m_transcriptFeedbackLabel->setVisible(false);
+    trLay->addWidget(m_exportTranscriptBtn);
+    trLay->addWidget(m_transcriptFeedbackLabel, 1);
+    m_transcriptBar->hide();
+    ui->tablePageLayout->addWidget(m_transcriptBar);
+    connect(m_exportTranscriptBtn, &QPushButton::clicked, this, [this]() {
+        const QVariantMap res = m_frame.exportTranscriptToDesktop();
+        UiHelpers::setFeedbackLabel(m_transcriptFeedbackLabel,
+                                    res.value("message").toString(),
+                                    res.value("ok").toBool());
+    });
 
 
     m_menuGroup->setExclusive(true);
@@ -65,13 +139,13 @@ StudentDashboardWidget::StudentDashboardWidget(StudentMainFrame& studentFrame,
         const QString repP = ui->repeatPassEdit->text();
         if (oldP.isEmpty() || newP.isEmpty() || repP.isEmpty()) {
             UiHelpers::setFeedbackLabel(ui->passFeedbackLabel,
-                                        QStringLiteral("Lütfen tüm şifre alanlarını doldurun."),
+                                        QStringLiteral("Please fill in all password fields."),
                                         false);
             return;
         }
         if (newP != repP) {
             UiHelpers::setFeedbackLabel(ui->passFeedbackLabel,
-                                        QStringLiteral("Yeni şifreler birbiriyle uyuşmuyor."),
+                                        QStringLiteral("New passwords do not match."),
                                         false);
             return;
         }
@@ -103,11 +177,23 @@ StudentDashboardWidget::~StudentDashboardWidget() {
 }
 
 void StudentDashboardWidget::onSessionOpened() {
+    ui->pushButton->setChecked(false);
+    ui->courseAndSemesterOperationsBtn->setChecked(false);
+    ui->userOperationsBtn->setChecked(false);
+    ui->generalOperationsFrame->hide();
+    ui->courseAndSemesterOperationsFrame->hide();
+    ui->userOperationsFrame->hide();
     ui->menuOverviewBtn->setChecked(true);
+    if (m_semesterTabBar) {
+        m_semesterTabBar->blockSignals(true);
+        m_semesterTabBar->setCurrentIndex(1);
+        m_semesterTabBar->blockSignals(false);
+    }
     ui->regFeedbackLabel->clear();
     ui->regFeedbackLabel->setVisible(false);
     ui->todoFeedbackLabel->clear();
     ui->todoFeedbackLabel->setVisible(false);
+    ui->todoInput->clear();
     ui->passFeedbackLabel->clear();
     ui->passFeedbackLabel->setVisible(false);
     ui->oldPassEdit->clear();
@@ -130,19 +216,19 @@ void StudentDashboardWidget::selectSection(const QString& key) {
 
 void StudentDashboardWidget::refreshActiveSection() {
     if (m_currentKey == "overview") {
-        ui->sectionTitleLabel->setText(QStringLiteral("Genel Bakış"));
+        ui->sectionTitleLabel->setText(QStringLiteral("Overview"));
         ui->contentStack->setCurrentWidget(ui->pageOverview);
         populateOverview();
     } else if (m_currentKey == "register") {
-        ui->sectionTitleLabel->setText(QStringLiteral("Ders Kayıt İşlemleri"));
+        ui->sectionTitleLabel->setText(QStringLiteral("Course Registration"));
         ui->contentStack->setCurrentWidget(ui->pageRegistration);
         populateRegistrationSection();
     } else if (m_currentKey == "todo") {
-        ui->sectionTitleLabel->setText(QStringLiteral("Yapılacaklar Listesi"));
+        ui->sectionTitleLabel->setText(QStringLiteral("To-Do List"));
         ui->contentStack->setCurrentWidget(ui->pageTodo);
         populateTodoSection();
     } else if (m_currentKey == "password") {
-        ui->sectionTitleLabel->setText(QStringLiteral("Şifre Değiştir"));
+        ui->sectionTitleLabel->setText(QStringLiteral("Change Password"));
         ui->contentStack->setCurrentWidget(ui->pagePassword);
     } else {
         ui->contentStack->setCurrentWidget(ui->pageTable);
@@ -163,72 +249,166 @@ void StudentDashboardWidget::populateOverview() {
 
 void StudentDashboardWidget::populateTableSection(const QString& key) {
     using UiHelpers::ColumnSpec;
+    configureTableTabBar(key);
     if (key == "general") {
-        ui->sectionTitleLabel->setText(QStringLiteral("Genel Bilgiler"));
+        ui->sectionTitleLabel->setText(QStringLiteral("General Information"));
         UiHelpers::populateDataTable(ui->dataTableWidget,
-                                     {{"label", "Bilgi"}, {"value", "Değer"}},
+                                     {{"label", "Info"}, {"value", "Value"}},
                                      m_frame.viewGeneralInfo());
     } else if (key == "calendar") {
-        ui->sectionTitleLabel->setText(QStringLiteral("Akademik Takvim"));
+        ui->sectionTitleLabel->setText(QStringLiteral("Academic Calendar"));
         UiHelpers::populateDataTable(ui->dataTableWidget,
-                                     {{"date", "Tarih"}, {"title", "Etkinlik"}},
+                                     {{"date", "Date"}, {"title", "Event"}},
                                      m_frame.viewAcademicCalendar());
     } else if (key == "advisor") {
-        ui->sectionTitleLabel->setText(QStringLiteral("Danışman Bilgisi"));
+        ui->sectionTitleLabel->setText(QStringLiteral("Advisor Information"));
         UiHelpers::populateDataTable(ui->dataTableWidget,
-                                     {{"label", "Bilgi"}, {"value", "Değer"}},
+                                     {{"label", "Info"}, {"value", "Value"}},
                                      m_frame.viewAdvisorInfo());
     } else if (key == "schedule") {
-        ui->sectionTitleLabel->setText(QStringLiteral("Ders Programı"));
+        ui->sectionTitleLabel->setText(QStringLiteral("Course Schedule"));
+        const QString emptyMsg = m_simDate.hasSemesterStarted()
+                                     ? QStringLiteral("No course schedule available.")
+                                     : (QStringLiteral("This service is currently inactive (") +
+                                        m_simDate.activePeriodStatus() +
+                                        QStringLiteral("). Course schedule will open when classes start on ") +
+                                        m_simDate.semesterStartText() +
+                                        QStringLiteral("."));
         UiHelpers::populateDataTable(ui->dataTableWidget,
-                                     {{"code", "Ders Kodu"},
-                                      {"name", "Ders Adı"},
-                                      {"day", "Gün"},
-                                      {"time", "Saat"},
-                                      {"room", "Derslik"}},
-                                     m_frame.viewCourseSchedule());
+                                     {{"code", "Course Code"},
+                                      {"name", "Course Name"},
+                                      {"day", "Day"},
+                                      {"time", "Time"},
+                                      {"room", "Room"}},
+                                     m_frame.viewCourseSchedule(),
+                                     emptyMsg);
     } else if (key == "exams") {
-        ui->sectionTitleLabel->setText(QStringLiteral("Sınav Programı"));
+        ui->sectionTitleLabel->setText(QStringLiteral("Exam Schedule"));
+        const QString emptyMsg = m_simDate.hasSemesterStarted()
+                                     ? QStringLiteral("No exam schedule announced.")
+                                     : (QStringLiteral("Exam schedule service is currently inactive (") +
+                                        m_simDate.activePeriodStatus() +
+                                        QStringLiteral("). Available after classes start (") +
+                                        m_simDate.semesterStartText() +
+                                        QStringLiteral(")."));
         UiHelpers::populateDataTable(ui->dataTableWidget,
-                                     {{"code", "Ders Kodu"},
-                                      {"name", "Ders Adı / Tür"},
-                                      {"examDate", "Sınav Tarihi"},
-                                      {"room", "Derslik"}},
-                                     m_frame.viewExamSchedule());
+                                     {{"code", "Course Code"},
+                                      {"name", "Course / Type"},
+                                      {"examDate", "Exam Date"},
+                                      {"room", "Room"}},
+                                     m_frame.viewExamSchedule(),
+                                     emptyMsg);
     } else if (key == "grades") {
-        ui->sectionTitleLabel->setText(QStringLiteral("Notlarım"));
+        ui->sectionTitleLabel->setText(QStringLiteral("My Grades"));
+        const QString emptyMsg = m_simDate.hasSemesterStarted()
+                                     ? QStringLiteral("No enrolled courses or grades for the active term.")
+                                     : (QStringLiteral("Grade viewing service is inactive on this date (") +
+                                        m_simDate.activePeriodStatus() +
+                                        QStringLiteral("). Available when classes start on ") +
+                                        m_simDate.semesterStartText() +
+                                        QStringLiteral("."));
         UiHelpers::populateDataTable(ui->dataTableWidget,
-                                     {{"code", "Ders Kodu"},
-                                      {"name", "Ders Adı"},
-                                      {"midterm", "Vize"},
+                                     {{"code", "Course Code"},
+                                      {"name", "Course Name"},
+                                      {"midterm", "Midterm"},
+                                      {"quiz", "Quiz"},
+                                      {"lab", "Lab"},
+                                      {"homework", "Homework"},
                                       {"finalExam", "Final"},
-                                      {"average", "Ortalama"},
-                                      {"letter", "Durum / Harf"}},
-                                     m_frame.viewGrades());
+                                      {"average", "Average"},
+                                      {"letter", "Status / Grade"}},
+                                     m_frame.viewGrades(),
+                                     emptyMsg);
     } else if (key == "gpa") {
-        ui->sectionTitleLabel->setText(QStringLiteral("Dönem Ortalaması"));
-        UiHelpers::populateDataTable(ui->dataTableWidget,
-                                     {{"label", "Bilgi"}, {"value", "Değer"}},
-                                     m_frame.viewSemesterGPA());
+        ui->sectionTitleLabel->setText(QStringLiteral("Semester GPA"));
+        refreshTableWithTab();
     } else if (key == "transcript") {
-        ui->sectionTitleLabel->setText(QStringLiteral("Transkript"));
+        ui->sectionTitleLabel->setText(QStringLiteral("Transcript"));
         UiHelpers::populateDataTable(ui->dataTableWidget,
-                                     {{"term", "Durum"},
-                                      {"code", "Ders Kodu"},
-                                      {"name", "Ders Adı"},
-                                      {"credit", "Kredi"},
-                                      {"letter", "Harf"},
-                                      {"points", "Katsayı"}},
+                                     {{"term", "Status"},
+                                      {"code", "Course Code"},
+                                      {"name", "Course Name"},
+                                      {"credit", "Credits"},
+                                      {"letter", "Grade"},
+                                      {"points", "Points"}},
                                      m_frame.viewTranscript());
     } else if (key == "attendance") {
-        ui->sectionTitleLabel->setText(QStringLiteral("Devamsızlık Bilgilerim"));
+        ui->sectionTitleLabel->setText(QStringLiteral("My Attendance"));
+        refreshTableWithTab();
+    }
+}
+
+void StudentDashboardWidget::configureTableTabBar(const QString& key) {
+    if (m_transcriptBar) {
+        m_transcriptBar->setVisible(key == "transcript");
+        if (m_transcriptFeedbackLabel) {
+            m_transcriptFeedbackLabel->clear();
+            m_transcriptFeedbackLabel->setVisible(false);
+        }
+    }
+
+    if (!m_tableTabBar)
+        return;
+
+    m_tableTabBar->blockSignals(true);
+    while (m_tableTabBar->count() > 0)
+        m_tableTabBar->removeTab(0);
+
+    if (key == "gpa") {
+        m_tableTabBar->addTab(QStringLiteral("All"));
+        for (const QString& term : m_frame.availableGpaTerms())
+            m_tableTabBar->addTab(term);
+        m_tableTabBar->setCurrentIndex(0);
+        m_tableTabBar->show();
+    } else if (key == "attendance") {
+        const QStringList attTabs = {
+            QStringLiteral("Active Term"),
+            QStringLiteral("1st Year"),
+            QStringLiteral("2nd Year"),
+            QStringLiteral("3rd Year"),
+            QStringLiteral("4th Year"),
+            QStringLiteral("All")
+        };
+        for (const QString& label : attTabs)
+            m_tableTabBar->addTab(label);
+        m_tableTabBar->setCurrentIndex(0);
+        m_tableTabBar->show();
+    } else {
+        m_tableTabBar->hide();
+    }
+    m_tableTabBar->blockSignals(false);
+}
+
+void StudentDashboardWidget::refreshTableWithTab() {
+    if (m_currentKey == "gpa") {
+        const int idx = m_tableTabBar ? m_tableTabBar->currentIndex() : 0;
+        const QString filter = (idx > 0 && m_tableTabBar)
+                                   ? m_tableTabBar->tabText(idx)
+                                   : QStringLiteral("All");
         UiHelpers::populateDataTable(ui->dataTableWidget,
-                                     {{"code", "Ders Kodu"},
-                                      {"name", "Ders Adı"},
-                                      {"absentHours", "Devamsız (Saat)"},
-                                      {"totalHours", "Toplam (Saat)"},
-                                      {"percent", "Oran"}},
-                                     m_frame.viewAttendance());
+                                     {{"label", "Info"}, {"value", "Value"}},
+                                     m_frame.viewSemesterGPA(filter));
+    } else if (m_currentKey == "attendance") {
+        const int idx = m_tableTabBar ? m_tableTabBar->currentIndex() : 0;
+        int semFilter = 0; // 0 = Aktif Dönem
+        if (idx >= 1 && idx <= 4)
+            semFilter = idx;
+        else if (idx >= 5)
+            semFilter = -1; // Tümü
+        const QString emptyMsg = m_simDate.hasSemesterStarted()
+                                     ? QStringLiteral("No attendance records found for the selected term.")
+                                     : (QStringLiteral("Attendance service is inactive during pre-registration / registration (") +
+                                        m_simDate.activePeriodStatus() +
+                                        QStringLiteral("). Classes start: ") +
+                                        m_simDate.semesterStartText());
+        UiHelpers::populateDataTable(ui->dataTableWidget,
+                                     {{"code", "Course Code"},
+                                      {"name", "Course Name"},
+                                      {"absentHours", "Absent (Hours)"},
+                                      {"totalHours", "Total (Hours)"},
+                                      {"percent", "Rate"}},
+                                     m_frame.viewAttendance(semFilter),
+                                     emptyMsg);
     }
 }
 
@@ -241,12 +421,13 @@ void StudentDashboardWidget::populateRegistrationSection() {
              : "background-color: #fff8e1; color: #8d6e00; border: 1px solid #ffe082; "
                "border-radius: 10px; padding: 10px 14px; font-weight: bold; font-size: 13px;");
 
-    const QVariantList rows = m_frame.availableCourseRows();
+    const int selectedSemester = m_semesterTabBar ? m_semesterTabBar->currentIndex() : 0;
+    const QVariantList rows = m_frame.availableCourseRows(selectedSemester);
     QTableWidget* table = ui->regCoursesTable;
     table->clear();
-    table->setColumnCount(6);
+    table->setColumnCount(7);
     table->setHorizontalHeaderLabels(
-        {"Kod", "Ders Adı", "Kredi", "Öğretim Üyesi", "Durum", "İşlem"});
+        {"Code", "Course Name", "Credits", "Quota", "Instructor", "Status", "Action"});
     table->verticalHeader()->setVisible(false);
     table->verticalHeader()->setDefaultSectionSize(46);
     table->setShowGrid(false);
@@ -255,10 +436,11 @@ void StudentDashboardWidget::populateRegistrationSection() {
     header->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     header->setSectionResizeMode(1, QHeaderView::Stretch);
     header->setSectionResizeMode(2, QHeaderView::ResizeToContents);
-    header->setSectionResizeMode(3, QHeaderView::Stretch);
-    header->setSectionResizeMode(4, QHeaderView::ResizeToContents);
-    header->setSectionResizeMode(5, QHeaderView::Fixed);
-    table->setColumnWidth(5, 120);
+    header->setSectionResizeMode(3, QHeaderView::ResizeToContents);
+    header->setSectionResizeMode(4, QHeaderView::Stretch);
+    header->setSectionResizeMode(5, QHeaderView::ResizeToContents);
+    header->setSectionResizeMode(6, QHeaderView::Fixed);
+    table->setColumnWidth(6, 120);
 
     table->setRowCount(rows.size());
     for (int r = 0; r < rows.size(); ++r) {
@@ -267,23 +449,38 @@ void StudentDashboardWidget::populateRegistrationSection() {
         table->setItem(r, 0, new QTableWidgetItem(code));
         table->setItem(r, 1, new QTableWidgetItem(m.value("name").toString()));
         table->setItem(r, 2, new QTableWidgetItem(m.value("credit").toString()));
-        table->setItem(r, 3, new QTableWidgetItem(m.value("instructor").toString()));
-        table->setItem(r, 4, new QTableWidgetItem(m.value("status").toString()));
+
+        auto* quotaItem = new QTableWidgetItem(m.value("quota").toString());
+        if (m.value("quotaFull").toBool()) {
+            quotaItem->setForeground(QColor("#d33b3b"));
+            QFont qf = quotaItem->font();
+            qf.setBold(true);
+            quotaItem->setFont(qf);
+        } else if (m.value("quotaLastSpot").toBool()) {
+            quotaItem->setForeground(QColor("#d97706"));
+            QFont qf = quotaItem->font();
+            qf.setBold(true);
+            quotaItem->setFont(qf);
+        }
+        table->setItem(r, 3, quotaItem);
+
+        table->setItem(r, 4, new QTableWidgetItem(m.value("instructor").toString()));
+        table->setItem(r, 5, new QTableWidgetItem(m.value("status").toString()));
 
         auto* cell = new QWidget(table);
         auto* lay = new QHBoxLayout(cell);
         lay->setContentsMargins(8, 4, 8, 4);
-        auto* btn = UiHelpers::makeTableButton(QStringLiteral("Kayıt Ol"), "#3974b9", "#2e609b");
+        auto* btn = UiHelpers::makeTableButton(QStringLiteral("Register"), "#3974b9", "#2e609b");
         btn->setEnabled(m.value("canRegister").toBool());
         connect(btn, &QPushButton::clicked, this, [this, code]() {
             const QVariantMap res = m_frame.registerCourse(code);
             UiHelpers::setFeedbackLabel(ui->regFeedbackLabel,
                                         res.value("message").toString(),
                                         res.value("ok").toBool());
-            populateRegistrationSection();
+            QTimer::singleShot(0, this, [this]() { populateRegistrationSection(); });
         });
         lay->addWidget(btn);
-        table->setCellWidget(r, 5, cell);
+        table->setCellWidget(r, 6, cell);
     }
 }
 
@@ -292,7 +489,7 @@ void StudentDashboardWidget::populateTodoSection() {
     QTableWidget* table = ui->todoTable;
     table->clear();
     table->setColumnCount(4);
-    table->setHorizontalHeaderLabels({"#", "Görev", "Durum", "İşlem"});
+    table->setHorizontalHeaderLabels({"#", "Task", "Status", "Action"});
     table->verticalHeader()->setVisible(false);
     table->verticalHeader()->setDefaultSectionSize(44);
     table->setShowGrid(false);
@@ -308,7 +505,7 @@ void StudentDashboardWidget::populateTodoSection() {
 
     if (rows.isEmpty()) {
         table->setRowCount(1);
-        auto* empty = new QTableWidgetItem(QStringLiteral("Yapılacak görev bulunmuyor."));
+        auto* empty = new QTableWidgetItem(QStringLiteral("No tasks found."));
         empty->setForeground(QColor("#68758a"));
         table->setItem(0, 0, empty);
         table->setSpan(0, 0, 1, 4);
@@ -320,20 +517,20 @@ void StudentDashboardWidget::populateTodoSection() {
     for (int r = 0; r < rows.size(); ++r) {
         const QVariantMap m = rows[r].toMap();
         const int idx = m.value("index").toInt();
-        table->setItem(r, 0, new QTableWidgetItem(QString::number(idx)));
+        table->setItem(r, 0, new QTableWidgetItem(QString::number(idx + 1)));
         table->setItem(r, 1, new QTableWidgetItem(m.value("text").toString()));
         table->setItem(r, 2, new QTableWidgetItem(m.value("status").toString()));
 
         auto* cell = new QWidget(table);
         auto* lay = new QHBoxLayout(cell);
         lay->setContentsMargins(8, 4, 8, 4);
-        auto* delBtn = UiHelpers::makeTableButton(QStringLiteral("Sil"), "#d33b3b", "#b22d2d");
+        auto* delBtn = UiHelpers::makeTableButton(QStringLiteral("Delete"), "#d33b3b", "#b22d2d");
         connect(delBtn, &QPushButton::clicked, this, [this, idx]() {
             const QVariantMap res = m_frame.removeTodo(idx);
             UiHelpers::setFeedbackLabel(ui->todoFeedbackLabel,
                                         res.value("message").toString(),
                                         res.value("ok").toBool());
-            populateTodoSection();
+            QTimer::singleShot(0, this, [this]() { populateTodoSection(); });
         });
         lay->addWidget(delBtn);
         table->setCellWidget(r, 3, cell);

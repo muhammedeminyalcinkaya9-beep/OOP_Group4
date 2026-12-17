@@ -1,130 +1,130 @@
-dersKodu|dersAdi|kredi|kontenjan|akademisyenid|onKosul
+dersKodu|dersAdi|kredi|kontenjan|akademisyenid|onKosul|yariyil
 On kosul yoksa: NONE | Birden fazla on kosul varsa virgul ile: CENG113,MATH104
-CENG101|Introduction to Computer Engineering|2|60|1001|NONE
-CENG113|Computer Programming I|5|60|1001|NONE
-MATH101|Calculus I|6|70|1007|NONE
-PHYS101|Physics I|4|70|1002|NONE
-CENG114|Computer Programming II|6|60|1001|CENG113
-MATH102|Calculus II|6|70|1007|MATH101
-MATH104|Applied Linear Algebra|6|65|1011|NONE
-PHYS102|Physics II|4|70|1002|PHYS101
-CENG201|Object Oriented Programming|6|55|1010|CENG114
-CENG203|Digital Design|5|55|1013|NONE
-CENG207|Probability and Statistics|5|55|1011|NONE
-CENG209|Systems Programming|5|50|1015|CENG113
-CENG202|Data Structures|7|55|1008|CENG114
-CENG204|Computer Organization|7|50|1013|CENG203
-CENG206|Programming Languages|7|50|1009|CENG114
-ENGR202|Discrete Mathematics|6|60|1007|NONE
-CENG301|Database Management Systems|5|50|1008|CENG114
-CENG303|Design and Analysis of Algorithms|6|50|1007|CENG202
-CENG305|Operating Systems|6|50|1015|CENG209
-CENG327|Introduction to Scientific Computing|5|45|1007|MATH102,MATH104
-CENG302|Formal Languages and Automata Theory|6|45|1016|ENGR202
-CENG304|Computer Networks|6|50|1003|NONE
-CENG306|Software Engineering|6|50|1010|CENG201
-CENG317|Principles of Artificial Intelligence|5|45|1001|CENG202
-CENG401|Graduation Project I|6|45|1001|CENG201,CENG202
-CENG405|Computer Systems Security|5|40|1009|NONE
-CENG410|Data Mining|5|40|1005|NONE
-CENG431|Software Design Patterns|5|40|1010|CENG201
-CENG402|Graduation Project II|6|45|1001|CENG401
-CENG428|Neural Networks|5|40|1014|NONE
-CENG433|Cloud Computing|5|40|1010|NONE
-CENG442|Natural Language Processing|5|40|1016|NONE
-CHEM101|General Chemistry|5|70|2001|NONE
-ENG101|Academic English I|2|70|2006|NONE
-MCE101|Introduction to Mechanical Engineering|2|60|2001|NONE
-MCE103|Computer Aided Technical Drawing I|5|60|2004|NONE
-ENG102|Academic English II|2|70|2006|ENG101
-MCE102|Statics|5|60|2002|NONE
-MCE104|Computer Aided Technical Drawing II|3|60|2004|MCE103
-MCE106|Computer Programming|4|60|2005|NONE
-ENGR201|Engineering Mathematics I|6|60|2003|NONE
-MCE201|Material Science|3|55|2001|NONE
-MCE203|Thermodynamics I|5|55|2002|NONE
-MCE205|Strength of Materials I|5|55|2003|NONE
-MCE204|Thermodynamics II|5|55|2002|MCE203
-MCE206|Dynamics|4|55|2004|NONE
-MCE210|Strength of Materials II|5|55|2003|MCE205
-MCE212|Manufacturing Technologies II|4|50|2005|NONE
-MCE301|Fluid Mechanics I|5|50|2002|NONE
-MCE303|Mechanisms|4|50|2004|NONE
-MCE305|Machine Elements I|5|50|2003|MCE210
-MCE307|Heat Transfer|5|50|2001|NONE
-MCE302|Measurement and Data Evaluation|4|50|2005|NONE
-MCE304|Dynamics of Machinery|5|45|2004|MCE303
-MCE306|Machine Elements II|5|45|2003|MCE305
-MCE318|Fluid Mechanics II|5|45|2002|MCE301
-MCE400|Industrial Practice II|4|45|2006|NONE
-MCE401|Graduation Project I|6|45|2001|MCE204,MCE210
-MCE403|Machinery Laboratory I|4|40|2005|MCE302
-MCE309|System Dynamics and Control|5|45|2004|NONE
-MCE402|Graduation Project II|6|45|2001|MCE401
-MCE404|Machinery Laboratory II|4|40|2005|MCE302
-MCE320|Thermal Power Engineering|4|45|2002|MCE204
-MCE314|Numerical Methods for Engineers|4|45|2003|MATH101,MATH102
-ENG103|Academic English I (IE)|2|70|3006|NONE
-IE103|Introduction to Industrial Engineering|2|60|3001|NONE
-CENG103|Computer Programming (IE)|5|60|3005|NONE
-TDL101|Turk Dili I|2|70|3006|NONE
-ENG104|Academic English II (IE)|2|70|3006|ENG103
-IE104|Technical Drawing|6|60|3004|NONE
-TDL102|Turk Dili II|2|70|3006|TDL101
-TIT101|Turk Inkilap Tarihi I|2|70|3006|NONE
-MATH201|Differential Equations|6|60|3003|NONE
-IE211|Operations Research I|6|55|3001|MATH104
-IE221|Introduction to Probability|4|55|3002|NONE
-IE231|Economics I|4|55|3004|NONE
-IE214|Operations Research II|6|55|3001|IE211
-IE222|Engineering Statistics|4|55|3002|IE221
-IE232|Economics II|4|55|3004|IE231
-IE256|Work Analysis and Design|5|50|3005|NONE
-IE319|Operations Research III|5|50|3001|IE211
-IE331|Engineering Economy|4|50|3003|NONE
-IE341|Ergonomics|4|50|3005|NONE
-IE351|Production Planning and Control I|5|50|3002|NONE
-IE352|Production Planning and Control II|6|50|3002|IE351
-IE362|Quality Assurance|5|50|3004|NONE
-IE372|System Simulation|5|45|3003|IE222
-IE374|Facility Design and Planning|5|45|3005|NONE
-IE400|Industrial Practice II|4|45|3006|NONE
-IE491|Graduation Project I|6|45|3001|NONE
-IE354|Robotic Systems and Control|5|45|3003|NONE
-IE363|Logistics Management|4|45|3004|NONE
-IE492|Graduation Project II|6|45|3001|IE491
-IE262|Human Relation Management|4|45|3005|NONE
-IE254|Introduction to Manufacturing Engineering|4|45|3004|NONE
-IE233|Managerial and Cost Accounting|4|45|3002|NONE
-AEE100|Introduction to Aerospace Engineering|2|60|4001|NONE
-AEE183|Computer Graphics|5|60|4004|NONE
-PHYS103|Physics Laboratory I|2|60|4006|NONE
-BIO101|Biology for Engineers|5|60|4005|NONE
-AEE164|Statics (AEE)|6|60|4002|NONE
-AEE184|Computer Programming (AEE)|6|60|4004|NONE
-PHYS104|Physics Laboratory II|2|60|4006|PHYS101
-TIT102|Turk Inkilap Tarihi II|2|60|4006|NONE
-AEE225|Advanced Mathematics for Engineers|6|55|4003|MATH102
-AEE233|Thermodynamics (AEE)|6|55|4002|NONE
-AEE261|Dynamics (AEE)|5|55|4001|AEE164
-AEE271|Introduction to Aircraft Performance|4|55|4001|NONE
-AEE224|Differential Equations (AEE)|7|55|4003|MATH102
-AEE242|Fluid Mechanics (AEE)|6|55|4002|NONE
-AEE262|Strength of Materials (AEE)|5|55|4004|AEE164
-AEE283|Electrical Circuits|5|55|4005|PHYS102
-AEE323|Engineering Experimentation and Data Analysis|6|50|4003|NONE
-AEE331|Heat Transfer (AEE)|5|50|4002|NONE
-AEE343|Incompressible Aerodynamics|6|50|4001|NONE
-AEE383|System Dynamics and Control (AEE)|6|50|4004|AEE224
-AEE332|Propulsion Systems I|5|45|4002|AEE233
-AEE344|Compressible Aerodynamics|6|45|4001|AEE343
-AEE362|Aerospace Structures|5|45|4004|AEE262
-AEE372|Flight Mechanics|5|45|4005|AEE271
-AEE411|Aerospace Design I|6|45|4001|NONE
-AEE431|Propulsion Systems II|5|40|4002|AEE332
-AEE461|Mechanical Vibrations|5|40|4004|AEE224,AEE261
-AEE443|Computational Aerodynamics|5|40|4003|NONE
-AEE412|Aerospace Design II|7|45|4001|AEE411
-AEE442|Helicopter Aerodynamics|5|40|4005|NONE
-AEE452|Unmanned Air Vehicle Design|5|40|4001|NONE
-AEE471|Flight Dynamics Stability and Control|5|40|4005|NONE
+CENG101|Introduction to Computer Engineering|2|15|1001|NONE|1
+CENG113|Computer Programming I|5|15|1001|NONE|1
+MATH101|Calculus I|6|6|1007|NONE|1
+PHYS101|Physics I|4|7|1002|NONE|1
+CENG114|Computer Programming II|6|12|1001|CENG113|2
+MATH102|Calculus II|6|3|1007|MATH101|2
+MATH104|Applied Linear Algebra|6|15|1011|NONE|2
+PHYS102|Physics II|4|15|1002|PHYS101|2
+CENG201|Object Oriented Programming|6|8|1010|CENG114|3
+CENG203|Digital Design|5|12|1013|NONE|3
+CENG207|Probability and Statistics|5|10|1011|NONE|3
+CENG209|Systems Programming|5|9|1015|CENG113|3
+CENG202|Data Structures|7|12|1008|CENG114|4
+CENG204|Computer Organization|7|4|1013|CENG203|4
+CENG206|Programming Languages|7|15|1009|CENG114|4
+ENGR202|Discrete Mathematics|6|15|1007|NONE|4
+CENG301|Database Management Systems|5|12|1008|CENG114|5
+CENG303|Design and Analysis of Algorithms|6|10|1007|CENG202|5
+CENG305|Operating Systems|6|9|1015|CENG209|5
+CENG327|Introduction to Scientific Computing|5|12|1007|MATH102,MATH104|5
+CENG302|Formal Languages and Automata Theory|6|10|1016|ENGR202|6
+CENG304|Computer Networks|6|4|1003|NONE|6
+CENG306|Software Engineering|6|15|1010|CENG201|6
+CENG317|Principles of Artificial Intelligence|5|15|1001|CENG202|6
+CENG401|Graduation Project I|6|10|1001|CENG201,CENG202|7
+CENG405|Computer Systems Security|5|7|1009|NONE|7
+CENG410|Data Mining|5|8|1005|NONE|7
+CENG431|Software Design Patterns|5|10|1010|CENG201|7
+CENG402|Graduation Project II|6|8|1001|CENG401|8
+CENG428|Neural Networks|5|2|1014|NONE|8
+CENG433|Cloud Computing|5|15|1010|NONE|8
+CENG442|Natural Language Processing|5|15|1016|NONE|8
+CHEM101|General Chemistry|5|70|2001|NONE|1
+ENG101|Academic English I|2|70|2006|NONE|1
+MCE101|Introduction to Mechanical Engineering|2|60|2001|NONE|1
+MCE103|Computer Aided Technical Drawing I|5|60|2004|NONE|1
+ENG102|Academic English II|2|70|2006|ENG101|2
+MCE102|Statics|5|2|2002|NONE|2
+MCE104|Computer Aided Technical Drawing II|3|60|2004|MCE103|2
+MCE106|Computer Programming|4|60|2005|NONE|2
+ENGR201|Engineering Mathematics I|6|60|2003|NONE|3
+MCE201|Material Science|3|55|2001|NONE|3
+MCE203|Thermodynamics I|5|55|2002|NONE|3
+MCE205|Strength of Materials I|5|55|2003|NONE|3
+MCE204|Thermodynamics II|5|2|2002|MCE203|4
+MCE206|Dynamics|4|2|2004|NONE|4
+MCE210|Strength of Materials II|5|55|2003|MCE205|4
+MCE212|Manufacturing Technologies II|4|50|2005|NONE|4
+MCE301|Fluid Mechanics I|5|50|2002|NONE|5
+MCE303|Mechanisms|4|50|2004|NONE|5
+MCE305|Machine Elements I|5|50|2003|MCE210|5
+MCE307|Heat Transfer|5|50|2001|NONE|5
+MCE302|Measurement and Data Evaluation|4|50|2005|NONE|6
+MCE304|Dynamics of Machinery|5|45|2004|MCE303|6
+MCE306|Machine Elements II|5|45|2003|MCE305|6
+MCE318|Fluid Mechanics II|5|45|2002|MCE301|6
+MCE400|Industrial Practice II|4|45|2006|NONE|7
+MCE401|Graduation Project I|6|45|2001|MCE204,MCE210|7
+MCE403|Machinery Laboratory I|4|40|2005|MCE302|7
+MCE309|System Dynamics and Control|5|45|2004|NONE|5
+MCE402|Graduation Project II|6|45|2001|MCE401|8
+MCE404|Machinery Laboratory II|4|2|2005|MCE302|8
+MCE320|Thermal Power Engineering|4|45|2002|MCE204|6
+MCE314|Numerical Methods for Engineers|4|45|2003|MATH101,MATH102|6
+ENG103|Academic English I (IE)|2|70|3006|NONE|1
+IE103|Introduction to Industrial Engineering|2|60|3001|NONE|1
+CENG103|Computer Programming (IE)|5|60|3005|NONE|1
+TDL101|Turk Dili I|2|70|3006|NONE|1
+ENG104|Academic English II (IE)|2|70|3006|ENG103|2
+IE104|Technical Drawing|6|2|3004|NONE|2
+TDL102|Turk Dili II|2|70|3006|TDL101|2
+TIT101|Turk Inkilap Tarihi I|2|70|3006|NONE|1
+MATH201|Differential Equations|6|60|3003|NONE|3
+IE211|Operations Research I|6|55|3001|MATH104|3
+IE221|Introduction to Probability|4|55|3002|NONE|3
+IE231|Economics I|4|55|3004|NONE|3
+IE214|Operations Research II|6|2|3001|IE211|4
+IE222|Engineering Statistics|4|55|3002|IE221|4
+IE232|Economics II|4|55|3004|IE231|4
+IE256|Work Analysis and Design|5|50|3005|NONE|4
+IE319|Operations Research III|5|50|3001|IE211|5
+IE331|Engineering Economy|4|50|3003|NONE|5
+IE341|Ergonomics|4|50|3005|NONE|5
+IE351|Production Planning and Control I|5|50|3002|NONE|5
+IE352|Production Planning and Control II|6|50|3002|IE351|6
+IE362|Quality Assurance|5|2|3004|NONE|6
+IE372|System Simulation|5|45|3003|IE222|6
+IE374|Facility Design and Planning|5|45|3005|NONE|6
+IE400|Industrial Practice II|4|45|3006|NONE|7
+IE491|Graduation Project I|6|45|3001|NONE|7
+IE354|Robotic Systems and Control|5|45|3003|NONE|6
+IE363|Logistics Management|4|45|3004|NONE|5
+IE492|Graduation Project II|6|45|3001|IE491|8
+IE262|Human Relation Management|4|45|3005|NONE|4
+IE254|Introduction to Manufacturing Engineering|4|45|3004|NONE|4
+IE233|Managerial and Cost Accounting|4|45|3002|NONE|3
+AEE100|Introduction to Aerospace Engineering|2|60|4001|NONE|1
+AEE183|Computer Graphics|5|60|4004|NONE|1
+PHYS103|Physics Laboratory I|2|60|4006|NONE|1
+BIO101|Biology for Engineers|5|60|4005|NONE|1
+AEE164|Statics (AEE)|6|60|4002|NONE|2
+AEE184|Computer Programming (AEE)|6|60|4004|NONE|2
+PHYS104|Physics Laboratory II|2|60|4006|PHYS101|2
+TIT102|Turk Inkilap Tarihi II|2|60|4006|NONE|2
+AEE225|Advanced Mathematics for Engineers|6|55|4003|MATH102|3
+AEE233|Thermodynamics (AEE)|6|2|4002|NONE|3
+AEE261|Dynamics (AEE)|5|55|4001|AEE164|3
+AEE271|Introduction to Aircraft Performance|4|55|4001|NONE|3
+AEE224|Differential Equations (AEE)|7|55|4003|MATH102|4
+AEE242|Fluid Mechanics (AEE)|6|2|4002|NONE|4
+AEE262|Strength of Materials (AEE)|5|55|4004|AEE164|4
+AEE283|Electrical Circuits|5|55|4005|PHYS102|3
+AEE323|Engineering Experimentation and Data Analysis|6|50|4003|NONE|5
+AEE331|Heat Transfer (AEE)|5|50|4002|NONE|5
+AEE343|Incompressible Aerodynamics|6|50|4001|NONE|5
+AEE383|System Dynamics and Control (AEE)|6|50|4004|AEE224|5
+AEE332|Propulsion Systems I|5|45|4002|AEE233|6
+AEE344|Compressible Aerodynamics|6|2|4001|AEE343|6
+AEE362|Aerospace Structures|5|45|4004|AEE262|6
+AEE372|Flight Mechanics|5|45|4005|AEE271|6
+AEE411|Aerospace Design I|6|45|4001|NONE|7
+AEE431|Propulsion Systems II|5|40|4002|AEE332|7
+AEE461|Mechanical Vibrations|5|40|4004|AEE224,AEE261|7
+AEE443|Computational Aerodynamics|5|40|4003|NONE|7
+AEE412|Aerospace Design II|7|45|4001|AEE411|8
+AEE442|Helicopter Aerodynamics|5|40|4005|NONE|8
+AEE452|Unmanned Air Vehicle Design|5|40|4001|NONE|8
+AEE471|Flight Dynamics Stability and Control|5|40|4005|NONE|7

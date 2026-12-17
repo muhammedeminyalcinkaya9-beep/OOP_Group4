@@ -38,11 +38,13 @@ public:
     QVariantList viewCourseSchedule();
     QVariantList viewExamSchedule();
     QVariantList viewGrades();
-    QVariantList viewSemesterGPA();
+    QStringList availableGpaTerms();
+    QVariantList viewSemesterGPA(const QString& termFilter = QString());
     QVariantList viewTranscript();
-    QVariantList viewAttendance();
+    QVariantMap exportTranscriptToDesktop();
+    QVariantList viewAttendance(int semesterFilter = 0);
     QVariantList viewTodoList();
-    QVariantList availableCourseRows();
+    QVariantList availableCourseRows(int semesterFilter = 0);
     QVariantMap registerCourse(const QString& courseCode);
     QVariantMap changePassword(const QString& oldPass, const QString& newPass);
     QVariantMap addTodo(const QString& task);
@@ -76,6 +78,7 @@ private:
     QString lookupCourseName(const QString& code) const;
     QString lookupCourseInstructorName(const QString& code) const;
     QString lookupStudentEnrollmentGrade(const QString& code) const;
+    bool isCourseInActiveTerm(const QString& code) const;
 
     void refreshSummaryStats();
     void refreshTodoItems();

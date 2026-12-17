@@ -1,5 +1,7 @@
 #include "AcademicianMainFrame.h"
+#include "CourseGradingConfig.h"
 #include <QMap>
+#include <QSet>
 #include <QStringList>
 
 namespace {
@@ -16,7 +18,7 @@ QString calcPreviewLetter(double avg) {
 
 QString acadExamTypeLabel(const QString& rawType) {
     const QString t = rawType.trimmed().toLower();
-    if (t == "midterm") return QStringLiteral("Vize");
+    if (t == "midterm") return QStringLiteral("Midterm");
     if (t == "final") return QStringLiteral("Final");
     if (t == "lab") return QStringLiteral("Lab");
     return rawType.trimmed();
@@ -66,6 +68,22 @@ QString AcademicianMainFrame::lookupCourseCredit(const QString& code) const {
     return QStringLiteral("0");
 }
 
+bool AcademicianMainFrame::isCourseInActiveTerm(const QString& code) const {
+    const QString target = code.trimmed();
+    for (const std::string& line : m_storage.getCourseList()) {
+        if (line.empty() || line[0] == '#')
+            continue;
+        const QStringList parts = QString::fromStdString(line).split('|');
+        if (parts.size() >= 7 && parts[0].trimmed() == target) {
+            const int sem = parts[6].trimmed().toInt();
+            if (sem > 0)
+                return (sem % 2 == 0) == m_simulationDate.isSpringTerm();
+            return true;
+        }
+    }
+    return true;
+}
+
 QString AcademicianMainFrame::lookupStudentDepartment(const QString& studentNo) const {
     for (const std::string& line : m_storage.getUsersList()) {
         if (line.empty() || line[0] == '#')
@@ -79,6 +97,7 @@ QString AcademicianMainFrame::lookupStudentDepartment(const QString& studentNo) 
 
 QString AcademicianMainFrame::lookupEnrollmentLetter(const QString& studentNo,
                                                      const QString& courseCode) const {
+    QString latest;
     for (const std::string& line : m_storage.getEnrollmentsList()) {
         const QString qline = QString::fromStdString(line).trimmed();
         if (qline.isEmpty() || qline.startsWith('#'))
@@ -89,10 +108,80 @@ QString AcademicianMainFrame::lookupEnrollmentLetter(const QString& studentNo,
         for (int i = 1; i < parts.size(); ++i) {
             const int colon = parts[i].lastIndexOf(':');
             if (colon > 0 && parts[i].left(colon).trimmed() == courseCode)
-                return parts[i].mid(colon + 1).trimmed();
+                latest = parts[i].mid(colon + 1).trimmed();
         }
     }
-    return QStringLiteral("IP");
+    return latest.isEmpty() ? QStringLiteral("IP") : latest;
+}
+
+QString AcademicianMainFrame::evaluateCoursePrerequisites(const QString& studentNo,
+                                                          const QString& courseCode,
+                                                          bool& allMet) const {
+    QString prereqField;
+    for (const std::string& line : m_storage.getCourseList()) {
+        if (line.empty() || line[0] == '#')
+            continue;
+        const QStringList parts = QString::fromStdString(line).split('|');
+        if (parts.size() >= 6 && parts[0].trimmed() == courseCode) {
+            prereqField = parts[5].trimmed();
+            break;
+        }
+    }
+
+    if (prereqField.isEmpty() || prereqField == "NONE") {
+        allMet = true;
+        return QStringLiteral("No Prerequisites");
+    }
+
+    auto isPassing = [](const QString& g) {
+        return g == "AA" || g == "BA" || g == "BB" || g == "CB" ||
+               g == "CC" || g == "DC" || g == "DD";
+    };
+
+    QMap<QString, QString> studentGrades;
+    for (const std::string& line : m_storage.getEnrollmentsList()) {
+        const QString qline = QString::fromStdString(line).trimmed();
+        if (qline.isEmpty() || qline.startsWith('#'))
+            continue;
+        const QStringList parts = qline.split("->");
+        if (parts.isEmpty() || parts[0].trimmed() != studentNo)
+            continue;
+        for (int i = 1; i < parts.size(); ++i) {
+            const int colon = parts[i].lastIndexOf(':');
+            if (colon > 0) {
+                const QString c = parts[i].left(colon).trimmed();
+                const QString g = parts[i].mid(colon + 1).trimmed();
+                // Gecmis basarili harf notu varsa kaybetme, yoksa en guncel durumu yaz
+                if (!isPassing(studentGrades.value(c)))
+                    studentGrades[c] = g;
+            }
+        }
+    }
+
+    const QStringList reqs = prereqField.split(',', Qt::SkipEmptyParts);
+    QStringList missing;
+    for (const QString& rawReq : reqs) {
+        const QString req = rawReq.trimmed();
+        if (req.isEmpty())
+            continue;
+        const QString g = studentGrades.value(req);
+        if (!isPassing(g)) {
+            if (g.isEmpty())
+                missing.append(req + QStringLiteral(" (Not Taken)"));
+            else if (g == "IP" || g == "PENDING")
+                missing.append(req + QStringLiteral(" (In Progress/Pending)"));
+            else
+                missing.append(req + QStringLiteral(" (") + g + QStringLiteral(")"));
+        }
+    }
+
+    if (missing.isEmpty()) {
+        allMet = true;
+        return QStringLiteral("Met (") + prereqField + QStringLiteral(")");
+    }
+
+    allMet = false;
+    return QStringLiteral("Missing: ") + missing.join(", ");
 }
 
 void AcademicianMainFrame::openSession(std::unique_ptr<Academician> academician) {
@@ -110,13 +199,13 @@ QVariantList AcademicianMainFrame::initDashboardCards() {
     const QVariantList pending = viewPendingRegistrations();
 
     return QVariantList{
-        QVariantMap{{"title", QStringLiteral("Verilen Ders Sayısı")},
+        QVariantMap{{"title", QStringLiteral("Courses Taught")},
                     {"value", QString::number(givenCourses.size())}},
-        QVariantMap{{"title", QStringLiteral("Danışman Öğrenci Sayısı")},
+        QVariantMap{{"title", QStringLiteral("Advisee Count")},
                     {"value", QString::number(advisees.size())}},
-        QVariantMap{{"title", QStringLiteral("Bekleyen Kayıt Onayı")},
+        QVariantMap{{"title", QStringLiteral("Pending Approvals")},
                     {"value", QString::number(pending.size())}},
-        QVariantMap{{"title", QStringLiteral("Dönem Durumu")},
+        QVariantMap{{"title", QStringLiteral("Term Status")},
                     {"value", m_simulationDate.activePeriodStatus()}}
     };
 }
@@ -127,7 +216,7 @@ QVariantList AcademicianMainFrame::viewGeneralInfo() {
         return rows;
 
     rows.append(QVariantMap{
-        {"label", QStringLiteral("Sicil Numarası")},
+        {"label", QStringLiteral("Academician ID")},
         {"value", QString::fromStdString(m_academician->getID())}
     });
 
@@ -136,9 +225,10 @@ QVariantList AcademicianMainFrame::viewGeneralInfo() {
         const int colon = line.indexOf(':');
         if (colon > 0) {
             QString key = line.left(colon).trimmed();
-            if (key == "Bolum") key = QStringLiteral("Bölüm");
-            else if (key == "Verdigi Ders Sayisi") key = QStringLiteral("Verdiği Ders Sayısı");
-            else if (key == "Danisman Oldugu Ogrenci Sayisi") key = QStringLiteral("Danışman Öğrenci Sayısı");
+            if (key == "Ad Soyad") key = QStringLiteral("Full Name");
+            else if (key == "Bolum") key = QStringLiteral("Department");
+            else if (key == "Verdigi Ders Sayisi") key = QStringLiteral("Courses Taught");
+            else if (key == "Danisman Oldugu Ogrenci Sayisi") key = QStringLiteral("Advisee Count");
             rows.append(QVariantMap{
                 {"label", key},
                 {"value", line.mid(colon + 1).trimmed()}
@@ -147,7 +237,7 @@ QVariantList AcademicianMainFrame::viewGeneralInfo() {
     }
 
     rows.append(QVariantMap{
-        {"label", QStringLiteral("Simülasyon Tarihi / Dönem")},
+        {"label", QStringLiteral("Simulation Date / Term")},
         {"value", m_simulationDate.currentDate().toString("dd.MM.yyyy") + " (" + m_simulationDate.activePeriodStatus() + ")"}
     });
     return rows;
@@ -196,6 +286,31 @@ QVariantList AcademicianMainFrame::viewAdvisees() {
     return rows;
 }
 
+QVariantList AcademicianMainFrame::viewGivenCourses() {
+    QVariantList rows;
+    if (!m_academician)
+        return rows;
+
+    const QString acadId = QString::fromStdString(m_academician->getID());
+    QSet<QString> seen;
+    for (const std::string& line : m_storage.getCourseList()) {
+        if (line.empty() || line[0] == '#')
+            continue;
+        const QStringList parts = QString::fromStdString(line).split('|');
+        if (parts.size() >= 5 && parts[4].trimmed() == acadId) {
+            const QString code = parts[0].trimmed();
+            if (code.isEmpty() || code == "dersKodu" || seen.contains(code) || !isCourseInActiveTerm(code))
+                continue;
+            seen.insert(code);
+            rows.append(QVariantMap{
+                {"code", code},
+                {"name", parts[1].trimmed()}
+            });
+        }
+    }
+    return rows;
+}
+
 QVariantList AcademicianMainFrame::viewCourseSchedule() {
     QVariantList rows;
     if (!m_academician)
@@ -209,6 +324,8 @@ QVariantList AcademicianMainFrame::viewCourseSchedule() {
         const QStringList parts = line.split('|');
         if (parts.size() >= 4) {
             const QString code = parts[0].trimmed();
+            if (!isCourseInActiveTerm(code))
+                continue;
             rows.append(QVariantMap{
                 {"code", code},
                 {"name", lookupCourseName(code)},
@@ -223,7 +340,7 @@ QVariantList AcademicianMainFrame::viewCourseSchedule() {
 
 QVariantList AcademicianMainFrame::viewExamSchedule() {
     QVariantList rows;
-    if (!m_academician)
+    if (!m_academician || !m_simulationDate.hasSemesterStarted())
         return rows;
 
     const QString raw = QString::fromStdString(m_academician->viewExamSchedule(m_storage));
@@ -236,6 +353,8 @@ QVariantList AcademicianMainFrame::viewExamSchedule() {
             const QString left = parts[0].trimmed();
             const int dash = left.indexOf(" - ");
             const QString code = dash > 0 ? left.left(dash).trimmed() : left;
+            if (!isCourseInActiveTerm(code))
+                continue;
             const QString typeStr = dash > 0 ? acadExamTypeLabel(left.mid(dash + 3)) : QString();
             const QString displayName = typeStr.isEmpty()
                                             ? lookupCourseName(code)
@@ -264,9 +383,9 @@ QVariantList AcademicianMainFrame::viewTodoList() {
     for (int i = 0; i < lines.size(); ++i) {
         const int dot = lines[i].indexOf(". ");
         rows.append(QVariantMap{
-            {"index", i + 1},
+            {"index", i},
             {"text", dot >= 0 ? lines[i].mid(dot + 2) : lines[i]},
-            {"status", QStringLiteral("Aktif")}
+            {"status", QStringLiteral("Active")}
         });
     }
     return rows;
@@ -292,12 +411,16 @@ QVariantList AcademicianMainFrame::viewPendingRegistrations() {
             const QString code = codeLine.trimmed();
             if (code.isEmpty())
                 continue;
+            bool prereqMet = true;
+            const QString prereqText = evaluateCoursePrerequisites(stuNo, code, prereqMet);
             rows.append(QVariantMap{
                 {"studentNo", stuNo},
                 {"name", stuName},
                 {"courseCode", code},
                 {"courseName", lookupCourseName(code)},
-                {"credit", lookupCourseCredit(code)}
+                {"credit", lookupCourseCredit(code)},
+                {"prerequisiteText", prereqText},
+                {"prerequisiteMet", prereqMet}
             });
         }
     }
@@ -308,22 +431,35 @@ QVariantMap AcademicianMainFrame::approveCourseRegistration(const QString& stude
                                                             const QString& courseCode,
                                                             bool approve) {
     if (!m_academician)
-        return QVariantMap{{"ok", false}, {"message", QStringLiteral("Oturum bulunamadı.")}};
+        return QVariantMap{{"ok", false}, {"message", QStringLiteral("Session not found.")}};
+
+    if (!m_simulationDate.isRegistrationApprovalOpen()) {
+        return QVariantMap{
+            {"ok", false},
+            {"message", QStringLiteral("Registration approval period is closed! Active window: ") +
+                            m_simulationDate.approvalPeriodText()}
+        };
+    }
+
+    const std::string stuId = studentNo.trimmed().toStdString();
+    const std::string code = courseCode.trimmed().toStdString();
+
+    // Ensure academicianId and targetStudentId are bound to this exact student before approving/rejecting
+    m_academician->viewPendingRegistrations(stuId, m_storage);
 
     const bool ok = approve
-                        ? m_academician->approveCourseRegistration(
-                              studentNo.toStdString(), courseCode.toStdString(), m_storage)
-                        : m_academician->rejectCourseRegistration(
-                              studentNo.toStdString(), courseCode.toStdString(), m_storage);
+                        ? m_academician->approveCourseRegistration(stuId, code, m_storage)
+                        : m_academician->rejectCourseRegistration(stuId, code, m_storage);
     emit summaryChanged();
 
     if (!ok)
-        return QVariantMap{{"ok", false}, {"message", QStringLiteral("Kayıt işlemi güncellenemedi.")}};
+        return QVariantMap{{"ok", false}, {"message", QStringLiteral("Could not update registration.")}};
 
+    emit dataUpdated();
     return QVariantMap{
         {"ok", true},
-        {"message", studentNo + " numaralı öğrencinin " + courseCode + " ders kaydı " +
-                        (approve ? QStringLiteral("onaylandı.") : QStringLiteral("reddedildi."))}
+        {"message", studentNo + " — " + courseCode + " registration " +
+                        (approve ? QStringLiteral("approved.") : QStringLiteral("rejected."))}
     };
 }
 
@@ -355,6 +491,12 @@ QVariantList AcademicianMainFrame::viewCourseRoster(const QString& courseCode) {
 
     const QMap<QString, QString> midMap = parseScoreMap(
         QString::fromStdString(m_academician->viewCourseGrades(code.toStdString(), "midterm", m_storage)));
+    const QMap<QString, QString> quizMap = parseScoreMap(
+        QString::fromStdString(m_academician->viewCourseGrades(code.toStdString(), "quiz", m_storage)));
+    const QMap<QString, QString> labMap = parseScoreMap(
+        QString::fromStdString(m_academician->viewCourseGrades(code.toStdString(), "lab", m_storage)));
+    const QMap<QString, QString> hwMap = parseScoreMap(
+        QString::fromStdString(m_academician->viewCourseGrades(code.toStdString(), "homework", m_storage)));
     const QMap<QString, QString> finMap = parseScoreMap(
         QString::fromStdString(m_academician->viewCourseGrades(code.toStdString(), "final", m_storage)));
 
@@ -380,14 +522,25 @@ QVariantList AcademicianMainFrame::viewCourseRoster(const QString& courseCode) {
             const QString stuNo = line.mid(openParen + 2, closeParen - openParen - 2).trimmed();
 
             const QString mid = midMap.value(stuNo, "");
+            const QString quiz = quizMap.value(stuNo, "");
+            const QString lab = labMap.value(stuNo, "");
+            const QString hw = hwMap.value(stuNo, "");
             const QString fin = finMap.value(stuNo, "");
-            bool okMid = false, okFin = false;
-            const double midVal = mid.toDouble(&okMid);
-            const double finVal = fin.toDouble(&okFin);
+
+            QMap<QString, QString> scoreMap;
+            if (!mid.isEmpty()) scoreMap["midterm"] = mid;
+            if (!quiz.isEmpty()) scoreMap["quiz"] = quiz;
+            if (!lab.isEmpty()) scoreMap["lab"] = lab;
+            if (!hw.isEmpty()) scoreMap["homework"] = hw;
+            if (!fin.isEmpty()) scoreMap["final"] = fin;
+
+            bool allPresent = false;
+            const double avgVal = CourseGradingConfig::calculateWeightedAverage(
+                code, scoreMap, true, allPresent);
+
             QString avg = "-";
             QString letter = lookupEnrollmentLetter(stuNo, code);
-            if (okMid && okFin) {
-                const double avgVal = midVal * 0.4 + finVal * 0.6;
+            if (allPresent) {
                 avg = QString::number(avgVal, 'f', 1);
                 if (letter == "IP" || letter.isEmpty())
                     letter = calcPreviewLetter(avgVal);
@@ -397,6 +550,9 @@ QVariantList AcademicianMainFrame::viewCourseRoster(const QString& courseCode) {
                 {"studentNo", stuNo},
                 {"name", name},
                 {"midterm", mid},
+                {"quiz", quiz},
+                {"lab", lab},
+                {"homework", hw},
                 {"finalExam", fin},
                 {"average", avg},
                 {"letter", letter},
@@ -410,25 +566,75 @@ QVariantList AcademicianMainFrame::viewCourseRoster(const QString& courseCode) {
 
 QVariantMap AcademicianMainFrame::enterGrades(const QString& studentNo,
                                               const QString& courseCode,
-                                              double midterm,
-                                              double finalExam) {
+                                              const QVariantMap& scores) {
     if (!m_academician)
-        return QVariantMap{{"ok", false}, {"message", QStringLiteral("Oturum bulunamadı.")}};
+        return QVariantMap{{"ok", false}, {"message", QStringLiteral("Session not found.")}};
 
-    const bool okMid = m_academician->enterOrUpdateGrade(
-        courseCode.toStdString(), "midterm", studentNo.toStdString(), midterm, m_storage);
-    const bool okFin = m_academician->enterOrUpdateGrade(
-        courseCode.toStdString(), "final", studentNo.toStdString(), finalExam, m_storage);
-
-    if (okMid && okFin) {
+    if (!m_simulationDate.hasSemesterStarted()) {
         return QVariantMap{
-            {"ok", true},
-            {"message", studentNo + QStringLiteral(" numaralı öğrencinin vize ve final notu kaydedildi.")}
+            {"ok", false},
+            {"message", QStringLiteral("Grade entry is not open yet. Semester starts: ") +
+                            m_simulationDate.semesterStartText()}
         };
     }
+
+    if (scores.isEmpty()) {
+        return QVariantMap{
+            {"ok", false},
+            {"message", QStringLiteral("Enter at least one grade to save.")}
+        };
+    }
+
+    QStringList savedLabels;
+    const QList<CourseGradingConfig::GradeComponent> comps =
+        CourseGradingConfig::componentsForCourse(courseCode);
+
+    for (const CourseGradingConfig::GradeComponent& comp : comps) {
+        if (!scores.contains(comp.key))
+            continue;
+
+        if (comp.key == "midterm" && !m_simulationDate.isMidtermPeriodStarted()) {
+            return QVariantMap{
+                {"ok", false},
+                {"message", QStringLiteral("Midterm grade entry is not open yet. Midterm starts: ") +
+                                m_simulationDate.midtermStartText()}
+            };
+        }
+        if (comp.key == "final" && !m_simulationDate.isFinalPeriodStarted()) {
+            return QVariantMap{
+                {"ok", false},
+                {"message", QStringLiteral("Final grade entry is not open yet. Final starts: ") +
+                                m_simulationDate.finalStartText()}
+            };
+        }
+
+        bool okNum = false;
+        const double val = scores.value(comp.key).toDouble(&okNum);
+        if (!okNum || !m_academician->enterOrUpdateGrade(
+                          courseCode.toStdString(),
+                          comp.key.toStdString(),
+                          studentNo.toStdString(),
+                          val,
+                          m_storage)) {
+            return QVariantMap{
+                {"ok", false},
+                {"message", comp.label + QStringLiteral(" grade could not be saved (permission or invalid range).")}
+            };
+        }
+        savedLabels.append(comp.label);
+    }
+
+    if (savedLabels.isEmpty()) {
+        return QVariantMap{
+            {"ok", false},
+            {"message", QStringLiteral("No valid grade components found for this course.")}
+        };
+    }
+
     return QVariantMap{
-        {"ok", false},
-        {"message", QStringLiteral("Not kaydedilemedi (yetki veya geçersiz not aralığı).")}
+        {"ok", true},
+        {"message", studentNo + QStringLiteral(" — ") +
+                        savedLabels.join(", ") + QStringLiteral(" grades saved.")}
     };
 }
 
@@ -436,27 +642,35 @@ QVariantMap AcademicianMainFrame::assignLetterGrade(const QString& studentNo,
                                                     const QString& courseCode,
                                                     const QString& letterGrade) {
     if (!m_academician)
-        return QVariantMap{{"ok", false}, {"message", QStringLiteral("Oturum bulunamadı.")}};
+        return QVariantMap{{"ok", false}, {"message", QStringLiteral("Session not found.")}};
 
     if (m_academician->assignLetterGrade(
             studentNo.toStdString(), courseCode.toStdString(), letterGrade.trimmed().toStdString(), m_storage)) {
         return QVariantMap{
             {"ok", true},
-            {"message", studentNo + QStringLiteral(" için ") + courseCode + QStringLiteral(" harf notu (") +
-                            letterGrade.trimmed() + QStringLiteral(") kesinleştirildi.")}
+            {"message", studentNo + QStringLiteral(" — ") + courseCode + QStringLiteral(" letter grade (") +
+                            letterGrade.trimmed() + QStringLiteral(") finalized.")}
         };
     }
-    return QVariantMap{{"ok", false}, {"message", QStringLiteral("Harf notu atanamadı.")}};
+    return QVariantMap{{"ok", false}, {"message", QStringLiteral("Could not assign letter grade.")}};
 }
 
 QVariantMap AcademicianMainFrame::recordAttendance(const QString& studentNo,
                                                    const QString& courseCode,
                                                    int hours) {
     if (!m_academician)
-        return QVariantMap{{"ok", false}, {"message", QStringLiteral("Oturum bulunamadı.")}};
+        return QVariantMap{{"ok", false}, {"message", QStringLiteral("Session not found.")}};
+
+    if (!m_simulationDate.isSemesterActive()) {
+        return QVariantMap{
+            {"ok", false},
+            {"message", QStringLiteral("Attendance can only be recorded during the active term (") +
+                            m_simulationDate.activePeriodStatus() + QStringLiteral(").")}
+        };
+    }
 
     if (hours <= 0)
-        return QVariantMap{{"ok", false}, {"message", QStringLiteral("Lütfen eklenecek saati 0'dan büyük girin.")}};
+        return QVariantMap{{"ok", false}, {"message", QStringLiteral("Please enter hours greater than 0.")}};
 
     int currentAbsent = 0;
     const QString rawAtt = QString::fromStdString(
@@ -477,52 +691,53 @@ QVariantMap AcademicianMainFrame::recordAttendance(const QString& studentNo,
             courseCode.toStdString(), studentNo.toStdString(), newTotal, m_storage)) {
         return QVariantMap{
             {"ok", true},
-            {"message", studentNo + QStringLiteral(" için devamsızlık güncellendi (Toplam: ") +
-                            QString::number(newTotal) + QStringLiteral(" saat).")}
+            {"message", studentNo + QStringLiteral(" — attendance updated (Total: ") +
+                            QString::number(newTotal) + QStringLiteral(" hours).")}
         };
     }
-    return QVariantMap{{"ok", false}, {"message", QStringLiteral("Devamsızlık kaydedilemedi.")}};
+    return QVariantMap{{"ok", false}, {"message", QStringLiteral("Could not save attendance.")}};
 }
 
 QVariantMap AcademicianMainFrame::changePassword(const QString& oldPass, const QString& newPass) {
     if (!m_academician)
-        return QVariantMap{{"ok", false}, {"message", QStringLiteral("Oturum bulunamadı.")}};
+        return QVariantMap{{"ok", false}, {"message", QStringLiteral("Session not found.")}};
 
     if (oldPass == newPass) {
         return QVariantMap{
             {"ok", false},
-            {"message", QStringLiteral("Yeni şifre mevcut şifreyle aynı olamaz.")}
+            {"message", QStringLiteral("New password cannot be the same as the current password.")}
         };
     }
 
     if (m_academician->changePassword(oldPass.toStdString(), newPass.toStdString(), m_storage)) {
+        m_academician->setPassword(newPass.toStdString());
         return QVariantMap{
             {"ok", true},
-            {"message", QStringLiteral("Şifreniz başarıyla güncellendi ve kaydedildi.")}
+            {"message", QStringLiteral("Your password has been updated and saved.")}
         };
     }
     return QVariantMap{
         {"ok", false},
-        {"message", QStringLiteral("Mevcut şifre hatalı veya güncelleme kaydedilemedi.")}
+        {"message", QStringLiteral("Current password is incorrect or could not be saved.")}
     };
 }
 
 QVariantMap AcademicianMainFrame::addTodo(const QString& task) {
     if (!m_academician)
-        return QVariantMap{{"ok", false}, {"message", QStringLiteral("Oturum bulunamadı.")}};
+        return QVariantMap{{"ok", false}, {"message", QStringLiteral("Session not found.")}};
     const QString trimmed = task.trimmed();
     if (trimmed.isEmpty())
-        return QVariantMap{{"ok", false}, {"message", QStringLiteral("Lütfen boş olmayan bir görev yazın.")}};
+        return QVariantMap{{"ok", false}, {"message", QStringLiteral("Please enter a non-empty task.")}};
     m_academician->addTodoTask(trimmed.toStdString());
-    return QVariantMap{{"ok", true}, {"message", QStringLiteral("Görev eklendi.")}};
+    return QVariantMap{{"ok", true}, {"message", QStringLiteral("Task added.")}};
 }
 
 QVariantMap AcademicianMainFrame::removeTodo(int index) {
     if (!m_academician)
-        return QVariantMap{{"ok", false}, {"message", QStringLiteral("Oturum bulunamadı.")}};
+        return QVariantMap{{"ok", false}, {"message", QStringLiteral("Session not found.")}};
     if (m_academician->removeTodoTask(index))
-        return QVariantMap{{"ok", true}, {"message", QStringLiteral("Görev silindi.")}};
-    return QVariantMap{{"ok", false}, {"message", QStringLiteral("Görev silinemedi.")}};
+        return QVariantMap{{"ok", true}, {"message", QStringLiteral("Task deleted.")}};
+    return QVariantMap{{"ok", false}, {"message", QStringLiteral("Could not delete task.")}};
 }
 
 void AcademicianMainFrame::logout() {

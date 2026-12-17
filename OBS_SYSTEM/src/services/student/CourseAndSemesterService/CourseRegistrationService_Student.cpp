@@ -103,6 +103,7 @@ bool CourseRegistrationService_Student::checkQuota(std::string courseCode) const
 
 bool CourseRegistrationService_Student::isAlreadyPassedOrTaken(
     std::string courseCode) const {
+    std::string latestGrade;
     for (const std::string& line : enrollmentsList) {
         const std::size_t arrow = line.find("->");
         if (arrow == std::string::npos || line.substr(0, arrow) != studentId)
@@ -115,16 +116,16 @@ bool CourseRegistrationService_Student::isAlreadyPassedOrTaken(
                 start, end == std::string::npos ? std::string::npos : end - start);
             const std::size_t colon = item.rfind(':');
             if (colon != std::string::npos && item.substr(0, colon) == courseCode) {
-                const std::string grade = item.substr(colon + 1);
-                if (grade == "IP" || grade == "PENDING" || isPassingGrade(grade))
-                    return true;
+                latestGrade = item.substr(colon + 1);
             }
             if (end == std::string::npos)
                 break;
             start = end + 2;
         }
     }
-    return false;
+    // Aktif aliniyorsa (IP), onay bekliyorsa (PENDING) veya AA ise tekrar secilemez.
+    // FF/FD (Alttan) ve AA alti gecilmis dersler (Yukseltme) secilebilir.
+    return latestGrade == "IP" || latestGrade == "PENDING" || latestGrade == "AA";
 }
 
 void CourseRegistrationService_Student::filterAvailableCourses() {
@@ -135,8 +136,7 @@ void CourseRegistrationService_Student::filterAvailableCourses() {
         const std::vector<std::string> fields = splitCourseFields(line, '|');
         if (fields.size() < 6 || fields[0] == "dersKodu")
             continue;
-        if (!checkPrerequisites(fields[5]) || isAlreadyPassedOrTaken(fields[0]) ||
-            !checkQuota(fields[0]))
+        if (isAlreadyPassedOrTaken(fields[0]) || !checkQuota(fields[0]))
             continue;
         availableCourses.push_back(line);
     }
@@ -220,15 +220,7 @@ bool CourseRegistrationService_Student::submitRegistration(DataStorageManager& s
 
     std::string newRow = studentId;
     for (const std::string& code : selectedCourses) {
-        if (isAlreadyPassedOrTaken(code) || !checkPrerequisites(
-                [&]() {
-                    for (const std::string& course : courseList) {
-                        const std::vector<std::string> fields = splitCourseFields(course, '|');
-                        if (fields.size() >= 6 && fields[0] == code)
-                            return fields[5];
-                    }
-                    return std::string("INVALID");
-                }()))
+        if (isAlreadyPassedOrTaken(code) || !checkQuota(code))
             return false;
         newRow += "->" + code + ":PENDING";
     }

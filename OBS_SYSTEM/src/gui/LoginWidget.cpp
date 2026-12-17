@@ -39,10 +39,10 @@ void LoginWidget::resetInputs() {
 
 void LoginWidget::syncFromAuthFrame() {
     const bool isStudent = (m_authFrame.selectedRole() != "academician");
-    ui->loginTitleLabel->setText(isStudent ? QStringLiteral("ÖĞRENCİ GİRİŞİ")
-                                           : QStringLiteral("AKADEMİSYEN GİRİŞİ"));
-    ui->idLineEdit->setPlaceholderText(isStudent ? QStringLiteral("Öğrenci numarası")
-                                                 : QStringLiteral("Sicil numarası"));
+    ui->loginTitleLabel->setText(isStudent ? QStringLiteral("STUDENT LOGIN")
+                                           : QStringLiteral("ACADEMICIAN LOGIN"));
+    ui->idLineEdit->setPlaceholderText(isStudent ? QStringLiteral("Student ID")
+                                                 : QStringLiteral("Academician ID"));
     ui->captchaCodeLabel->setText(QString::number(m_authFrame.captchaCode()));
     ui->errorLabel->setText(m_authFrame.errorMessage());
 }
