@@ -8,7 +8,7 @@ bazı tarihelrde bazı serviceler çalışmamalı örenk oalrak ders kayıt sür
 
 ders kayıt onayalrı çalışmıor (akademisyen tarfında sorun ney belirsiz )
 
-görev ekleme ekelyince tekrar silinemior
+görev ekleme ekelyince tekrar silinemior (artık siliyor çözüldü.)
 
 bunalr bulduğum buglar.
 
