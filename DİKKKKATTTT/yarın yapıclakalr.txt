@@ -1,0 +1,19 @@
+ders kayıttta sadece ceng dersleirnin  gözükmeli(menü bar ile dönem dönem ayırabirlisn ) birde bağlı ders olayı öğrenci kısmında deil akademisyen kısnında gözüküp orada reddelicek öğrenci seçebilir, ama kararı akademsiyen vericek. 
+
+dönem oraltamalrı sadece agnoyu gösterior dönem dönem göstersin 
+
+devamsızlık sadece o dönemdekini göstermeli menü bar eklenmeli 
+
+bazı tarihelrde bazı serviceler çalışmamalı örenk oalrak ders kayıt sürecinde notların gözükmesi ne alaka bunu düzeltmek lazım ,simülasyon tarihi ile alakalıdır onda düzeltimesi gerken şeyler var .   
+
+ders kayıt onayalrı çalışmıor (akademisyen tarfında sorun ney belirsiz )
+
+görev ekleme ekelyince tekrar silinemior
+
+bunalr bulduğum buglar.
+
+!!! ve ai ya  sakın design kısmında bazı butonalrun rengini değiştirdim ve değiştircez onalra ellememesi gerektiğini söyleyin.
+
+
+
+
