@@ -646,7 +646,7 @@ QVariantList StudentMainFrame::viewAttendance(int semesterFilter) {
     if (!m_student || !m_simulationDate.hasSemesterStarted())
         return rows;
 
-    QMap<QString, int> courseYearMap;
+    QMap<QString, int> courseSemesterMap;
     if (semesterFilter > 0) {
         for (const std::string& rawCourse : m_storage.getCourseList()) {
             if (rawCourse.empty() || rawCourse[0] == '#')
@@ -655,7 +655,7 @@ QVariantList StudentMainFrame::viewAttendance(int semesterFilter) {
             if (cparts.size() >= 7) {
                 const int sem = cparts[6].trimmed().toInt();
                 if (sem >= 1 && sem <= 8)
-                    courseYearMap[cparts[0].trimmed()] = (sem + 1) / 2;
+                    courseSemesterMap[cparts[0].trimmed()] =sem;
             }
         }
     }
@@ -669,10 +669,11 @@ QVariantList StudentMainFrame::viewAttendance(int semesterFilter) {
         if (parts.size() >= 2) {
             const QString code = parts[0].trimmed();
             if (semesterFilter == 0) {
-                if (lookupStudentEnrollmentGrade(code) != "IP")
+                if (lookupStudentEnrollmentGrade(code) != "IP"
+                    || !isCourseInActiveTerm(code))
                     continue;
             } else if (semesterFilter > 0) {
-                if (courseYearMap.value(code, 0) != semesterFilter)
+                if (courseSemesterMap.value(code, 0) != semesterFilter)
                     continue;
             }
             QString countStr = parts[1].trimmed();

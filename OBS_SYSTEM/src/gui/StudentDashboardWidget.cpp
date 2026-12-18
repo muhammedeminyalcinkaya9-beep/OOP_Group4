@@ -363,11 +363,14 @@ void StudentDashboardWidget::configureTableTabBar(const QString& key) {
     } else if (key == "attendance") {
         const QStringList attTabs = {
             QStringLiteral("Active Term"),
-            QStringLiteral("1st Year"),
-            QStringLiteral("2nd Year"),
-            QStringLiteral("3rd Year"),
-            QStringLiteral("4th Year"),
-            QStringLiteral("All")
+            QStringLiteral("Semester 1"),
+            QStringLiteral("Semester 2"),
+            QStringLiteral("Semester 3"),
+            QStringLiteral("Semester 4"),
+            QStringLiteral("Semester 5"),
+            QStringLiteral("Semester 6"),
+            QStringLiteral("Semester 7"),
+            QStringLiteral("Semester 8")
         };
         for (const QString& label : attTabs)
             m_tableTabBar->addTab(label);
@@ -390,11 +393,8 @@ void StudentDashboardWidget::refreshTableWithTab() {
                                      m_frame.viewSemesterGPA(filter));
     } else if (m_currentKey == "attendance") {
         const int idx = m_tableTabBar ? m_tableTabBar->currentIndex() : 0;
-        int semFilter = 0; // 0 = Aktif Dönem
-        if (idx >= 1 && idx <= 4)
-            semFilter = idx;
-        else if (idx >= 5)
-            semFilter = -1; // Tümü
+        const int semFilter = (idx >= 1 && idx <= 8)
+                                  ? idx : 0;
         const QString emptyMsg = m_simDate.hasSemesterStarted()
                                      ? QStringLiteral("No attendance records found for the selected term.")
                                      : (QStringLiteral("Attendance service is inactive during pre-registration / registration (") +
