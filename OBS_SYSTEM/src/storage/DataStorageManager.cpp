@@ -20,6 +20,7 @@ DataStorageManager::DataStorageManager() {
     academicCalendarFilePath = "data/academic_calendar.txt";
     examScheduleFilePath = "data/exam_schedule.txt";
     scheduleFilePath = "data/schedule.txt";
+    gradeBoundariesFilePath = "data/grade_boundaries.txt";
 
     readSelectFile(usersFilePath);
     readSelectFile(attendanceFilePath);
@@ -29,6 +30,7 @@ DataStorageManager::DataStorageManager() {
     readSelectFile(academicCalendarFilePath);
     readSelectFile(examScheduleFilePath);
     readSelectFile(scheduleFilePath);
+    readSelectFile(gradeBoundariesFilePath);
 }
 
 DataStorageManager::~DataStorageManager() {
@@ -54,6 +56,8 @@ bool DataStorageManager::readSelectFile(std::string fileName) {
         selectedList = &examScheduleList;
     else if (fileName == scheduleFilePath)
         selectedList = &scheduleList;
+    else if (fileName == gradeBoundariesFilePath)
+        selectedList = &gradeBoundariesList;
     else
         return false;
 
@@ -98,6 +102,8 @@ bool DataStorageManager::updateFile(std::string fileName) {
         selectedList = &examScheduleList;
     else if (fileName == scheduleFilePath)
         selectedList = &scheduleList;
+    else if (fileName == gradeBoundariesFilePath)
+        selectedList = &gradeBoundariesList;
     else
         return false;
 
@@ -147,4 +153,7 @@ std::vector<std::string>& DataStorageManager::getExamScheduleList() {
 
 std::vector<std::string>& DataStorageManager::getScheduleList() {
     return scheduleList;
+}
+std::vector<std::string>& DataStorageManager::getGradeBoundariesList() {
+    return gradeBoundariesList;
 }

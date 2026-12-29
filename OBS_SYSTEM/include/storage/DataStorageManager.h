@@ -13,6 +13,7 @@ private:
     std::string academicCalendarFilePath;
     std::string examScheduleFilePath;
     std::string scheduleFilePath;
+    std::string gradeBoundariesFilePath;
 
     std::vector<std::string> usersList;
     std::vector<std::string> attendanceList;
@@ -22,6 +23,7 @@ private:
     std::vector<std::string> academicCalendarList;
     std::vector<std::string> examScheduleList;
     std::vector<std::string> scheduleList;
+    std::vector<std::string> gradeBoundariesList;
     bool fileIsExist(std::string fileName);// class içi helper method dışarıdan çağrılmaz
 
 
@@ -41,6 +43,7 @@ public:
     std::vector<std::string>& getAcademicCalendarList();
     std::vector<std::string>& getExamScheduleList();
     std::vector<std::string>& getScheduleList();
+    std::vector<std::string>& getGradeBoundariesList();  
 
 
 };

@@ -184,7 +184,8 @@ bool GradeEnteringService_Academician::assignLetterGrade(
             const std::string item = line.substr(
                 start, end == std::string::npos ? std::string::npos : end - start);
             const std::size_t colon = item.rfind(':');
-            if (colon != std::string::npos && item.substr(0, colon) == courseCode) {
+            if (colon != std::string::npos && item.substr(0, colon) == courseCode &&
+    item.substr(colon + 1) == "IP") {
                 line.replace(start, item.size(), courseCode + ":" + letterGrade);
                 const std::vector<std::string> original = storage.getEnrollmentsList();
                 storage.getEnrollmentsList() = updated;

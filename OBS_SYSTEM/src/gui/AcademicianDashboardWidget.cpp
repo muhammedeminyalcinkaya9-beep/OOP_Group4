@@ -5,6 +5,11 @@
 #include <QTimer>
 #include "UiHelpers.h"
 #include "ui_AcademicianDashboard.h"
+#include <QMessageBox>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QFormLayout>
+#include <QSpinBox>
 
 AcademicianDashboardWidget::AcademicianDashboardWidget(AcademicianMainFrame& academicianFrame,
                                                        SimulationDate& simulationDate,
@@ -51,6 +56,14 @@ AcademicianDashboardWidget::AcademicianDashboardWidget(AcademicianMainFrame& aca
         ui->gradeFeedbackLabel->setVisible(false);
         populateGradesRoster();
     });
+
+    m_boundariesBtn = UiHelpers::makeTableButton(QStringLiteral("Grade Boundaries"));
+    m_finalizeBtn = UiHelpers::makeTableButton(QStringLiteral("Finalize Course Grades"), "#1f8f4e", "#18733e");
+    ui->gradeCourseRow->addWidget(m_boundariesBtn);
+    ui->gradeCourseRow->addWidget(m_finalizeBtn);
+    connect(m_boundariesBtn, &QPushButton::clicked, this, &AcademicianDashboardWidget::editGradeBoundaries);
+    connect(m_finalizeBtn, &QPushButton::clicked, this, &AcademicianDashboardWidget::finalizeGrades);
+
     connect(ui->attCourseCombo, &QComboBox::currentIndexChanged, this, [this]() {
         ui->attFeedbackLabel->setVisible(false);
         populateAttendanceRoster();
@@ -358,7 +371,7 @@ void AcademicianDashboardWidget::populateGradesRoster() {
     table->clear();
     table->setColumnCount(9);
     table->setHorizontalHeaderLabels(
-        {"Student ID", "Full Name", "Midterm", "Quiz", "Lab", "Homework", "Final", "Avg. / Grade", "Action"});
+{"Student ID", "Full Name", "Midterm", "Quiz", "Lab", "Homework", "Final", "Avg. / Grade", "Action"});
     table->verticalHeader()->setVisible(false);
     table->verticalHeader()->setDefaultSectionSize(50);
     table->setShowGrid(false);
@@ -374,7 +387,8 @@ void AcademicianDashboardWidget::populateGradesRoster() {
     table->setColumnWidth(7, 100);
     header->setSectionResizeMode(8, QHeaderView::Fixed);
     table->setColumnWidth(8, 95);
-
+    m_boundariesBtn->setEnabled(semesterStarted && !courseCode.isEmpty());
+    m_finalizeBtn->setEnabled(false);
     if (!semesterStarted) {
         ui->gradeCourseCombo->setEnabled(false);
         table->setRowCount(1);
@@ -434,7 +448,12 @@ void AcademicianDashboardWidget::populateGradesRoster() {
         table->setCellWidget(row, col, wrap);
         return edit;
     };
-
+    bool allGraded = true;
+    for (const QVariant& item : rows) {
+        if (item.toMap().value("average").toString() == "-")
+            allGraded = false;
+    }
+    m_finalizeBtn->setEnabled(finOpen && allGraded);
     table->clearSpans();
     table->setRowCount(rows.size());
     for (int r = 0; r < rows.size(); ++r) {
@@ -483,6 +502,54 @@ void AcademicianDashboardWidget::populateGradesRoster() {
         btnLay->addWidget(saveBtn);
         table->setCellWidget(r, 8, btnWrap);
     }
+}
+void AcademicianDashboardWidget::editGradeBoundaries() {
+    const QString courseCode = ui->gradeCourseCombo->currentData().toString();
+    if (courseCode.isEmpty())
+        return;
+
+    QDialog dlg(this);
+    dlg.setWindowTitle(courseCode + QStringLiteral(" - Grade Boundaries"));
+    auto* form = new QFormLayout(&dlg);
+    const QStringList letters = {"AA", "BA", "BB", "CB", "CC", "DC", "DD", "FD"};
+    const QList<int> current = m_frame.gradeBoundaries(courseCode);
+    QList<QSpinBox*> boxes;
+    for (int i = 0; i < letters.size(); ++i) {
+        auto* box = new QSpinBox(&dlg);
+        box->setRange(0, 100);
+        box->setValue(current[i]);
+        form->addRow(letters[i] + QStringLiteral(" (minimum)"), box);
+        boxes.append(box);
+    }
+    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Save | QDialogButtonBox::Cancel, &dlg);
+    form->addRow(buttons);
+    connect(buttons, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+    if (dlg.exec() != QDialog::Accepted)
+        return;
+
+    QList<int> limits;
+    for (QSpinBox* box : boxes)
+        limits.append(box->value());
+    const QVariantMap res = m_frame.setGradeBoundaries(courseCode, limits);
+    populateGradesRoster();
+    UiHelpers::setFeedbackLabel(ui->gradeFeedbackLabel, res.value("message").toString(),
+                                res.value("ok").toBool());
+}
+
+void AcademicianDashboardWidget::finalizeGrades() {
+    const QString courseCode = ui->gradeCourseCombo->currentData().toString();
+    const auto answer = QMessageBox::question(
+        this, QStringLiteral("Finalize Course Grades"),
+        QStringLiteral("Finalize letter grades for all students in %1? This cannot be undone.")
+            .arg(courseCode));
+    if (answer != QMessageBox::Yes)
+        return;
+
+    const QVariantMap res = m_frame.finalizeCourseGrades(courseCode);
+    populateGradesRoster();
+    UiHelpers::setFeedbackLabel(ui->gradeFeedbackLabel, res.value("message").toString(),
+                                res.value("ok").toBool());
 }
 
 void AcademicianDashboardWidget::reloadAttendanceCoursesAndRoster() {

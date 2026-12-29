@@ -8,8 +8,9 @@
 
 namespace Ui {
 class AcademicianDashboard;
-}
 
+}
+class QPushButton;
 class AcademicianDashboardWidget : public QWidget {
     Q_OBJECT
 
@@ -31,12 +32,16 @@ private:
     SimulationDate& m_simDate;
     QButtonGroup* m_menuGroup;
     QString m_currentKey;
+    QPushButton* m_boundariesBtn = nullptr;
+    QPushButton* m_finalizeBtn = nullptr;
 
     void populateOverview();
     void populateTableSection(const QString& key);
     void populateApprovalsSection();
     void reloadGradeCoursesAndRoster();
     void populateGradesRoster();
+    void editGradeBoundaries();
+    void finalizeGrades();
     void reloadAttendanceCoursesAndRoster();
     void populateAttendanceRoster();
     void populateTodoSection();

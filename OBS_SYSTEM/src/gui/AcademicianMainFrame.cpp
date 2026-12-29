@@ -5,15 +5,16 @@
 #include <QStringList>
 
 namespace {
-QString calcPreviewLetter(double avg) {
-    if (avg >= 90.0) return QStringLiteral("AA");
-    if (avg >= 85.0) return QStringLiteral("BA");
-    if (avg >= 75.0) return QStringLiteral("BB");
-    if (avg >= 65.0) return QStringLiteral("CB");
-    if (avg >= 55.0) return QStringLiteral("CC");
-    if (avg >= 50.0) return QStringLiteral("DC");
-    if (avg >= 45.0) return QStringLiteral("DD");
-    return QStringLiteral("FF");
+    // Sıra: AA, BA, BB, CB, CC, DC, DD, FD (altı FF)
+    QString calcPreviewLetter(double avg, const QList<int>& limits) {
+        static const QStringList letters = {"AA", "BA", "BB", "CB", "CC", "DC", "DD", "FD"};
+        const double rounded = qRound(avg * 10.0) / 10.0; // ekranda görünen ortalama
+        for (int i = 0; i < letters.size(); ++i) {
+            if (rounded >= limits[i])
+                return letters[i];
+        }
+        return QStringLiteral("FF");
+    }
 }
 
 QString acadExamTypeLabel(const QString& rawType) {
@@ -23,7 +24,7 @@ QString acadExamTypeLabel(const QString& rawType) {
     if (t == "lab") return QStringLiteral("Lab");
     return rawType.trimmed();
 }
-} // namespace
+
 
 AcademicianMainFrame::AcademicianMainFrame(DataStorageManager& storage,
                                            SimulationDate& simulationDate,
@@ -543,7 +544,7 @@ QVariantList AcademicianMainFrame::viewCourseRoster(const QString& courseCode) {
             if (allPresent) {
                 avg = QString::number(avgVal, 'f', 1);
                 if (letter == "IP" || letter.isEmpty())
-                    letter = calcPreviewLetter(avgVal);
+                    letter = calcPreviewLetter(avgVal, gradeBoundaries(code));
             }
 
             rows.append(QVariantMap{
@@ -644,6 +645,14 @@ QVariantMap AcademicianMainFrame::assignLetterGrade(const QString& studentNo,
     if (!m_academician)
         return QVariantMap{{"ok", false}, {"message", QStringLiteral("Session not found.")}};
 
+    if (!m_simulationDate.isFinalPeriodStarted()) {
+        return QVariantMap{
+            {"ok", false},
+            {"message", QStringLiteral("Letter grades can be assigned after finals start: ") +
+                            m_simulationDate.finalStartText()}
+        };
+    }
+
     if (m_academician->assignLetterGrade(
             studentNo.toStdString(), courseCode.toStdString(), letterGrade.trimmed().toStdString(), m_storage)) {
         return QVariantMap{
@@ -654,7 +663,81 @@ QVariantMap AcademicianMainFrame::assignLetterGrade(const QString& studentNo,
     }
     return QVariantMap{{"ok", false}, {"message", QStringLiteral("Could not assign letter grade.")}};
 }
+QList<int> AcademicianMainFrame::gradeBoundaries(const QString& courseCode) const {
+    for (const std::string& line : m_storage.getGradeBoundariesList()) {
+        const QStringList parts = QString::fromStdString(line).trimmed().split('|');
+        if (parts.size() == 9 && parts[0] == courseCode) {
+            QList<int> limits;
+            for (int i = 1; i < parts.size(); ++i)
+                limits.append(parts[i].toInt());
+            return limits;
+        }
+    }
+    return {90, 85, 75, 65, 55, 50, 45, 40};
+}
 
+QVariantMap AcademicianMainFrame::setGradeBoundaries(const QString& courseCode,
+                                                     const QList<int>& limits) {
+    bool teaches = false;
+    for (const QVariant& item : viewGivenCourses()) {
+        if (item.toMap().value("code").toString() == courseCode)
+            teaches = true;
+    }
+    if (!teaches || limits.size() != 8)
+        return QVariantMap{{"ok", false}, {"message", QStringLiteral("You cannot change this course.")}};
+
+    for (int i = 0; i < limits.size(); ++i) {
+        if (limits[i] < 0 || limits[i] > 100 || (i > 0 && limits[i] >= limits[i - 1]))
+            return QVariantMap{{"ok", false},
+                               {"message", QStringLiteral("Boundaries must decrease from AA to FD.")}};
+    }
+
+    QString record = courseCode;
+    for (int limit : limits)
+        record += "|" + QString::number(limit);
+
+    std::vector<std::string>& list = m_storage.getGradeBoundariesList();
+    const std::vector<std::string> original = list;
+    const std::string prefix = courseCode.toStdString() + "|";
+    bool replaced = false;
+    for (std::string& line : list) {
+        if (line.rfind(prefix, 0) == 0) {
+            line = record.toStdString();
+            replaced = true;
+        }
+    }
+    if (!replaced)
+        list.push_back(record.toStdString());
+
+    if (!m_storage.updateFile("data/grade_boundaries.txt")) {
+        list = original;
+        return QVariantMap{{"ok", false}, {"message", QStringLiteral("Could not save boundaries.")}};
+    }
+    return QVariantMap{{"ok", true}, {"message", courseCode + QStringLiteral(" grade boundaries saved.")}};
+}
+
+QVariantMap AcademicianMainFrame::finalizeCourseGrades(const QString& courseCode) {
+    const QVariantList roster = viewCourseRoster(courseCode);
+    if (roster.isEmpty())
+        return QVariantMap{{"ok", false}, {"message", QStringLiteral("No students to finalize.")}};
+
+    // Önce herkesin notu tam mı bak, sonra yaz
+    for (const QVariant& item : roster) {
+        if (item.toMap().value("average").toString() == "-")
+            return QVariantMap{{"ok", false}, {"message", QStringLiteral("Some students have missing scores.")}};
+    }
+
+    for (const QVariant& item : roster) {
+        const QVariantMap m = item.toMap();
+        const QVariantMap res = assignLetterGrade(m.value("studentNo").toString(), courseCode,
+                                                  m.value("letter").toString());
+        if (!res.value("ok").toBool())
+            return res;
+    }
+    return QVariantMap{{"ok", true},
+                       {"message", courseCode + QStringLiteral(" letter grades finalized for ") +
+                                       QString::number(roster.size()) + QStringLiteral(" student(s).")}};
+}
 QVariantMap AcademicianMainFrame::recordAttendance(const QString& studentNo,
                                                    const QString& courseCode,
                                                    int hours) {

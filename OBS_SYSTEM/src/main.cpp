@@ -13,6 +13,7 @@
 int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);
+    app.setStyle("Fusion");
 
     if (QFile::exists(QCoreApplication::applicationDirPath() + "/data/users.txt")) {
         QDir::setCurrent(QCoreApplication::applicationDirPath());

@@ -42,6 +42,9 @@ public:
     QVariantMap assignLetterGrade(const QString& studentNo,
                                   const QString& courseCode,
                                   const QString& letterGrade);
+    QList<int> gradeBoundaries(const QString& courseCode) const;
+    QVariantMap setGradeBoundaries(const QString& courseCode, const QList<int>& limits);
+    QVariantMap finalizeCourseGrades(const QString& courseCode);
     QVariantMap recordAttendance(const QString& studentNo,
                                  const QString& courseCode,
                                  int hours);
