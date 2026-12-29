@@ -17,6 +17,15 @@ bool isPassingGrade(const std::string& grade) {
     return grade == "AA" || grade == "BA" || grade == "BB" || grade == "CB" ||
            grade == "CC" || grade == "DC" || grade == "DD";
 }
+    std::string findPrerequisiteField(const std::vector<std::string>& courses,
+                                    const std::string& courseCode) {
+    for (const std::string& line : courses) {
+        const std::vector<std::string> fields = splitCourseFields(line, '|');
+        if (fields.size() >= 6 && fields[0] == courseCode)
+            return fields[5];
+    }
+    return "";
+}
 }
 
 CourseRegistrationService_Student::CourseRegistrationService_Student() {
@@ -136,7 +145,7 @@ void CourseRegistrationService_Student::filterAvailableCourses() {
         const std::vector<std::string> fields = splitCourseFields(line, '|');
         if (fields.size() < 6 || fields[0] == "dersKodu")
             continue;
-        if (isAlreadyPassedOrTaken(fields[0]) || !checkQuota(fields[0]))
+        if (isAlreadyPassedOrTaken(fields[0]) || !checkQuota(fields[0]) || !checkPrerequisites(fields[5]))
             continue;
         availableCourses.push_back(line);
     }
@@ -220,7 +229,8 @@ bool CourseRegistrationService_Student::submitRegistration(DataStorageManager& s
 
     std::string newRow = studentId;
     for (const std::string& code : selectedCourses) {
-        if (isAlreadyPassedOrTaken(code) || !checkQuota(code))
+        if (isAlreadyPassedOrTaken(code) || !checkQuota(code) ||
+    !checkPrerequisites(findPrerequisiteField(courseList, code)))
             return false;
         newRow += "->" + code + ":PENDING";
     }

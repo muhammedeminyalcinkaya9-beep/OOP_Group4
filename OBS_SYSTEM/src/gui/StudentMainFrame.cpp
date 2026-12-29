@@ -804,6 +804,15 @@ QVariantList StudentMainFrame::availableCourseRows(int semesterFilter) {
         const QString instructor = lookupCourseInstructorName(code);
         const QString enrollStatus = lookupStudentEnrollmentGrade(code);
 
+        bool prereqMet = true;
+        if (parts.size() >= 6 && parts[5].trimmed() != "NONE") {
+            for (const QString& req : parts[5].split(',', Qt::SkipEmptyParts)) {
+                const double points = letterToPoints(lookupStudentEnrollmentGrade(req.trimmed()));
+                if (points < 1.0) // DD (1.0) ve üstü geçer
+                    prereqMet = false;
+            }
+        }
+
         QString statusText;
         bool canReg = false;
         if (pendingCodes.contains(code) || enrollStatus == "PENDING") {
@@ -822,6 +831,8 @@ QVariantList StudentMainFrame::availableCourseRows(int semesterFilter) {
                              ? (QStringLiteral("Grade Improvement (") + enrollStatus + QStringLiteral(") - Full"))
                              : (QStringLiteral("Grade Improvement (") + enrollStatus + QStringLiteral(")"));
             canReg = regOpen && !quotaFull && availableCodes.contains(code);
+        } else if (!prereqMet && !availableCodes.contains(code)) {
+            statusText = QStringLiteral("Prerequisite Missing");
         } else if (quotaFull) {
             statusText = QStringLiteral("Quota Full");
         } else if (availableCodes.contains(code)) {
