@@ -1,6 +1,22 @@
 #include "PasswordChangeService_Student.h"
 
+#include <cctype>
 #include <sstream>
+
+namespace {
+bool isValidNewPassword(const std::string& pass) {
+    if (pass.empty())
+        return false;
+    if (std::isspace(static_cast<unsigned char>(pass.front())) ||
+        std::isspace(static_cast<unsigned char>(pass.back())))
+        return false;
+    for (char ch : pass) {
+        if (ch == '|' || ch == '\r' || ch == '\n')
+            return false;
+    }
+    return true;
+}
+}
 
 PasswordChangeService_Student::PasswordChangeService_Student() {
 }
@@ -45,7 +61,7 @@ bool PasswordChangeService_Student::verifyAndUpdatePassword() {
 bool PasswordChangeService_Student::changePassword(
     std::string id, std::string oldPass, std::string newPass,
     DataStorageManager& storage) {
-    if (id.empty() || oldPass.empty() || newPass.empty() || oldPass == newPass)
+    if (id.empty() || oldPass.empty() || !isValidNewPassword(newPass) || oldPass == newPass)
         return false;
 
     studentId = id;
@@ -60,7 +76,6 @@ bool PasswordChangeService_Student::changePassword(
 
     storage.getUsersList() = usersList;
     if (!storage.updateFile("data/users.txt")) {
-        printf("günclemedmdi");
         storage.getUsersList() = originalUsers;
         return false;
     }

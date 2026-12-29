@@ -109,9 +109,9 @@ double TranscriptService_Student::calculateAgno() const {
 
 int TranscriptService_Student::getTotalCompletedCredits() const {
     int total = 0;
-    for (int credit : credits) {
-        if (credit > 0)
-            total += credit;
+    for (std::size_t i = 0; i < courseCodes.size() && i < credits.size(); ++i) {
+        if (credits[i] > 0 && letterGradeToPoint(letterGrades[i]) >= 1.0)
+            total += credits[i];
     }
     return total;
 }

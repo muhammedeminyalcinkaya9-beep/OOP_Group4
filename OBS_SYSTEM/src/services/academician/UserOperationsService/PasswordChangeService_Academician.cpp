@@ -1,6 +1,22 @@
 #include "PasswordChangeService_Academician.h"
 
+#include <cctype>
 #include <sstream>
+
+namespace {
+bool isValidNewPassword(const std::string& pass) {
+    if (pass.empty())
+        return false;
+    if (std::isspace(static_cast<unsigned char>(pass.front())) ||
+        std::isspace(static_cast<unsigned char>(pass.back())))
+        return false;
+    for (char ch : pass) {
+        if (ch == '|' || ch == '\r' || ch == '\n')
+            return false;
+    }
+    return true;
+}
+}
 
 PasswordChangeService_Academician::PasswordChangeService_Academician() {
 }
@@ -42,7 +58,7 @@ bool PasswordChangeService_Academician::verifyAndUpdatePassword() {
 bool PasswordChangeService_Academician::changePassword(
     std::string id, std::string oldPass, std::string newPass,
     DataStorageManager& storage) {
-    if (id.empty() || oldPass.empty() || newPass.empty() || oldPass == newPass)
+    if (id.empty() || oldPass.empty() || !isValidNewPassword(newPass) || oldPass == newPass)
         return false;
 
     academicianId = id;

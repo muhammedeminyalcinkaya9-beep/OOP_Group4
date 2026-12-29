@@ -84,7 +84,7 @@ void AttendanceService_Academician::loadCourseAttendance(
 bool AttendanceService_Academician::recordOrUpdateAttendance(
     std::string courseCode, std::string studentId, int absenceCount,
     DataStorageManager& storage) {
-    if (absenceCount < 0 ||
+    if (absenceCount < 0 || absenceCount > 42 ||
         !isInstructorOfCourse(courseCode, storage.getCourseList()))
         return false;
 

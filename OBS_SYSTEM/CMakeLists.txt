@@ -51,4 +51,11 @@ target_link_libraries(obs_system PRIVATE
     Qt6::Widgets
 )
 
-file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/data DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/data")
+file(GLOB DATA_FILES "${CMAKE_CURRENT_SOURCE_DIR}/data/*")
+foreach(DATA_FILE ${DATA_FILES})
+    get_filename_component(DATA_NAME "${DATA_FILE}" NAME)
+    if(NOT EXISTS "${CMAKE_CURRENT_BINARY_DIR}/data/${DATA_NAME}")
+        file(COPY "${DATA_FILE}" DESTINATION "${CMAKE_CURRENT_BINARY_DIR}/data")
+    endif()
+endforeach()

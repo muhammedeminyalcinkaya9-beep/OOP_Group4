@@ -1,6 +1,7 @@
 
 #include "DataStorageManager.h"
 
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 
@@ -74,6 +75,8 @@ bool DataStorageManager::readSelectFile(std::string fileName) {
     std::string line;
 
     while (std::getline(file, line)) {
+        if (!line.empty() && line.back() == '\r')
+            line.pop_back();
         selectedList->push_back(line);
     }
 
@@ -107,7 +110,8 @@ bool DataStorageManager::updateFile(std::string fileName) {
     else
         return false;
 
-    std::ofstream file(fileName);
+    const std::string tempFileName = fileName + ".tmp";
+    std::ofstream file(tempFileName, std::ios::out | std::ios::trunc);
 
     if (!file.is_open())
         return false;
@@ -117,7 +121,22 @@ bool DataStorageManager::updateFile(std::string fileName) {
     }
 
     file.flush();
+    const bool writeOk = file.good();
     file.close();
+
+    if (!writeOk || file.fail()) {
+        std::error_code removeEc;
+        std::filesystem::remove(tempFileName, removeEc);
+        return false;
+    }
+
+    std::error_code renameEc;
+    std::filesystem::rename(tempFileName, fileName, renameEc);
+    if (renameEc) {
+        std::error_code removeEc;
+        std::filesystem::remove(tempFileName, removeEc);
+        return false;
+    }
 
     return true;
 }

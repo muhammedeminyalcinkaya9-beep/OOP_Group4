@@ -174,8 +174,10 @@ void StudentMainFrame::refreshSummaryStats() {
         return;
     }
 
+    const QDate simDate = m_simulationDate.currentDate();
+    const int academicYear = (simDate.month() >= 9) ? simDate.year() : (simDate.year() - 1);
     const QString generalInfo = QString::fromStdString(
-        m_student->viewGeneralInfo(m_storage, m_simulationDate.currentDate().year()));
+        m_student->viewGeneralInfo(m_storage, academicYear));
     const QString fallbackId = QString::fromStdString(m_student->getID());
     m_studentDisplayName = extractPrefixedValue(generalInfo, "Ad Soyad:", fallbackId);
     m_activeCoursesText = extractPrefixedValue(generalInfo, "Aktif Ders Sayisi:", "0");
@@ -236,8 +238,10 @@ QVariantList StudentMainFrame::viewGeneralInfo() {
         {"value", QString::fromStdString(m_student->getID())}
     });
 
+    const QDate simDate = m_simulationDate.currentDate();
+    const int academicYear = (simDate.month() >= 9) ? simDate.year() : (simDate.year() - 1);
     const QString raw = QString::fromStdString(
-        m_student->viewGeneralInfo(m_storage, m_simulationDate.currentDate().year()));
+        m_student->viewGeneralInfo(m_storage, academicYear));
     for (const QString& line : raw.split('\n', Qt::SkipEmptyParts)) {
         const int colon = line.indexOf(':');
         if (colon > 0) {
@@ -398,21 +402,25 @@ QVariantList StudentMainFrame::viewGrades() {
 
     for (const std::string& stdCode : activeCodes) {
         const QString code = QString::fromStdString(stdCode);
-        const QString mid = formatScore(code, QStringLiteral("midterm"), midVisible);
+        const bool isPastFallCourse = m_simulationDate.isSpringTerm() && !isCourseInActiveTerm(code);
+        const bool courseMidVisible = isPastFallCourse || midVisible;
+        const bool courseFinalVisible = isPastFallCourse || finalVisible;
+
+        const QString mid = formatScore(code, QStringLiteral("midterm"), courseMidVisible);
         const QString quiz = formatScore(code, QStringLiteral("quiz"), true);
         const QString lab = formatScore(code, QStringLiteral("lab"), true);
         const QString homework = formatScore(code, QStringLiteral("homework"), true);
-        const QString fin = formatScore(code, QStringLiteral("final"), finalVisible);
+        const QString fin = formatScore(code, QStringLiteral("final"), courseFinalVisible);
 
         QMap<QString, QString> effectiveScores = gradeMap[code];
-        if (!midVisible)
+        if (!courseMidVisible)
             effectiveScores.remove(QStringLiteral("midterm"));
-        if (!finalVisible)
+        if (!courseFinalVisible)
             effectiveScores.remove(QStringLiteral("final"));
 
         bool allPresent = false;
         const double avgVal = CourseGradingConfig::calculateWeightedAverage(
-            code, effectiveScores, finalVisible, allPresent);
+            code, effectiveScores, courseFinalVisible, allPresent);
         const QString avg = allPresent ? QString::number(avgVal, 'f', 1) : QStringLiteral("-");
 
         const QString enrollLetter = lookupStudentEnrollmentGrade(code);
@@ -904,6 +912,14 @@ QVariantMap StudentMainFrame::changePassword(const QString& oldPass, const QStri
         return QVariantMap{
             {"ok", false},
             {"message", QStringLiteral("New password cannot be the same as the current password.")}
+        };
+    }
+
+    if (newPass.isEmpty() || newPass != newPass.trimmed() ||
+        newPass.contains('|') || newPass.contains('\n') || newPass.contains('\r')) {
+        return QVariantMap{
+            {"ok", false},
+            {"message", QStringLiteral("Password cannot contain '|', line breaks, or leading/trailing spaces.")}
         };
     }
 

@@ -1,8 +1,10 @@
 #include "AcademicianMainFrame.h"
 #include "CourseGradingConfig.h"
 #include <QMap>
+#include <QPair>
 #include <QSet>
 #include <QStringList>
+#include <cmath>
 
 namespace {
     // Sıra: AA, BA, BB, CB, CC, DC, DD, FD (altı FF)
@@ -14,6 +16,71 @@ namespace {
                 return letters[i];
         }
         return QStringLiteral("FF");
+    }
+
+    // Ders tekrarinda/yukseltmede onceki donemin sinav notu ve devamsizlik kayitlarini temizler
+    void clearStudentCourseGradesAndAttendance(DataStorageManager& storage,
+                                               const std::string& studentId,
+                                               const std::string& courseCode) {
+        // 1) Eski sinav notlarini temizle ([COURSE:examType] bolumlerinden)
+        std::vector<std::string>& grades = storage.getGradesList();
+        std::vector<std::string> cleanedGrades;
+        cleanedGrades.reserve(grades.size());
+        const std::string gradeSectionPrefix = "[" + courseCode + ":";
+        bool inCourseGradeSection = false;
+        bool gradesChanged = false;
+
+        for (const std::string& line : grades) {
+            if (!line.empty() && line.front() == '[' && line.back() == ']') {
+                inCourseGradeSection = (line.rfind(gradeSectionPrefix, 0) == 0);
+                cleanedGrades.push_back(line);
+                continue;
+            }
+            if (inCourseGradeSection) {
+                const std::size_t sep = line.find('|');
+                if (sep != std::string::npos && line.substr(0, sep) == studentId) {
+                    gradesChanged = true;
+                    continue;
+                }
+            }
+            cleanedGrades.push_back(line);
+        }
+        if (gradesChanged) {
+            const std::vector<std::string> originalGrades = grades;
+            grades = cleanedGrades;
+            if (!storage.updateFile("data/grades.txt"))
+                grades = originalGrades;
+        }
+
+        // 2) Eski devamsizlik kaydini temizle ([COURSE] bolumunden)
+        std::vector<std::string>& attendance = storage.getAttendanceList();
+        std::vector<std::string> cleanedAttendance;
+        cleanedAttendance.reserve(attendance.size());
+        const std::string attSection = "[" + courseCode + "]";
+        bool inCourseAttSection = false;
+        bool attChanged = false;
+
+        for (const std::string& line : attendance) {
+            if (!line.empty() && line.front() == '[' && line.back() == ']') {
+                inCourseAttSection = (line == attSection);
+                cleanedAttendance.push_back(line);
+                continue;
+            }
+            if (inCourseAttSection) {
+                const std::size_t sep = line.find('|');
+                if (sep != std::string::npos && line.substr(0, sep) == studentId) {
+                    attChanged = true;
+                    continue;
+                }
+            }
+            cleanedAttendance.push_back(line);
+        }
+        if (attChanged) {
+            const std::vector<std::string> originalAtt = attendance;
+            attendance = cleanedAttendance;
+            if (!storage.updateFile("data/attendance.txt"))
+                attendance = originalAtt;
+        }
     }
 }
 
@@ -442,8 +509,57 @@ QVariantMap AcademicianMainFrame::approveCourseRegistration(const QString& stude
         };
     }
 
-    const std::string stuId = studentNo.trimmed().toStdString();
-    const std::string code = courseCode.trimmed().toStdString();
+    const QString cleanStuNo = studentNo.trimmed();
+    const QString cleanCode = courseCode.trimmed();
+    const std::string stuId = cleanStuNo.toStdString();
+    const std::string code = cleanCode.toStdString();
+
+    if (approve) {
+        // On kosul kontrolu
+        bool prereqMet = true;
+        const QString prereqText = evaluateCoursePrerequisites(cleanStuNo, cleanCode, prereqMet);
+        if (!prereqMet) {
+            return QVariantMap{
+                {"ok", false},
+                {"message", QStringLiteral("Cannot approve: prerequisites not met (") + prereqText + QStringLiteral(").")}
+            };
+        }
+
+        // Kontenjan kontrolu (mevcut IP kayitli ogrenci sayisi)
+        int quota = 0;
+        for (const std::string& cline : m_storage.getCourseList()) {
+            if (cline.empty() || cline[0] == '#')
+                continue;
+            const QStringList cparts = QString::fromStdString(cline).split('|');
+            if (cparts.size() >= 4 && cparts[0].trimmed() == cleanCode) {
+                quota = cparts[3].trimmed().toInt();
+                break;
+            }
+        }
+        if (quota > 0) {
+            int activeEnrolled = 0;
+            for (const std::string& eline : m_storage.getEnrollmentsList()) {
+                const QString qeline = QString::fromStdString(eline).trimmed();
+                if (qeline.isEmpty() || qeline.startsWith('#'))
+                    continue;
+                const QStringList eparts = qeline.split("->");
+                for (int i = 1; i < eparts.size(); ++i) {
+                    const int colon = eparts[i].lastIndexOf(':');
+                    if (colon > 0 && eparts[i].left(colon).trimmed() == cleanCode &&
+                        eparts[i].mid(colon + 1).trimmed() == "IP") {
+                        ++activeEnrolled;
+                    }
+                }
+            }
+            if (activeEnrolled >= quota) {
+                return QVariantMap{
+                    {"ok", false},
+                    {"message", QStringLiteral("Cannot approve: course quota is full (") +
+                                    QString::number(activeEnrolled) + "/" + QString::number(quota) + QStringLiteral(").")}
+                };
+            }
+        }
+    }
 
     // Ensure academicianId and targetStudentId are bound to this exact student before approving/rejecting
     m_academician->viewPendingRegistrations(stuId, m_storage);
@@ -451,6 +567,9 @@ QVariantMap AcademicianMainFrame::approveCourseRegistration(const QString& stude
     const bool ok = approve
                         ? m_academician->approveCourseRegistration(stuId, code, m_storage)
                         : m_academician->rejectCourseRegistration(stuId, code, m_storage);
+    if (approve && ok)
+        clearStudentCourseGradesAndAttendance(m_storage, stuId, code);
+
     emit summaryChanged();
 
     if (!ok)
@@ -586,10 +705,11 @@ QVariantMap AcademicianMainFrame::enterGrades(const QString& studentNo,
         };
     }
 
-    QStringList savedLabels;
     const QList<CourseGradingConfig::GradeComponent> comps =
         CourseGradingConfig::componentsForCourse(courseCode);
 
+    // Once tum notlari dogrula; hatali bir not varsa hicbirini kaydetme
+    QList<QPair<CourseGradingConfig::GradeComponent, double>> validEntries;
     for (const CourseGradingConfig::GradeComponent& comp : comps) {
         if (!scores.contains(comp.key))
             continue;
@@ -611,25 +731,36 @@ QVariantMap AcademicianMainFrame::enterGrades(const QString& studentNo,
 
         bool okNum = false;
         const double val = scores.value(comp.key).toDouble(&okNum);
-        if (!okNum || !m_academician->enterOrUpdateGrade(
-                          courseCode.toStdString(),
-                          comp.key.toStdString(),
-                          studentNo.toStdString(),
-                          val,
-                          m_storage)) {
+        if (!okNum || !std::isfinite(val) || val < 0.0 || val > 100.0) {
             return QVariantMap{
                 {"ok", false},
-                {"message", comp.label + QStringLiteral(" grade could not be saved (permission or invalid range).")}
+                {"message", comp.label + QStringLiteral(" grade must be between 0 and 100.")}
             };
         }
-        savedLabels.append(comp.label);
+        validEntries.append({comp, val});
     }
 
-    if (savedLabels.isEmpty()) {
+    if (validEntries.isEmpty()) {
         return QVariantMap{
             {"ok", false},
             {"message", QStringLiteral("No valid grade components found for this course.")}
         };
+    }
+
+    QStringList savedLabels;
+    for (const auto& entry : validEntries) {
+        if (!m_academician->enterOrUpdateGrade(
+                courseCode.toStdString(),
+                entry.first.key.toStdString(),
+                studentNo.toStdString(),
+                entry.second,
+                m_storage)) {
+            return QVariantMap{
+                {"ok", false},
+                {"message", entry.first.label + QStringLiteral(" grade could not be saved (permission or enrollment error).")}
+            };
+        }
+        savedLabels.append(entry.first.label);
     }
 
     return QVariantMap{
@@ -752,8 +883,8 @@ QVariantMap AcademicianMainFrame::recordAttendance(const QString& studentNo,
         };
     }
 
-    if (hours <= 0)
-        return QVariantMap{{"ok", false}, {"message", QStringLiteral("Please enter hours greater than 0.")}};
+    if (hours == 0)
+        return QVariantMap{{"ok", false}, {"message", QStringLiteral("Please enter a non-zero hour change (e.g. +2 or -2).")}};
 
     int currentAbsent = 0;
     const QString rawAtt = QString::fromStdString(
@@ -770,6 +901,20 @@ QVariantMap AcademicianMainFrame::recordAttendance(const QString& studentNo,
     }
 
     const int newTotal = currentAbsent + hours;
+    if (newTotal < 0) {
+        return QVariantMap{
+            {"ok", false},
+            {"message", QStringLiteral("Total absences cannot be below 0 (current: ") +
+                            QString::number(currentAbsent) + QStringLiteral(" hours).")}
+        };
+    }
+    if (newTotal > 42) {
+        return QVariantMap{
+            {"ok", false},
+            {"message", QStringLiteral("Total absences cannot exceed 42 hours (current: ") +
+                            QString::number(currentAbsent) + QStringLiteral(" hours).")}
+        };
+    }
     if (m_academician->recordOrUpdateAttendance(
             courseCode.toStdString(), studentNo.toStdString(), newTotal, m_storage)) {
         return QVariantMap{
@@ -789,6 +934,14 @@ QVariantMap AcademicianMainFrame::changePassword(const QString& oldPass, const Q
         return QVariantMap{
             {"ok", false},
             {"message", QStringLiteral("New password cannot be the same as the current password.")}
+        };
+    }
+
+    if (newPass.isEmpty() || newPass != newPass.trimmed() ||
+        newPass.contains('|') || newPass.contains('\n') || newPass.contains('\r')) {
+        return QVariantMap{
+            {"ok", false},
+            {"message", QStringLiteral("Password cannot contain '|', line breaks, or leading/trailing spaces.")}
         };
     }
 

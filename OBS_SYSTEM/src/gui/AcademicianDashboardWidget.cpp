@@ -11,6 +11,26 @@
 #include <QFormLayout>
 #include <QSpinBox>
 
+namespace {
+class StrictScoreValidator : public QIntValidator {
+public:
+    using QIntValidator::QIntValidator;
+
+    State validate(QString& input, int& pos) const override {
+        if (input.isEmpty())
+            return Acceptable;
+        const State st = QIntValidator::validate(input, pos);
+        if (st == Invalid)
+            return Invalid;
+        bool ok = false;
+        const int val = input.toInt(&ok);
+        if (ok && val > top())
+            return Invalid;
+        return st;
+    }
+};
+}
+
 AcademicianDashboardWidget::AcademicianDashboardWidget(AcademicianMainFrame& academicianFrame,
                                                        SimulationDate& simulationDate,
                                                        QWidget* parent)
@@ -431,7 +451,7 @@ void AcademicianDashboardWidget::populateGradesRoster() {
 
     auto makeScoreCell = [&](int row, int col, const QString& value, bool hasComp, bool periodOpen) -> QLineEdit* {
         auto* edit = new QLineEdit(table);
-        edit->setValidator(new QIntValidator(0, 100, edit));
+        edit->setValidator(new StrictScoreValidator(0, 100, edit));
         if (!hasComp) {
             edit->setEnabled(false);
         } else if (!periodOpen) {
@@ -578,7 +598,7 @@ void AcademicianDashboardWidget::populateAttendanceRoster() {
     QTableWidget* table = ui->attendanceTable;
     table->clear();
     table->setColumnCount(5);
-    table->setHorizontalHeaderLabels({"Student ID", "Full Name", "Absences", "Hours to Add", "Action"});
+    table->setHorizontalHeaderLabels({"Student ID", "Full Name", "Absences", "Hours (+/-)", "Action"});
     table->verticalHeader()->setVisible(false);
     table->verticalHeader()->setDefaultSectionSize(50);
     table->setShowGrid(false);
@@ -633,8 +653,8 @@ void AcademicianDashboardWidget::populateAttendanceRoster() {
                                  m.value("totalHours").toString() + " saat"));
 
         auto* hoursEdit = new QLineEdit(table);
-        hoursEdit->setPlaceholderText("Saat");
-        hoursEdit->setValidator(new QIntValidator(1, 99, hoursEdit));
+        hoursEdit->setPlaceholderText("+/- hrs");
+        hoursEdit->setValidator(new QIntValidator(-42, 42, hoursEdit));
         auto* hWrap = new QWidget(table);
         auto* hLay = new QHBoxLayout(hWrap);
         hLay->setContentsMargins(6, 6, 6, 6);
@@ -644,9 +664,17 @@ void AcademicianDashboardWidget::populateAttendanceRoster() {
         auto* btnWrap = new QWidget(table);
         auto* btnLay = new QHBoxLayout(btnWrap);
         btnLay->setContentsMargins(6, 6, 6, 6);
-        auto* addBtn = UiHelpers::makeTableButton(QStringLiteral("Add"), "#3974b9", "#2e609b");
+        auto* addBtn = UiHelpers::makeTableButton(QStringLiteral("Update"), "#3974b9", "#2e609b");
         connect(addBtn, &QPushButton::clicked, this, [this, stuNo, courseCode, hoursEdit]() {
-            const int h = hoursEdit->text().trimmed().toInt();
+            bool okNum = false;
+            const int h = hoursEdit->text().trimmed().toInt(&okNum);
+            if (!okNum) {
+                UiHelpers::setFeedbackLabel(
+                    ui->attFeedbackLabel,
+                    QStringLiteral("Please enter a valid number of hours (e.g. 2 or -2)."),
+                    false);
+                return;
+            }
             const QVariantMap res = m_frame.recordAttendance(stuNo, courseCode, h);
             const bool ok = res.value("ok").toBool();
             UiHelpers::setFeedbackLabel(ui->attFeedbackLabel, res.value("message").toString(), ok);

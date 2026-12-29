@@ -93,8 +93,6 @@ bool SimulationDate::isSpringTerm() const
 {
     if (!m_spring.registrationStart.isValid())
         return false;
-    if (m_fall.semesterEnd.isValid())
-        return m_currentDate > m_fall.semesterEnd;
     return m_currentDate >= m_spring.registrationStart;
 }
 
