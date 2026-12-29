@@ -9,6 +9,7 @@
 #include <QVariantList>
 #include <QVariantMap>
 #include "SimulationDate.h"
+#include "User.h"
 #include "ui_SimulationDateDialog.h"
 
 namespace UiHelpers {
@@ -18,6 +19,15 @@ struct ColumnSpec {
     QString title;
     int stretch = 1;
 };
+
+inline QString displayRoleName(const User& user) {
+    const std::string roleName = user.getRoleName();
+    if (roleName == "STUDENT")
+        return QStringLiteral("Student");
+    if (roleName == "ACADEMICIAN")
+        return QStringLiteral("Academician");
+    return QString::fromStdString(roleName);
+}
 
 inline void updatePeriodBadge(QLabel* badge, const SimulationDate& simDate) {
     const bool open = simDate.isCourseRegistrationOpen();

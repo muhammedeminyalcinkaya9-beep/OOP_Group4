@@ -1,5 +1,6 @@
 #include "StudentMainFrame.h"
 #include "CourseGradingConfig.h"
+#include "UiHelpers.h"
 #include <QDir>
 #include <QFile>
 #include <QMap>
@@ -236,6 +237,10 @@ QVariantList StudentMainFrame::viewGeneralInfo() {
     rows.append(QVariantMap{
         {"label", QStringLiteral("Student ID")},
         {"value", QString::fromStdString(m_student->getID())}
+    });
+    rows.append(QVariantMap{
+        {"label", QStringLiteral("Role")},
+        {"value", UiHelpers::displayRoleName(*m_student)}
     });
 
     const QDate simDate = m_simulationDate.currentDate();

@@ -1,5 +1,6 @@
 #include "AcademicianMainFrame.h"
 #include "CourseGradingConfig.h"
+#include "UiHelpers.h"
 #include <QMap>
 #include <QPair>
 #include <QSet>
@@ -286,6 +287,10 @@ QVariantList AcademicianMainFrame::viewGeneralInfo() {
     rows.append(QVariantMap{
         {"label", QStringLiteral("Academician ID")},
         {"value", QString::fromStdString(m_academician->getID())}
+    });
+    rows.append(QVariantMap{
+        {"label", QStringLiteral("Role")},
+        {"value", UiHelpers::displayRoleName(*m_academician)}
     });
 
     const QString raw = QString::fromStdString(m_academician->viewGeneralInfo(m_storage));
