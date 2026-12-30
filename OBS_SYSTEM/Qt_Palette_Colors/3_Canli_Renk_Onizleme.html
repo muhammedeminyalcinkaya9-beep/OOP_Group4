@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Qt Palette & StyleSheet - 15 Hazır Renk Önizleme</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 32px; }
+  h1 { margin-top: 0; font-size: 24px; }
+  p.sub { color: #94a3b8; margin-bottom: 24px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+  .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; }
+  .title { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+  .desc { color: #94a3b8; font-size: 12px; margin-bottom: 12px; }
+  .preview-btn { width: 100%; border: none; border-radius: 8px; padding: 11px 14px; font-size: 14px; font-weight: 700; cursor: pointer; transition: background 0.15s; margin-bottom: 12px; }
+  .codes { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; background: #0f172a; padding: 10px; border-radius: 8px; line-height: 1.6; color: #cbd5e1; }
+  .codes span { color: #38bdf8; }
+</style>
+</head>
+<body>
+  <h1>Qt Palette &amp; StyleSheet — 15 Hazır Renk Önizlemesi</h1>
+  <p class="sub">Butonların üzerine gelerek Hover (fare üstündeyken) rengini canlı görebilir, altındaki HEX / RGB kodlarını Qt Designer Palette veya StyleSheet içine kopyalayabilirsin.</p>
+  <div class="grid" id="grid"></div>
+  <script>
+    const colors = [
+      { name: "1. Royal Blue", desc: "Ana İşlem / Kaydet", bg: "#2563EB", hover: "#1D4ED8", text: "#FFFFFF", rgb: "37, 99, 235" },
+      { name: "2. Navy Slate", desc: "Kurumsal Lacivert (OBS)", bg: "#263B60", hover: "#1D2E4B", text: "#FFFFFF", rgb: "38, 59, 96" },
+      { name: "3. Sky Cyan", desc: "Bilgi / Güncelle", bg: "#0284C7", hover: "#0369A1", text: "#FFFFFF", rgb: "2, 132, 199" },
+      { name: "4. Teal Mint", desc: "Petrol Yeşili / Sekme", bg: "#0D9488", hover: "#0F766E", text: "#FFFFFF", rgb: "13, 148, 136" },
+      { name: "5. Emerald Green", desc: "Onayla / Başarılı", bg: "#16A34A", hover: "#15803D", text: "#FFFFFF", rgb: "22, 163, 74" },
+      { name: "6. Indigo Violet", desc: "Modern Mor-Mavi", bg: "#4F46E5", hover: "#4338CA", text: "#FFFFFF", rgb: "79, 70, 229" },
+      { name: "7. Royal Purple", desc: "Özel İşlem / Simülasyon", bg: "#7C3AED", hover: "#6D28D9", text: "#FFFFFF", rgb: "124, 58, 237" },
+      { name: "8. Crimson Red", desc: "Sil / Reddet / Çıkış", bg: "#DC2626", hover: "#B91C1C", text: "#FFFFFF", rgb: "220, 38, 38" },
+      { name: "9. Rose Crimson", desc: "Bordo / Vurgu Aksiyonu", bg: "#E11D48", hover: "#BE123C", text: "#FFFFFF", rgb: "225, 29, 72" },
+      { name: "10. Amber Gold", desc: "Kehribar Sarısı / Uyarı", bg: "#D97706", hover: "#B45309", text: "#FFFFFF", rgb: "217, 119, 6" },
+      { name: "11. Warm Bronze & Gold", desc: "Koyu Menü Kategori Başlığı", bg: "#423828", hover: "#524632", text: "#FBBF24", rgb: "66, 56, 40" },
+      { name: "12. Sunset Orange", desc: "Canlı Turuncu", bg: "#EA580C", hover: "#C2410C", text: "#FFFFFF", rgb: "234, 88, 12" },
+      { name: "13. Charcoal Dark", desc: "Koyu Sidebar / Menü Butonu", bg: "#18181B", hover: "#27272A", text: "#E4E4E7", rgb: "24, 24, 27" },
+      { name: "14. Slate Gray", desc: "İkincil / Geri Dön / İptal", bg: "#475569", hover: "#334155", text: "#FFFFFF", rgb: "71, 85, 105" },
+      { name: "15. Soft Ice Surface", desc: "Açık Panel / Kart Rengi", bg: "#F1F5F9", hover: "#E2E8F0", text: "#0F172A", rgb: "241, 245, 249" }
+    ];
+    const grid = document.getElementById("grid");
+    colors.forEach(c => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <div class="title">${c.name}</div>
+        <div class="desc">${c.desc}</div>
+        <button class="preview-btn" style="background:${c.bg};color:${c.text}"
+          onmouseover="this.style.background='${c.hover}'"
+          onmouseout="this.style.background='${c.bg}'">${c.name} Örnek Buton</button>
+        <div class="codes">
+          HTML (HEX): <span>${c.bg}</span><br>
+          RGB: <span>${c.rgb}</span><br>
+          Hover HEX: <span>${c.hover}</span><br>
+          Yazı HEX: <span>${c.text}</span>
+        </div>`;
+      grid.appendChild(card);
+    });
+  </script>
+</body>
+</html>

@@ -13,10 +13,10 @@ GeneralInformationService_Student::~GeneralInformationService_Student() {
 
 std::string GeneralInformationService_Student::calculateClassLevel(std::string regYear, std::string prep) {
     if (prep == "NO")
-        return "Hazirlik";
+        return "Preparatory";
 
     if (studentId.size() < 4 || regYear.size() < 2)
-        return "Belirtilmedi";
+        return "Not Specified";
 
     try {
         int admissionYear = 2000 + std::stoi(regYear);
@@ -24,10 +24,16 @@ std::string GeneralInformationService_Student::calculateClassLevel(std::string r
         if (classNumber < 1)
             classNumber = 1;
 
-        return std::to_string(classNumber) + ". Sinif";
+        if (classNumber == 1)
+            return "1st Year";
+        if (classNumber == 2)
+            return "2nd Year";
+        if (classNumber == 3)
+            return "3rd Year";
+        return std::to_string(classNumber) + "th Year";
     }
     catch (...) {
-        return "Sinif bilgisi hesaplanamadi";
+        return "Could not calculate class level";
     }
 }
 
@@ -110,10 +116,10 @@ void GeneralInformationService_Student::loadGeneralInfo(std::string id, DataStor
 
 std::string GeneralInformationService_Student::getFormattedInfo() const {
     if (fullName.empty())
-        return "Ogrenci bilgisi bulunamadi.";
+        return "Student information not found.";
 
-    return "Ad Soyad: " + fullName +
-           "\nBolum: " + department +
-           "\nSinif: " + classOfStudent +
-           "\nAktif Ders Sayisi: " + std::to_string(activeCourseCount);
+    return "Full Name: " + fullName +
+           "\nDepartment: " + department +
+           "\nClass Level: " + classOfStudent +
+           "\nActive Courses: " + std::to_string(activeCourseCount);
 }

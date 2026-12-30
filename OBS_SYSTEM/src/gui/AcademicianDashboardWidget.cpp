@@ -389,9 +389,9 @@ void AcademicianDashboardWidget::populateGradesRoster() {
 
     QTableWidget* table = ui->gradesTable;
     table->clear();
-    table->setColumnCount(9);
+    table->setColumnCount(10);
     table->setHorizontalHeaderLabels(
-{"Student ID", "Full Name", "Midterm", "Quiz", "Lab", "Homework", "Final", "Avg. / Grade", "Action"});
+{"Student ID", "Full Name", "Midterm", "Quiz", "Lab", "Homework", "Project", "Final", "Avg. / Grade", "Action"});
     table->verticalHeader()->setVisible(false);
     table->verticalHeader()->setDefaultSectionSize(50);
     table->setShowGrid(false);
@@ -399,14 +399,14 @@ void AcademicianDashboardWidget::populateGradesRoster() {
     QHeaderView* header = table->horizontalHeader();
     header->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     header->setSectionResizeMode(1, QHeaderView::Stretch);
-    for (int col = 2; col <= 6; ++col) {
+    for (int col = 2; col <= 7; ++col) {
         header->setSectionResizeMode(col, QHeaderView::Fixed);
-        table->setColumnWidth(col, 72);
+        table->setColumnWidth(col, 66);
     }
-    header->setSectionResizeMode(7, QHeaderView::Fixed);
-    table->setColumnWidth(7, 100);
     header->setSectionResizeMode(8, QHeaderView::Fixed);
-    table->setColumnWidth(8, 95);
+    table->setColumnWidth(8, 96);
+    header->setSectionResizeMode(9, QHeaderView::Fixed);
+    table->setColumnWidth(9, 90);
     m_boundariesBtn->setEnabled(semesterStarted && !courseCode.isEmpty());
     m_finalizeBtn->setEnabled(false);
     if (!semesterStarted) {
@@ -420,7 +420,7 @@ void AcademicianDashboardWidget::populateGradesRoster() {
             QStringLiteral("."));
         empty->setForeground(QColor("#8d6e00"));
         table->setItem(0, 0, empty);
-        table->setSpan(0, 0, 1, 9);
+        table->setSpan(0, 0, 1, 10);
         return;
     }
 
@@ -439,7 +439,7 @@ void AcademicianDashboardWidget::populateGradesRoster() {
         auto* empty = new QTableWidgetItem(QStringLiteral("No active students enrolled in this course."));
         empty->setForeground(QColor("#68758a"));
         table->setItem(0, 0, empty);
-        table->setSpan(0, 0, 1, 9);
+        table->setSpan(0, 0, 1, 10);
         return;
     }
 
@@ -447,6 +447,7 @@ void AcademicianDashboardWidget::populateGradesRoster() {
     const bool hasQuiz = CourseGradingConfig::hasComponent(courseCode, QStringLiteral("quiz"));
     const bool hasLab = CourseGradingConfig::hasComponent(courseCode, QStringLiteral("lab"));
     const bool hasHw = CourseGradingConfig::hasComponent(courseCode, QStringLiteral("homework"));
+    const bool hasProj = CourseGradingConfig::hasComponent(courseCode, QStringLiteral("project"));
     const bool hasFin = CourseGradingConfig::hasComponent(courseCode, QStringLiteral("final"));
 
     auto makeScoreCell = [&](int row, int col, const QString& value, bool hasComp, bool periodOpen) -> QLineEdit* {
@@ -486,21 +487,22 @@ void AcademicianDashboardWidget::populateGradesRoster() {
         QLineEdit* quizEdit = makeScoreCell(r, 3, m.value("quiz").toString(), hasQuiz, semesterStarted);
         QLineEdit* labEdit = makeScoreCell(r, 4, m.value("lab").toString(), hasLab, semesterStarted);
         QLineEdit* hwEdit = makeScoreCell(r, 5, m.value("homework").toString(), hasHw, semesterStarted);
-        QLineEdit* finEdit = makeScoreCell(r, 6, m.value("finalExam").toString(), hasFin, finOpen);
+        QLineEdit* projEdit = makeScoreCell(r, 6, m.value("project").toString(), hasProj, semesterStarted);
+        QLineEdit* finEdit = makeScoreCell(r, 7, m.value("finalExam").toString(), hasFin, finOpen);
 
         const QString avgLetter = finOpen
                                       ? (m.value("average").toString() + " / " + m.value("letter").toString())
                                       : QStringLiteral("- / IP");
-        table->setItem(r, 7, new QTableWidgetItem(avgLetter));
+        table->setItem(r, 8, new QTableWidgetItem(avgLetter));
 
         auto* btnWrap = new QWidget(table);
         auto* btnLay = new QHBoxLayout(btnWrap);
         btnLay->setContentsMargins(4, 6, 4, 6);
         auto* saveBtn = UiHelpers::makeTableButton(QStringLiteral("Save"));
         connect(saveBtn, &QPushButton::clicked, this,
-                [this, stuNo, courseCode, hasMid, hasQuiz, hasLab, hasHw, hasFin,
+                [this, stuNo, courseCode, hasMid, hasQuiz, hasLab, hasHw, hasProj, hasFin,
                  midOpen, finOpen, semesterStarted,
-                 midEdit, quizEdit, labEdit, hwEdit, finEdit]() {
+                 midEdit, quizEdit, labEdit, hwEdit, projEdit, finEdit]() {
             QVariantMap scores;
             if (hasMid && midOpen && !midEdit->text().trimmed().isEmpty())
                 scores["midterm"] = midEdit->text().toDouble();
@@ -510,6 +512,8 @@ void AcademicianDashboardWidget::populateGradesRoster() {
                 scores["lab"] = labEdit->text().toDouble();
             if (hasHw && semesterStarted && !hwEdit->text().trimmed().isEmpty())
                 scores["homework"] = hwEdit->text().toDouble();
+            if (hasProj && semesterStarted && !projEdit->text().trimmed().isEmpty())
+                scores["project"] = projEdit->text().toDouble();
             if (hasFin && finOpen && !finEdit->text().trimmed().isEmpty())
                 scores["final"] = finEdit->text().toDouble();
 
@@ -520,7 +524,7 @@ void AcademicianDashboardWidget::populateGradesRoster() {
                 QTimer::singleShot(0, this, [this]() { populateGradesRoster(); });
         });
         btnLay->addWidget(saveBtn);
-        table->setCellWidget(r, 8, btnWrap);
+        table->setCellWidget(r, 9, btnWrap);
     }
 }
 void AcademicianDashboardWidget::editGradeBoundaries() {
@@ -650,7 +654,7 @@ void AcademicianDashboardWidget::populateAttendanceRoster() {
         table->setItem(r, 1, new QTableWidgetItem(m.value("name").toString()));
         table->setItem(r, 2, new QTableWidgetItem(
                                  m.value("absentHours").toString() + " / " +
-                                 m.value("totalHours").toString() + " saat"));
+                                 m.value("totalHours").toString() + " hrs"));
 
         auto* hoursEdit = new QLineEdit(table);
         hoursEdit->setPlaceholderText("+/- hrs");

@@ -86,10 +86,10 @@ void GeneralInformationService_Academician::loadGeneralInfo(
 
 std::string GeneralInformationService_Academician::getFormattedInfo() const {
     if (fullName.empty())
-        return "Akademisyen bilgisi bulunamadi.";
+        return "Academician information not found.";
 
-    return "Ad Soyad: " + fullName +
-           "\nBolum: " + department +
-           "\nVerdigi Ders Sayisi: " + std::to_string(givenCourseCount) +
-           "\nDanisman Oldugu Ogrenci Sayisi: " + std::to_string(adviseeCount);
+    return "Full Name: " + fullName +
+           "\nDepartment: " + department +
+           "\nCourses Taught: " + std::to_string(givenCourseCount) +
+           "\nAdvisee Count: " + std::to_string(adviseeCount);
 }

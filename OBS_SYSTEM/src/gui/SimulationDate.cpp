@@ -31,26 +31,25 @@ SimulationDate::SimulationDate(QObject *parent)
                 );
             const QString eventName = line.section('|', 1, 1).trimmed();
             const QString termField = line.section('|', 2, 2).trimmed();
-            const bool isSpring = termField.contains("Bahar", Qt::CaseInsensitive) ||
-                                  termField.contains("Spring", Qt::CaseInsensitive);
+            const bool isSpring = termField.contains("Spring", Qt::CaseInsensitive);
 
             if (date.isValid()) {
                 importantDates.append(date);
                 TermDates& target = isSpring ? m_spring : m_fall;
 
-                if (eventName == "Ders Kayitlari Baslangici")
+                if (eventName == "Course Registration Start")
                     target.registrationStart = date;
-                else if (eventName == "Ders Kayitlari Bitisi")
+                else if (eventName == "Course Registration End")
                     target.registrationEnd = date;
-                else if (eventName.contains("Donemi Ders Baslangici"))
+                else if (eventName.contains("Semester Classes Start"))
                     target.semesterStart = date;
-                else if (eventName == "Vize Sinavlari Baslangici")
+                else if (eventName == "Midterm Exams Start")
                     target.midtermStart = date;
-                else if (eventName == "Vize Sinavlari Bitisi")
+                else if (eventName == "Midterm Exams End")
                     target.midtermEnd = date;
-                else if (eventName == "Final Sinavlari Baslangici")
+                else if (eventName == "Final Exams Start")
                     target.finalStart = date;
-                else if (eventName.contains("Donemi Bitisi"))
+                else if (eventName.contains("Semester End"))
                     target.semesterEnd = date;
             }
         }
@@ -58,7 +57,7 @@ SimulationDate::SimulationDate(QObject *parent)
 
     std::sort(importantDates.begin(), importantDates.end());
 
-    // Baslangicta takvimdeki en erken tarihten (orn. Guz Ders Kayitlari Baslangici) baslat
+    // Start from the earliest date in the academic calendar (e.g., Fall Course Registration Start)
     if (!importantDates.isEmpty())
         m_currentDate = importantDates.first();
 }

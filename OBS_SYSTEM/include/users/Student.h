@@ -10,7 +10,7 @@
 class Student : public User {
 private:
     std::string advisorID;
-    StudentLayer studentLayer; // Student, StudentLayer'in sahibi (composition)
+    StudentLayer studentLayer; // Student owns StudentLayer (composition)
 
 public:
     Student(std::string aID,
@@ -28,7 +28,7 @@ public:
 
     std::string getRoleName() const override;
 
-    // StudentLayer uzerinden bu ogrencinin (this->ID) islemlerini cagiran metot bildirimleri
+    // Methods invoking operations for this student (this->ID) via StudentLayer
     std::string viewGeneralInfo(DataStorageManager& storage, int simYear = 2026);
     std::string viewAcademicCalendar(DataStorageManager& storage);
     std::string viewAdvisorInfo(DataStorageManager& storage);

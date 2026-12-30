@@ -1,0 +1,462 @@
+classDiagram
+    %% Relationship Legend:
+    %% <|-- : inherits (Inheritance)
+    %% *--  : has-a (Composition / Strong Ownership)
+    %% o--  : uses (Aggregation / Reference)
+    %% ..>  : uses (Dependency / File or Data Access)
+
+    %% ===== USER HIERARCHY (INHERITANCE & POLYMORPHISM) =====
+    class User {
+        <<Abstract>>
+        #string ID
+        #string password
+        #string fullname
+        #string department
+        +getID() string
+        +getFullname() string
+        +getDepartment() string
+        +getRoleName()* string
+    }
+    class Student {
+        -string advisorID
+        -StudentLayer studentLayer
+        +getAdvisorID() string
+        +getRoleName() string
+        +viewGeneralInfo(DataStorageManager, int) string
+        +viewGrades(DataStorageManager) string
+        +viewTranscript(DataStorageManager) string
+        +calculateAgno(DataStorageManager) double
+    }
+    class Academician {
+        -AcademicianLayer academicianLayer
+        +getRoleName() string
+        +viewGeneralInfo(DataStorageManager) string
+        +enterOrUpdateGrade(string, string, string, double, DataStorageManager) bool
+        +approveCourseRegistration(string, string, DataStorageManager) bool
+        +recordOrUpdateAttendance(string, string, int, DataStorageManager) bool
+    }
+
+    User <|-- Student : inherits
+    User <|-- Academician : inherits
+
+    %% ===== GUI, NAVIGATION & AUTHENTICATION =====
+    class MainWindow {
+        <<GUI Window>>
+        -FrameCaller m_frameCaller
+        -HomeWidget* m_homeWidget
+        -LoginWidget* m_loginWidget
+        -StudentDashboardWidget* m_studentDashboard
+        -AcademicianDashboardWidget* m_academicianDashboard
+    }
+    class FrameCaller {
+        <<GUI Navigation>>
+        -QString m_currentPage
+    }
+    class HomeWidget {
+        <<GUI Widget>>
+        -AuthFrame m_authFrame
+    }
+    class LoginWidget {
+        <<GUI Widget>>
+        -AuthFrame m_authFrame
+    }
+    class StudentDashboardWidget {
+        <<GUI Widget>>
+        -StudentMainFrame m_frame
+        -QString m_currentKey
+    }
+    class AcademicianDashboardWidget {
+        <<GUI Widget>>
+        -AcademicianMainFrame m_frame
+        -QString m_currentKey
+    }
+    class AuthFrame {
+        <<GUI Frame>>
+        -FrameCaller m_frameCaller
+        -AuthenticationLayer m_authLayer
+        -QString m_selectedRole
+    }
+    class AuthenticationLayer {
+        <<Auth Service>>
+        -DataStorageManager dtm
+        -vector~string~ usersList
+        +loginStudent(string, string) unique_ptr~Student~
+        +loginAcademician(string, string) unique_ptr~Academician~
+    }
+    class StudentMainFrame {
+        <<GUI Frame>>
+        -DataStorageManager m_storage
+        -unique_ptr~Student~ m_student
+    }
+    class AcademicianMainFrame {
+        <<GUI Frame>>
+        -DataStorageManager m_storage
+        -unique_ptr~Academician~ m_academician
+    }
+
+    MainWindow o-- FrameCaller : uses
+    MainWindow *-- HomeWidget : has-a
+    MainWindow *-- LoginWidget : has-a
+    MainWindow *-- StudentDashboardWidget : has-a
+    MainWindow *-- AcademicianDashboardWidget : has-a
+
+    HomeWidget o-- AuthFrame : uses
+    LoginWidget o-- AuthFrame : uses
+    StudentDashboardWidget o-- StudentMainFrame : uses
+    AcademicianDashboardWidget o-- AcademicianMainFrame : uses
+
+    AuthFrame o-- FrameCaller : uses
+    AuthFrame o-- StudentMainFrame : uses
+    AuthFrame o-- AcademicianMainFrame : uses
+    AuthFrame *-- AuthenticationLayer : has-a
+    AuthenticationLayer o-- DataStorageManager : uses
+    AuthenticationLayer ..> Student : uses
+    AuthenticationLayer ..> Academician : uses
+
+    StudentMainFrame o-- DataStorageManager : uses
+    AcademicianMainFrame o-- DataStorageManager : uses
+
+    %% ===== STUDENT CHAIN: Frame -> Student -> StudentLayer -> Services =====
+    StudentMainFrame *-- Student : has-a
+    Student *-- StudentLayer : has-a
+
+    class StudentLayer {
+        <<Facade>>
+        -GeneralOperationsService_Student generalOpsService
+        -CourseAndSemesterService_Student courseAndSemesterService
+        -UserService_Student userService_Student
+        +getGeneralInfo(string, DataStorageManager, int) string
+        +getGrades(string, DataStorageManager) string
+        +getAvailableCourses(string, DataStorageManager) string
+        +getTranscript(string, DataStorageManager) string
+        +changePassword(string, string, string, DataStorageManager) bool
+    }
+    class GeneralOperationsService_Student {
+        <<Main Service>>
+        -GeneralInformationService_Student generalInfoService
+        -AcademicCalendarService_Student academicCalendarService
+        -AdvisorInformationService_Student advisorInfoService
+        -ExamScheduleService_Student examScheduleService
+        -ScheduleService_Student scheduleService
+        +getGeneralInfo(string, DataStorageManager, int) string
+        +getAcademicCalendar(DataStorageManager) string
+        +getAdvisorInfo(string, DataStorageManager) string
+        +getExamSchedule(string, DataStorageManager) string
+        +getCourseSchedule(string, DataStorageManager) string
+    }
+    class CourseAndSemesterService_Student {
+        <<Main Service>>
+        -GradeInformationService_Student gradeInfoService
+        -CourseRegistrationService_Student courseRegistrationService
+        -SemesterGpaService_Student semesterGpaService
+        -TranscriptService_Student transcriptService
+        -AttendanceService_Student attendanceService
+        +getGrades(string, DataStorageManager) string
+        +submitCourseRegistration(DataStorageManager) bool
+        +getSemesterGpas(string, DataStorageManager) string
+        +getTranscript(string, DataStorageManager) string
+        +getAttendance(string, DataStorageManager) string
+    }
+    class UserService_Student {
+        <<Main Service>>
+        -PasswordChangeService_Student passwordChangeService
+        -TodoListService_Student todoListService
+        +changePassword(string, string, string, DataStorageManager) bool
+        +addTodoTask(string) void
+        +removeTodoTask(int) bool
+        +getTodoList() string
+    }
+
+    class GeneralInformationService_Student {
+        -string studentId
+        -string classOfStudent
+        +loadGeneralInfo(string, DataStorageManager, int) void
+        +getFormattedInfo() string
+    }
+    class AcademicCalendarService_Student {
+        -vector~string~ academicCalendarList
+        +loadAcademicCalendar(DataStorageManager) void
+        +getFormattedCalendar() string
+    }
+    class AdvisorInformationService_Student {
+        -string advisorID
+        -string advisorName
+        +loadAdvisorInfo(string, DataStorageManager) void
+        +getFormattedInfo() string
+    }
+    class ExamScheduleService_Student {
+        -vector~string~ activeCourseCodes
+        +loadExamSchedule(string, DataStorageManager) void
+        +getFormattedExamSchedule() string
+    }
+    class ScheduleService_Student {
+        -vector~string~ activeCourseCodes
+        +loadSchedule(string, DataStorageManager) void
+        +getFormattedSchedule() string
+    }
+    class GradeInformationService_Student {
+        -vector~string~ currentCourseCodes
+        +loadGrades(string, DataStorageManager) void
+        +getFormattedGrades() string
+    }
+    class CourseRegistrationService_Student {
+        -vector~string~ availableCourses
+        -vector~string~ selectedCourses
+        +loadAvailableCourses(string, DataStorageManager) void
+        +addCourseToSelection(string) bool
+        +submitRegistration(DataStorageManager) bool
+    }
+    class SemesterGpaService_Student {
+        -vector~string~ semesterNames
+        -vector~double~ semesterGpas
+        +loadSemesterGpas(string, DataStorageManager) void
+        +getFormattedSemesterGpas() string
+    }
+    class TranscriptService_Student {
+        -vector~string~ courseCodes
+        -vector~string~ letterGrades
+        +loadTranscript(string, DataStorageManager) void
+        +calculateAgno() double
+        +getFormattedTranscript() string
+    }
+    class AttendanceService_Student {
+        -vector~string~ courseCodes
+        -vector~int~ absenceCounts
+        +loadAttendance(string, DataStorageManager) void
+        +getFormattedAttendance() string
+    }
+    class PasswordChangeService_Student {
+        -string studentId
+        +changePassword(string, string, string, DataStorageManager) bool
+    }
+    class TodoListService_Student {
+        -vector~string~ todoItems
+        +addTask(string) void
+        +removeTask(int) bool
+        +getFormattedTodoList() string
+    }
+
+    StudentLayer *-- GeneralOperationsService_Student : has-a
+    StudentLayer *-- CourseAndSemesterService_Student : has-a
+    StudentLayer *-- UserService_Student : has-a
+
+    GeneralOperationsService_Student *-- GeneralInformationService_Student : has-a
+    GeneralOperationsService_Student *-- AcademicCalendarService_Student : has-a
+    GeneralOperationsService_Student *-- AdvisorInformationService_Student : has-a
+    GeneralOperationsService_Student *-- ExamScheduleService_Student : has-a
+    GeneralOperationsService_Student *-- ScheduleService_Student : has-a
+
+    CourseAndSemesterService_Student *-- GradeInformationService_Student : has-a
+    CourseAndSemesterService_Student *-- CourseRegistrationService_Student : has-a
+    CourseAndSemesterService_Student *-- SemesterGpaService_Student : has-a
+    CourseAndSemesterService_Student *-- TranscriptService_Student : has-a
+    CourseAndSemesterService_Student *-- AttendanceService_Student : has-a
+
+    UserService_Student *-- PasswordChangeService_Student : has-a
+    UserService_Student *-- TodoListService_Student : has-a
+
+    %% ===== ACADEMICIAN CHAIN: Frame -> Academician -> AcademicianLayer -> Services =====
+    AcademicianMainFrame *-- Academician : has-a
+    Academician *-- AcademicianLayer : has-a
+
+    class AcademicianLayer {
+        <<Facade>>
+        -GeneralOperationsService_Academician generalOperationsService
+        -CourseOperationsService_Academician courseOperationsService
+        -ExamOperationsService_Academician examOperationsService
+        -AdvisorOperationsService_Academician advisorOperationsService
+        -UserOperationsService_Academician userOperationsService
+        +getGeneralInfo(string, DataStorageManager) string
+        +recordOrUpdateAttendance(string, string, int, DataStorageManager) bool
+        +enterOrUpdateGrade(string, string, string, double, DataStorageManager) bool
+        +approveCourseRegistration(string, string, DataStorageManager) bool
+        +changePassword(string, string, string, DataStorageManager) bool
+    }
+    class GeneralOperationsService_Academician {
+        <<Main Service>>
+        -GeneralInformationService_Academician generalInfoService
+        +getGeneralInfo(string, DataStorageManager) string
+    }
+    class CourseOperationsService_Academician {
+        <<Main Service>>
+        -AcademicCalendarService_Academician academicCalendarService
+        -CourseScheduleService_Academician courseScheduleService
+        -AttendanceService_Academician attendanceService
+        +getAcademicCalendar(DataStorageManager) string
+        +getCourseSchedule(string, DataStorageManager) string
+        +getClassList(string, DataStorageManager) string
+        +recordOrUpdateAttendance(string, string, int, DataStorageManager) bool
+    }
+    class ExamOperationsService_Academician {
+        <<Main Service>>
+        -ExamScheduleService_Academician examScheduleService
+        -GradeEnteringService_Academician gradeEnteringService
+        +getExamSchedule(string, DataStorageManager) string
+        +getCourseGrades(string, string, string, DataStorageManager) string
+        +enterOrUpdateGrade(string, string, string, double, DataStorageManager) bool
+        +assignLetterGrade(string, string, string, DataStorageManager) bool
+    }
+    class AdvisorOperationsService_Academician {
+        <<Main Service>>
+        -AdviseeListService_Academician adviseeListService
+        -CourseRegistrationApprovalService_Academician courseRegistrationApprovalService
+        +getAdvisees(string, DataStorageManager) string
+        +getPendingRegistrations(string, string, DataStorageManager) string
+        +approveCourseRegistration(string, string, DataStorageManager) bool
+        +rejectCourseRegistration(string, string, DataStorageManager) bool
+    }
+    class UserOperationsService_Academician {
+        <<Main Service>>
+        -PasswordChangeService_Academician passwordChangeService
+        -TodoListService_Academician todoListService
+        +changePassword(string, string, string, DataStorageManager) bool
+        +addTodoTask(string) void
+        +removeTodoTask(int) bool
+        +getTodoList() string
+    }
+
+    class GeneralInformationService_Academician {
+        -string academicianId
+        -int givenCourseCount
+        +loadGeneralInfo(string, DataStorageManager) void
+        +getFormattedInfo() string
+    }
+    class AcademicCalendarService_Academician {
+        -vector~string~ academicCalendarList
+        +loadAcademicCalendar(DataStorageManager) void
+        +getFormattedCalendar() string
+    }
+    class CourseScheduleService_Academician {
+        -vector~string~ givenCourseCodes
+        +loadSchedule(string, DataStorageManager) void
+        +getFormattedSchedule() string
+        +getFormattedClassList(string, DataStorageManager) string
+    }
+    class AttendanceService_Academician {
+        -string selectedCourseCode
+        -vector~int~ absenceCounts
+        +loadCourseAttendance(string, string, DataStorageManager) void
+        +recordOrUpdateAttendance(string, string, int, DataStorageManager) bool
+    }
+    class ExamScheduleService_Academician {
+        -vector~string~ givenCourseCodes
+        +loadExamSchedule(string, DataStorageManager) void
+        +getFormattedExamSchedule() string
+    }
+    class GradeEnteringService_Academician {
+        -string selectedCourseCode
+        -vector~double~ scores
+        +loadCourseGrades(string, string, string, DataStorageManager) void
+        +enterOrUpdateGrade(string, string, string, double, DataStorageManager) bool
+        +assignLetterGrade(string, string, string, DataStorageManager) bool
+    }
+    class AdviseeListService_Academician {
+        -vector~string~ adviseeIds
+        +loadAdvisees(string, DataStorageManager) void
+        +getFormattedAdvisees() string
+    }
+    class CourseRegistrationApprovalService_Academician {
+        -vector~string~ pendingCourses
+        +loadPendingRegistrations(string, string, DataStorageManager) void
+        +approveCourseRegistration(string, string, DataStorageManager) bool
+        +rejectCourseRegistration(string, string, DataStorageManager) bool
+    }
+    class PasswordChangeService_Academician {
+        -string academicianId
+        +changePassword(string, string, string, DataStorageManager) bool
+    }
+    class TodoListService_Academician {
+        -vector~string~ todoItems
+        +addTask(string) void
+        +removeTask(int) bool
+        +getFormattedTodoList() string
+    }
+
+    AcademicianLayer *-- GeneralOperationsService_Academician : has-a
+    AcademicianLayer *-- CourseOperationsService_Academician : has-a
+    AcademicianLayer *-- ExamOperationsService_Academician : has-a
+    AcademicianLayer *-- AdvisorOperationsService_Academician : has-a
+    AcademicianLayer *-- UserOperationsService_Academician : has-a
+
+    GeneralOperationsService_Academician *-- GeneralInformationService_Academician : has-a
+
+    CourseOperationsService_Academician *-- AcademicCalendarService_Academician : has-a
+    CourseOperationsService_Academician *-- CourseScheduleService_Academician : has-a
+    CourseOperationsService_Academician *-- AttendanceService_Academician : has-a
+
+    ExamOperationsService_Academician *-- ExamScheduleService_Academician : has-a
+    ExamOperationsService_Academician *-- GradeEnteringService_Academician : has-a
+
+    AdvisorOperationsService_Academician *-- AdviseeListService_Academician : has-a
+    AdvisorOperationsService_Academician *-- CourseRegistrationApprovalService_Academician : has-a
+
+    UserOperationsService_Academician *-- PasswordChangeService_Academician : has-a
+    UserOperationsService_Academician *-- TodoListService_Academician : has-a
+
+    %% ===== DATA STORAGE LAYER =====
+    class DataStorageManager {
+        <<Storage Manager>>
+        -vector~string~ usersList
+        -vector~string~ attendanceList
+        -vector~string~ enrollmentsList
+        -vector~string~ gradesList
+        -vector~string~ courseList
+        -vector~string~ academicCalendarList
+        -vector~string~ examScheduleList
+        -vector~string~ scheduleList
+        -vector~string~ gradeBoundariesList
+        +readSelectFile(string) bool
+        +updateFile(string) bool
+        +getUsersList() vector~string~
+        +getAttendanceList() vector~string~
+        +getEnrollmentsList() vector~string~
+        +getGradesList() vector~string~
+        +getCourseList() vector~string~
+        +getAcademicCalendarList() vector~string~
+        +getExamScheduleList() vector~string~
+        +getScheduleList() vector~string~
+        +getGradeBoundariesList() vector~string~
+    }
+
+    class UsersTxt["users.txt"]
+    class CoursesTxt["courses.txt"]
+    class EnrollmentsTxt["enrollments.txt"]
+    class GradesTxt["grades.txt"]
+    class GradeBoundariesTxt["grade_boundaries.txt"]
+    class AttendanceTxt["attendance.txt"]
+    class AcademicCalendarTxt["academic_calendar.txt"]
+    class ExamScheduleTxt["exam_schedule.txt"]
+    class ScheduleTxt["schedule.txt"]
+
+    DataStorageManager ..> UsersTxt : uses
+    DataStorageManager ..> CoursesTxt : uses
+    DataStorageManager ..> EnrollmentsTxt : uses
+    DataStorageManager ..> GradesTxt : uses
+    DataStorageManager ..> GradeBoundariesTxt : uses
+    DataStorageManager ..> AttendanceTxt : uses
+    DataStorageManager ..> AcademicCalendarTxt : uses
+    DataStorageManager ..> ExamScheduleTxt : uses
+    DataStorageManager ..> ScheduleTxt : uses
+
+    %% ===== SUB-SERVICES -> DataStorageManager =====
+    GeneralInformationService_Student ..> DataStorageManager : uses
+    AdvisorInformationService_Student ..> DataStorageManager : uses
+    AcademicCalendarService_Student ..> DataStorageManager : uses
+    ExamScheduleService_Student ..> DataStorageManager : uses
+    ScheduleService_Student ..> DataStorageManager : uses
+    GradeInformationService_Student ..> DataStorageManager : uses
+    CourseRegistrationService_Student ..> DataStorageManager : uses
+    SemesterGpaService_Student ..> DataStorageManager : uses
+    TranscriptService_Student ..> DataStorageManager : uses
+    AttendanceService_Student ..> DataStorageManager : uses
+    PasswordChangeService_Student ..> DataStorageManager : uses
+
+    GeneralInformationService_Academician ..> DataStorageManager : uses
+    AcademicCalendarService_Academician ..> DataStorageManager : uses
+    CourseScheduleService_Academician ..> DataStorageManager : uses
+    AttendanceService_Academician ..> DataStorageManager : uses
+    ExamScheduleService_Academician ..> DataStorageManager : uses
+    GradeEnteringService_Academician ..> DataStorageManager : uses
+    AdviseeListService_Academician ..> DataStorageManager : uses
+    CourseRegistrationApprovalService_Academician ..> DataStorageManager : uses
+    PasswordChangeService_Academician ..> DataStorageManager : uses

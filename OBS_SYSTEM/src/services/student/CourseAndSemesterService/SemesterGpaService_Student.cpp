@@ -60,7 +60,7 @@ void SemesterGpaService_Student::calculateAllSemesters() {
 
             if (colon != std::string::npos) {
                 const std::string grade = item.substr(colon + 1);
-                // IP ve PENDING puan döndürmediği için sayılmaz
+                // IP and PENDING are excluded because they return a negative grade point.
                 if (letterGradeToPoint(grade) >= 0.0)
                     latestGrades[item.substr(0, colon)] = grade;
             }
@@ -139,7 +139,7 @@ double SemesterGpaService_Student::getSemesterGpa(int semesterIndex) const {
 
 std::string SemesterGpaService_Student::getFormattedSemesterGpas() const {
     if (semesterGpas.empty())
-        return "Donem bilgisi kayitli olmadigi icin donem ortalamasi hesaplanamiyor.";
+        return "Semester GPA cannot be calculated because semester information is not recorded.";
 
     std::string result;
     for (std::size_t i = 0; i < semesterGpas.size(); ++i) {

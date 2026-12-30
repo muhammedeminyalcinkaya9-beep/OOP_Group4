@@ -21,7 +21,7 @@ bool TodoListService_Academician::removeTask(int index) {
 
 std::string TodoListService_Academician::getFormattedTodoList() const {
     if (todoItems.empty())
-        return "Yapilacak gorev yok.";
+        return "No pending tasks.";
 
     std::string result;
     for (std::size_t i = 0; i < todoItems.size(); ++i) {

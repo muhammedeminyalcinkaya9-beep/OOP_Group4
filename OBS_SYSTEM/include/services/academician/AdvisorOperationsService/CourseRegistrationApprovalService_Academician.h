@@ -5,15 +5,15 @@
 #include <vector>
 #include "DataStorageManager.h"
 
-// Danisman akademisyen, kendi ogrencilerinin sectigi ders kayitlarini goruntuler ve onaylar/reddeder.
-// Veri kaynaklari: users.txt (danismanin ogrencileri) + enrollments.txt + courses.txt (kontenjan)
+// Advisor academician views and approves/rejects course registrations submitted by their advisees.
+// Data sources: users.txt (advisor's students) + enrollments.txt + courses.txt (quota)
 class CourseRegistrationApprovalService_Academician {
 private:
-    std::string academicianId;                  // Danisman akademisyenin ID'si
-    std::string targetStudentId;                // Kaydi incelenen ogrencinin numarasi
-    std::vector<std::string> usersList;         // users.txt: bu hocanin danismani oldugu ogrenciler
-    std::vector<std::string> enrollmentsList;   // enrollments.txt: ogrencinin ders kayitlari
-    std::vector<std::string> pendingCourses;    // Onay bekleyen ders kodlari
+    std::string academicianId;                  // Advisor academician ID
+    std::string targetStudentId;                // ID of the student whose registration is inspected
+    std::vector<std::string> usersList;         // users.txt: students advised by this academician
+    std::vector<std::string> enrollmentsList;   // enrollments.txt: student's course enrollments
+    std::vector<std::string> pendingCourses;    // Pending course codes awaiting approval
 
     bool isAdvisorOfStudent(std::string studentId) const;
     void parsePendingCourses();

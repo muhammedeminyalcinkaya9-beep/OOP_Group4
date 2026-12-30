@@ -128,7 +128,7 @@ int TranscriptService_Student::getTotalCompletedCredits() const {
 
 std::string TranscriptService_Student::getFormattedTranscript() const {
     if (courseCodes.empty())
-        return "Tamamlanmis ders bulunamadi.";
+        return "No completed courses found.";
 
     std::string result;
     for (std::size_t i = 0; i < courseCodes.size(); ++i) {
@@ -136,10 +136,10 @@ std::string TranscriptService_Student::getFormattedTranscript() const {
             result += '\n';
         const int credit = i < credits.size() ? credits[i] : 0;
         result += courseCodes[i] + " | " + letterGrades[i] + " | " +
-                  std::to_string(credit) + " kredi";
+                  std::to_string(credit) + " credits";
     }
 
-    result += "\nToplam kredi: " + std::to_string(getTotalCompletedCredits());
-    result += "\nAGNO: " + std::to_string(calculateAgno());
+    result += "\nTotal Credits: " + std::to_string(getTotalCompletedCredits());
+    result += "\nCGPA: " + std::to_string(calculateAgno());
     return result;
 }

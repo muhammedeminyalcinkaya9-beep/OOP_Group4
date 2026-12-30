@@ -18,19 +18,19 @@ public:
     StudentLayer();
     ~StudentLayer();
 
-    // Ana servis erisim metotlari
+    // Main service accessors
     GeneralOperationsService_Student& getGeneralOpsService();
     CourseAndSemesterService_Student& getCourseAndSemesterService();
     UserService_Student& getUserService();
 
-    // GeneralOperationsService_Student metotlarini cagiran Facade metotlari
+    // Facade methods delegating to GeneralOperationsService_Student
     std::string getGeneralInfo(std::string studentId, DataStorageManager& storage, int simYear = 2026);
     std::string getAcademicCalendar(DataStorageManager& storage);
     std::string getAdvisorInfo(std::string studentId, DataStorageManager& storage);
     std::string getExamSchedule(std::string studentId, DataStorageManager& storage);
     std::string getCourseSchedule(std::string studentId, DataStorageManager& storage);
 
-    // CourseAndSemesterService_Student metotlarini cagiran Facade metotlari
+    // Facade methods delegating to CourseAndSemesterService_Student
     std::string getGrades(std::string studentId, DataStorageManager& storage);
     std::string getGradesByCourse(std::string studentId, std::string courseCode, DataStorageManager& storage);
     std::vector<std::string> getActiveCourseCodes(std::string studentId, DataStorageManager& storage);
@@ -44,7 +44,7 @@ public:
     double getAgno(std::string studentId, DataStorageManager& storage);
     std::string getAttendance(std::string studentId, DataStorageManager& storage);
 
-    // UserService_Student metotlarini cagiran Facade metotlari
+    // Facade methods delegating to UserService_Student
     bool changePassword(std::string studentId,
                         std::string oldPassword,
                         std::string newPassword,

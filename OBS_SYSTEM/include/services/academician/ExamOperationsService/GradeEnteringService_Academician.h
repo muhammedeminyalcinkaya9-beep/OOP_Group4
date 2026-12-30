@@ -5,17 +5,17 @@
 #include <vector>
 #include "DataStorageManager.h"
 
-// Akademisyen verdigi derslerin sinav notlarini (midterm, final, lab) girer/gunceller.
-// Veri kaynaklari: courses.txt (hocanin verdigi dersler) + grades.txt ([DERS:SINAV] bloklari)
+// Academician enters and updates exam scores (midterm, final, lab, etc.) for their courses.
+// Data sources: courses.txt (instructor's courses) + grades.txt ([COURSE:EXAM] blocks)
 class GradeEnteringService_Academician {
 private:
-    std::string academicianId;             // Giris yapan akademisyenin ID'si
-    std::string selectedCourseCode;        // Not girilecek ders kodu (ornek: CENG113)
-    std::string selectedExamType;          // Sinav turu (midterm, final, lab)
-    std::vector<std::string> courseList;   // courses.txt satirlari (hocanin derslerini bulmak icin)
-    std::vector<std::string> gradesList;   // grades.txt satirlari
-    std::vector<std::string> studentIds;   // Dersi alan ogrenci numaralari
-    std::vector<double> scores;            // studentIds ile ayni sirada ogrenci notlari
+    std::string academicianId;             // Logged-in academician ID
+    std::string selectedCourseCode;        // Course code for grade entry (e.g., CENG113)
+    std::string selectedExamType;          // Exam type (midterm, final, lab, quiz, homework)
+    std::vector<std::string> courseList;   // Lines from courses.txt (to verify instructor's courses)
+    std::vector<std::string> gradesList;   // Lines from grades.txt
+    std::vector<std::string> studentIds;   // Enrolled student IDs
+    std::vector<double> scores;            // Student scores aligned with studentIds
 
     bool isInstructorOfCourse(std::string courseCode) const;
     void parseCourseGrades();

@@ -14,7 +14,7 @@ void AdvisorInformationService_Student::parseAdvisorInfo(std::vector<std::string
     advisorName = "";
     advisorDepartment = "";
 
-    // Önce öğrencinin danışman ID'sini bul.
+    // First find the student's advisor ID.
     for (const std::string& line : usersList) {
         std::stringstream ss(line);
         std::string field;
@@ -24,7 +24,7 @@ void AdvisorInformationService_Student::parseAdvisorInfo(std::vector<std::string
             fields.push_back(field);
         }
 
-        // Öğrenci kaydında 6. alan danışman ID'sidir.
+        // Field 6 in the student record is the advisor ID.
         if (fields.size() >= 6 && fields[0] == "STUDENT" &&
             fields[1] == studentId) {
             advisorID = fields[5];
@@ -35,7 +35,7 @@ void AdvisorInformationService_Student::parseAdvisorInfo(std::vector<std::string
     if (advisorID.empty() || advisorID == "-")
         return;
 
-    // Danışman ID'sine sahip akademisyeni bul.
+    // Find the academician matching advisorID.
     for (const std::string& line : usersList) {
         std::stringstream ss(line);
         std::string field;
@@ -45,7 +45,7 @@ void AdvisorInformationService_Student::parseAdvisorInfo(std::vector<std::string
             fields.push_back(field);
         }
 
-        // Akademisyen kaydında 4. alan ad, 5. alan bölümdür.
+        // Field 4 is full name and field 5 is department in the academician record.
         if (fields.size() >= 5 && fields[0] == "ACADEMICIAN" &&
             fields[1] == advisorID) {
             advisorName = fields[3];
@@ -67,9 +67,9 @@ void AdvisorInformationService_Student::loadAdvisorInfo(
 
 std::string AdvisorInformationService_Student::getFormattedInfo() const {
     if (advisorID.empty() || advisorName.empty()) {
-        return "Danisman bilgisi bulunamadi.";
+        return "Advisor information not found.";
     }
 
-    return "Danisman: " + advisorName +
-           "\nBolum: " + advisorDepartment;
+    return "Advisor: " + advisorName +
+           "\nDepartment: " + advisorDepartment;
 }

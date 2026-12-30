@@ -60,7 +60,7 @@ QPushButton#academicianRoleBtn:hover {
    <item>
     <spacer name="topSpacer">
      <property name="orientation">
-      <enum>Qt::Vertical</enum>
+      <enum>Qt::Orientation::Vertical</enum>
      </property>
      <property name="sizeHint" stdset="0">
       <size>
@@ -75,7 +75,7 @@ QPushButton#academicianRoleBtn:hover {
      <item>
       <spacer name="leftSpacer">
        <property name="orientation">
-        <enum>Qt::Horizontal</enum>
+        <enum>Qt::Orientation::Horizontal</enum>
        </property>
        <property name="sizeHint" stdset="0">
         <size>
@@ -96,7 +96,7 @@ QPushButton#academicianRoleBtn:hover {
           <string>University Information System</string>
          </property>
          <property name="alignment">
-          <set>Qt::AlignCenter</set>
+          <set>Qt::AlignmentFlag::AlignCenter</set>
          </property>
         </widget>
        </item>
@@ -106,7 +106,7 @@ QPushButton#academicianRoleBtn:hover {
           <string>Student and Academician Portal</string>
          </property>
          <property name="alignment">
-          <set>Qt::AlignCenter</set>
+          <set>Qt::AlignmentFlag::AlignCenter</set>
          </property>
         </widget>
        </item>
@@ -123,6 +123,10 @@ QPushButton#academicianRoleBtn:hover {
            <width>440</width>
            <height>310</height>
           </size>
+         </property>
+         <property name="styleSheet">
+          <string notr="true">QFrame#roleCard { background-color: #D97706; border: 1px solid #B45309; border-radius: 16px; }
+</string>
          </property>
          <layout class="QVBoxLayout" name="cardLayout">
           <property name="spacing">
@@ -146,7 +150,7 @@ QPushButton#academicianRoleBtn:hover {
              <string>Select Login Type</string>
             </property>
             <property name="alignment">
-             <set>Qt::AlignCenter</set>
+             <set>Qt::AlignmentFlag::AlignCenter</set>
             </property>
            </widget>
           </item>
@@ -160,6 +164,10 @@ QPushButton#academicianRoleBtn:hover {
             </property>
             <property name="cursor">
              <cursorShape>PointingHandCursor</cursorShape>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">QPushButton { background-color: #E11D48; color: #FFFFFF; border-radius: 6px; padding: 6px 12px; font-weight: bold; }
+QPushButton:hover { background-color: #BE123C; }</string>
             </property>
             <property name="text">
              <string>STUDENT LOGIN</string>
@@ -177,6 +185,11 @@ QPushButton#academicianRoleBtn:hover {
             <property name="cursor">
              <cursorShape>PointingHandCursor</cursorShape>
             </property>
+            <property name="styleSheet">
+             <string notr="true">QPushButton { background-color: #E11D48; color: #FFFFFF; border-radius: 6px; padding: 6px 12px; font-weight: bold; }
+QPushButton:hover { background-color: #BE123C; }
+</string>
+            </property>
             <property name="text">
              <string>ACADEMICIAN LOGIN</string>
             </property>
@@ -190,7 +203,7 @@ QPushButton#academicianRoleBtn:hover {
      <item>
       <spacer name="rightSpacer">
        <property name="orientation">
-        <enum>Qt::Horizontal</enum>
+        <enum>Qt::Orientation::Horizontal</enum>
        </property>
        <property name="sizeHint" stdset="0">
         <size>
@@ -205,7 +218,7 @@ QPushButton#academicianRoleBtn:hover {
    <item>
     <spacer name="bottomSpacer">
      <property name="orientation">
-      <enum>Qt::Vertical</enum>
+      <enum>Qt::Orientation::Vertical</enum>
      </property>
      <property name="sizeHint" stdset="0">
       <size>

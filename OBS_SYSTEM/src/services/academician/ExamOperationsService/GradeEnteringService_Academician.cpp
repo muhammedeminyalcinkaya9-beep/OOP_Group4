@@ -214,9 +214,9 @@ const std::vector<double>& GradeEnteringService_Academician::getScores() const {
 
 std::string GradeEnteringService_Academician::getFormattedCourseGrades() const {
     if (selectedCourseCode.empty())
-        return "Bu dersi verme yetkiniz yok.";
+        return "You are not authorized to teach this course.";
     if (studentIds.empty())
-        return "Bu sinav icin not girilmemis.";
+        return "No grades entered for this exam.";
 
     std::string result;
     for (std::size_t i = 0; i < studentIds.size(); ++i) {

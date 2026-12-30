@@ -8,10 +8,10 @@
 #include <cmath>
 
 namespace {
-    // Sıra: AA, BA, BB, CB, CC, DC, DD, FD (altı FF)
+    // Order: AA, BA, BB, CB, CC, DC, DD, FD (below FD is FF)
     QString calcPreviewLetter(double avg, const QList<int>& limits) {
         static const QStringList letters = {"AA", "BA", "BB", "CB", "CC", "DC", "DD", "FD"};
-        const double rounded = qRound(avg * 10.0) / 10.0; // ekranda görünen ortalama
+        const double rounded = qRound(avg * 10.0) / 10.0; // displayed rounded average
         for (int i = 0; i < letters.size(); ++i) {
             if (rounded >= limits[i])
                 return letters[i];
@@ -19,11 +19,11 @@ namespace {
         return QStringLiteral("FF");
     }
 
-    // Ders tekrarinda/yukseltmede onceki donemin sinav notu ve devamsizlik kayitlarini temizler
+    // Clears previous term exam scores and attendance records when a retake or grade improvement is approved
     void clearStudentCourseGradesAndAttendance(DataStorageManager& storage,
                                                const std::string& studentId,
                                                const std::string& courseCode) {
-        // 1) Eski sinav notlarini temizle ([COURSE:examType] bolumlerinden)
+        // 1) Remove previous exam scores (from [COURSE:examType] sections)
         std::vector<std::string>& grades = storage.getGradesList();
         std::vector<std::string> cleanedGrades;
         cleanedGrades.reserve(grades.size());
@@ -53,7 +53,7 @@ namespace {
                 grades = originalGrades;
         }
 
-        // 2) Eski devamsizlik kaydini temizle ([COURSE] bolumunden)
+        // 2) Remove previous attendance record (from [COURSE] section)
         std::vector<std::string>& attendance = storage.getAttendanceList();
         std::vector<std::string> cleanedAttendance;
         cleanedAttendance.reserve(attendance.size());
@@ -90,6 +90,7 @@ QString acadExamTypeLabel(const QString& rawType) {
     if (t == "midterm") return QStringLiteral("Midterm");
     if (t == "final") return QStringLiteral("Final");
     if (t == "lab") return QStringLiteral("Lab");
+    if (t == "project") return QStringLiteral("Project");
     return rawType.trimmed();
 }
 
@@ -220,7 +221,7 @@ QString AcademicianMainFrame::evaluateCoursePrerequisites(const QString& student
             if (colon > 0) {
                 const QString c = parts[i].left(colon).trimmed();
                 const QString g = parts[i].mid(colon + 1).trimmed();
-                // Gecmis basarili harf notu varsa kaybetme, yoksa en guncel durumu yaz
+                // Preserve a prior passing letter grade if one exists; otherwise store the latest status
                 if (!isPassing(studentGrades.value(c)))
                     studentGrades[c] = g;
             }
@@ -294,18 +295,16 @@ QVariantList AcademicianMainFrame::viewGeneralInfo() {
     });
 
     const QString raw = QString::fromStdString(m_academician->viewGeneralInfo(m_storage));
-    for (const QString& line : raw.split('\n', Qt::SkipEmptyParts)) {
-        const int colon = line.indexOf(':');
-        if (colon > 0) {
-            QString key = line.left(colon).trimmed();
-            if (key == "Ad Soyad") key = QStringLiteral("Full Name");
-            else if (key == "Bolum") key = QStringLiteral("Department");
-            else if (key == "Verdigi Ders Sayisi") key = QStringLiteral("Courses Taught");
-            else if (key == "Danisman Oldugu Ogrenci Sayisi") key = QStringLiteral("Advisee Count");
-            rows.append(QVariantMap{
-                {"label", key},
-                {"value", line.mid(colon + 1).trimmed()}
-            });
+    if (!raw.contains("not found", Qt::CaseInsensitive)) {
+        for (const QString& line : raw.split('\n', Qt::SkipEmptyParts)) {
+            const int colon = line.indexOf(':');
+            if (colon > 0) {
+                const QString key = line.left(colon).trimmed();
+                rows.append(QVariantMap{
+                    {"label", key},
+                    {"value", line.mid(colon + 1).trimmed()}
+                });
+            }
         }
     }
 
@@ -340,7 +339,7 @@ QVariantList AcademicianMainFrame::viewAdvisees() {
         return rows;
 
     const QString raw = QString::fromStdString(m_academician->viewAdvisees(m_storage));
-    if (raw.contains("bulunamadi"))
+    if (raw.contains("not found", Qt::CaseInsensitive) || raw.contains("No advisee", Qt::CaseInsensitive))
         return rows;
 
     for (const QString& line : raw.split('\n', Qt::SkipEmptyParts)) {
@@ -372,7 +371,7 @@ QVariantList AcademicianMainFrame::viewGivenCourses() {
         const QStringList parts = QString::fromStdString(line).split('|');
         if (parts.size() >= 5 && parts[4].trimmed() == acadId) {
             const QString code = parts[0].trimmed();
-            if (code.isEmpty() || code == "dersKodu" || seen.contains(code) || !isCourseInActiveTerm(code))
+            if (code.isEmpty() || code == "courseCode" || seen.contains(code) || !isCourseInActiveTerm(code))
                 continue;
             seen.insert(code);
             rows.append(QVariantMap{
@@ -390,7 +389,7 @@ QVariantList AcademicianMainFrame::viewCourseSchedule() {
         return rows;
 
     const QString raw = QString::fromStdString(m_academician->viewCourseSchedule(m_storage));
-    if (raw.contains("bulunamadi"))
+    if (raw.contains("not found", Qt::CaseInsensitive) || raw.contains("No weekly schedule", Qt::CaseInsensitive))
         return rows;
 
     for (const QString& line : raw.split('\n', Qt::SkipEmptyParts)) {
@@ -417,7 +416,7 @@ QVariantList AcademicianMainFrame::viewExamSchedule() {
         return rows;
 
     const QString raw = QString::fromStdString(m_academician->viewExamSchedule(m_storage));
-    if (raw.contains("bulunamadi"))
+    if (raw.contains("not found", Qt::CaseInsensitive) || raw.contains("No exam schedule", Qt::CaseInsensitive))
         return rows;
 
     for (const QString& line : raw.split('\n', Qt::SkipEmptyParts)) {
@@ -449,7 +448,7 @@ QVariantList AcademicianMainFrame::viewTodoList() {
         return rows;
 
     const QString raw = QString::fromStdString(m_academician->viewTodoList());
-    if (raw == "Yapilacak gorev yok.")
+    if (raw == "No pending tasks.")
         return rows;
 
     const QStringList lines = raw.split('\n', Qt::SkipEmptyParts);
@@ -477,7 +476,7 @@ QVariantList AcademicianMainFrame::viewPendingRegistrations() {
 
         const QString rawPending = QString::fromStdString(
             m_academician->viewPendingRegistrations(stuNo.toStdString(), m_storage));
-        if (rawPending.contains("yok") || rawPending.contains("bulunamadi"))
+        if (rawPending.contains("No pending", Qt::CaseInsensitive) || rawPending.contains("not found", Qt::CaseInsensitive))
             continue;
 
         for (const QString& codeLine : rawPending.split('\n', Qt::SkipEmptyParts)) {
@@ -520,7 +519,7 @@ QVariantMap AcademicianMainFrame::approveCourseRegistration(const QString& stude
     const std::string code = cleanCode.toStdString();
 
     if (approve) {
-        // On kosul kontrolu
+        // Prerequisite check
         bool prereqMet = true;
         const QString prereqText = evaluateCoursePrerequisites(cleanStuNo, cleanCode, prereqMet);
         if (!prereqMet) {
@@ -530,7 +529,7 @@ QVariantMap AcademicianMainFrame::approveCourseRegistration(const QString& stude
             };
         }
 
-        // Kontenjan kontrolu (mevcut IP kayitli ogrenci sayisi)
+        // Quota check (currently enrolled IP student count)
         int quota = 0;
         for (const std::string& cline : m_storage.getCourseList()) {
             if (cline.empty() || cline[0] == '#')
@@ -596,12 +595,12 @@ QVariantList AcademicianMainFrame::viewCourseRoster(const QString& courseCode) {
     const QString code = courseCode.trimmed();
     const QString rawClass = QString::fromStdString(
         m_academician->viewClassList(code.toStdString(), m_storage));
-    if (rawClass.contains("bulunamadi"))
+    if (rawClass.contains("not found", Qt::CaseInsensitive) || rawClass.contains("No active students", Qt::CaseInsensitive))
         return rows;
 
     auto parseScoreMap = [](const QString& raw) {
         QMap<QString, QString> map;
-        if (raw.contains("yetkiniz yok") || raw.contains("not girilmemis"))
+        if (raw.contains("not authorized", Qt::CaseInsensitive) || raw.contains("No grades", Qt::CaseInsensitive))
             return map;
         for (const QString& line : raw.split('\n', Qt::SkipEmptyParts)) {
             const QStringList parts = line.split('|');
@@ -622,13 +621,15 @@ QVariantList AcademicianMainFrame::viewCourseRoster(const QString& courseCode) {
         QString::fromStdString(m_academician->viewCourseGrades(code.toStdString(), "lab", m_storage)));
     const QMap<QString, QString> hwMap = parseScoreMap(
         QString::fromStdString(m_academician->viewCourseGrades(code.toStdString(), "homework", m_storage)));
+    const QMap<QString, QString> projMap = parseScoreMap(
+        QString::fromStdString(m_academician->viewCourseGrades(code.toStdString(), "project", m_storage)));
     const QMap<QString, QString> finMap = parseScoreMap(
         QString::fromStdString(m_academician->viewCourseGrades(code.toStdString(), "final", m_storage)));
 
     QMap<QString, int> attMap;
     const QString rawAtt = QString::fromStdString(
         m_academician->viewCourseAttendance(code.toStdString(), m_storage));
-    if (!rawAtt.contains("yetkiniz yok") && !rawAtt.contains("bulunamadi")) {
+    if (!rawAtt.contains("not authorized", Qt::CaseInsensitive) && !rawAtt.contains("not found", Qt::CaseInsensitive)) {
         for (const QString& line : rawAtt.split('\n', Qt::SkipEmptyParts)) {
             const QStringList parts = line.split('|');
             if (parts.size() >= 2) {
@@ -650,6 +651,7 @@ QVariantList AcademicianMainFrame::viewCourseRoster(const QString& courseCode) {
             const QString quiz = quizMap.value(stuNo, "");
             const QString lab = labMap.value(stuNo, "");
             const QString hw = hwMap.value(stuNo, "");
+            const QString proj = projMap.value(stuNo, "");
             const QString fin = finMap.value(stuNo, "");
 
             QMap<QString, QString> scoreMap;
@@ -657,6 +659,7 @@ QVariantList AcademicianMainFrame::viewCourseRoster(const QString& courseCode) {
             if (!quiz.isEmpty()) scoreMap["quiz"] = quiz;
             if (!lab.isEmpty()) scoreMap["lab"] = lab;
             if (!hw.isEmpty()) scoreMap["homework"] = hw;
+            if (!proj.isEmpty()) scoreMap["project"] = proj;
             if (!fin.isEmpty()) scoreMap["final"] = fin;
 
             bool allPresent = false;
@@ -678,6 +681,7 @@ QVariantList AcademicianMainFrame::viewCourseRoster(const QString& courseCode) {
                 {"quiz", quiz},
                 {"lab", lab},
                 {"homework", hw},
+                {"project", proj},
                 {"finalExam", fin},
                 {"average", avg},
                 {"letter", letter},
@@ -713,7 +717,7 @@ QVariantMap AcademicianMainFrame::enterGrades(const QString& studentNo,
     const QList<CourseGradingConfig::GradeComponent> comps =
         CourseGradingConfig::componentsForCourse(courseCode);
 
-    // Once tum notlari dogrula; hatali bir not varsa hicbirini kaydetme
+    // Validate all scores first; if any score is invalid, save none
     QList<QPair<CourseGradingConfig::GradeComponent, double>> validEntries;
     for (const CourseGradingConfig::GradeComponent& comp : comps) {
         if (!scores.contains(comp.key))
@@ -857,7 +861,7 @@ QVariantMap AcademicianMainFrame::finalizeCourseGrades(const QString& courseCode
     if (roster.isEmpty())
         return QVariantMap{{"ok", false}, {"message", QStringLiteral("No students to finalize.")}};
 
-    // Önce herkesin notu tam mı bak, sonra yaz
+    // Verify that all students have complete scores before finalizing
     for (const QVariant& item : roster) {
         if (item.toMap().value("average").toString() == "-")
             return QVariantMap{{"ok", false}, {"message", QStringLiteral("Some students have missing scores.")}};
@@ -894,7 +898,7 @@ QVariantMap AcademicianMainFrame::recordAttendance(const QString& studentNo,
     int currentAbsent = 0;
     const QString rawAtt = QString::fromStdString(
         m_academician->viewCourseAttendance(courseCode.toStdString(), m_storage));
-    if (!rawAtt.contains("yetkiniz yok") && !rawAtt.contains("bulunamadi")) {
+    if (!rawAtt.contains("not authorized", Qt::CaseInsensitive) && !rawAtt.contains("not found", Qt::CaseInsensitive)) {
         for (const QString& line : rawAtt.split('\n', Qt::SkipEmptyParts)) {
             const QStringList parts = line.split('|');
             if (parts.size() >= 2 && parts[0].trimmed() == studentNo) {

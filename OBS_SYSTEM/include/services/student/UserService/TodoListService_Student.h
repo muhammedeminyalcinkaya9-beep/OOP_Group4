@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-// burayı yapmayız belki no need gibi
+// In-memory to-do list service for student session tasks
 class TodoListService_Student {
 private:
     std::vector<std::string> todoItems;

@@ -21,17 +21,17 @@ public:
     AcademicianLayer();
     ~AcademicianLayer();
 
-    // Ana servis erisim metotlari
+    // Main service accessors
     GeneralOperationsService_Academician& getGeneralOperationsService();
     CourseOperationsService_Academician& getCourseOperationsService();
     ExamOperationsService_Academician& getExamOperationsService();
     AdvisorOperationsService_Academician& getAdvisorOperationsService();
     UserOperationsService_Academician& getUserOperationsService();
 
-    // GeneralOperationsService_Academician metotlarini cagiran Facade metotlari
+    // Facade methods delegating to GeneralOperationsService_Academician
     std::string getGeneralInfo(std::string academicianId, DataStorageManager& storage);
 
-    // CourseOperationsService_Academician metotlarini cagiran Facade metotlari
+    // Facade methods delegating to CourseOperationsService_Academician
     std::string getAcademicCalendar(DataStorageManager& storage);
     std::string getCourseSchedule(std::string academicianId, DataStorageManager& storage);
     std::string getClassList(std::string courseCode, DataStorageManager& storage);
@@ -41,7 +41,7 @@ public:
                                   int absenceCount,
                                   DataStorageManager& storage);
 
-    // ExamOperationsService_Academician metotlarini cagiran Facade metotlari
+    // Facade methods delegating to ExamOperationsService_Academician
     std::string getExamSchedule(std::string academicianId, DataStorageManager& storage);
     std::string getCourseGrades(std::string academicianId,
                                 std::string courseCode,
@@ -57,7 +57,7 @@ public:
                            std::string letterGrade,
                            DataStorageManager& storage);
 
-    // AdvisorOperationsService_Academician metotlarini cagiran Facade metotlari
+    // Facade methods delegating to AdvisorOperationsService_Academician
     std::string getAdvisees(std::string academicianId, DataStorageManager& storage);
     std::string getPendingRegistrations(std::string academicianId,
                                         std::string studentId,
@@ -65,7 +65,7 @@ public:
     bool approveCourseRegistration(std::string studentId, std::string courseCode, DataStorageManager& storage);
     bool rejectCourseRegistration(std::string studentId, std::string courseCode, DataStorageManager& storage);
 
-    // UserOperationsService_Academician metotlarini cagiran Facade metotlari
+    // Facade methods delegating to UserOperationsService_Academician
     bool changePassword(std::string academicianId,
                         std::string oldPassword,
                         std::string newPassword,

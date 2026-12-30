@@ -89,7 +89,7 @@ std::string GradeInformationService_Student::getFormattedGrades() const {
     }
 
     if (result.empty())
-        return "Aktif dersler icin not bulunamadi.";
+        return "No grades found for active courses.";
     return result;
 }
 
@@ -97,7 +97,7 @@ std::string GradeInformationService_Student::getFormattedGradesByCourse(
     std::string courseCode) const {
     if (std::find(currentCourseCodes.begin(), currentCourseCodes.end(), courseCode) ==
         currentCourseCodes.end())
-        return "Bu ders bu donem aktif degil.";
+        return "This course is not active this semester.";
 
     std::string result;
     std::string currentSection;
@@ -123,7 +123,7 @@ std::string GradeInformationService_Student::getFormattedGradesByCourse(
     }
 
     if (result.empty())
-        return "Bu ders icin not bulunamadi.";
+        return "No grades found for this course.";
     return result;
 }
 

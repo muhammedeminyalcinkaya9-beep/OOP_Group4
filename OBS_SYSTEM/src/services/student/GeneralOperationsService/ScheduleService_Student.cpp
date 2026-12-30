@@ -77,6 +77,6 @@ std::string ScheduleService_Student::getFormattedSchedule() const {
     }
 
     if (result.empty())
-        return "Aktif dersler icin haftalik program bulunamadi.";
+        return "No weekly schedule found for active courses.";
     return result;
 }

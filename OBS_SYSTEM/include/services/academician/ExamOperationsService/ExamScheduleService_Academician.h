@@ -5,7 +5,7 @@
 #include <vector>
 #include "DataStorageManager.h"
 
-// Veri kaynaklari: courses.txt (hocanin dersleri) + exam_schedule.txt
+// Data sources: courses.txt (instructor's courses) + exam_schedule.txt
 class ExamScheduleService_Academician {
 private:
     std::string academicianId;

@@ -5,13 +5,13 @@
 #include <vector>
 #include "DataStorageManager.h"
 
-// Veri kaynaklari: data/enrollments.txt (:IP aktif dersler) + data/exam_schedule.txt (dersKodu|sinavTuru|tarih|saat|derslik)
+// Data sources: data/enrollments.txt (:IP active courses) + data/exam_schedule.txt (courseCode|examType|date|time|room)
 class ExamScheduleService_Student {
 private:
     std::string studentId;
     std::vector<std::string> enrollmentsList;
     std::vector<std::string> examScheduleList;
-    std::vector<std::string> activeCourseCodes; // Ogrencinin aktif (:IP) dersleri
+    std::vector<std::string> activeCourseCodes; // Student's active (:IP) courses
 
     void parseActiveCourses(const std::vector<std::string>& enrollmentsList);
 
@@ -19,8 +19,8 @@ public:
     ExamScheduleService_Student();
     ~ExamScheduleService_Student();
 
-    void loadExamSchedule(std::string id, DataStorageManager& storage); // Aktif derslerin sinav takvimini yukler
-    std::string getFormattedExamSchedule() const;                       // Qt ekraninda gostermek icin tek metin dondurur
+    void loadExamSchedule(std::string id, DataStorageManager& storage); // Loads exam schedule for active courses
+    std::string getFormattedExamSchedule() const;                       // Returns formatted string for Qt UI display
 };
 
 #endif // EXAMSCHEDULESERVICE_STUDENT_H

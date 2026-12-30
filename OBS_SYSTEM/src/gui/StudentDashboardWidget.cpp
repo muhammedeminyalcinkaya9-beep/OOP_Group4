@@ -314,6 +314,7 @@ void StudentDashboardWidget::populateTableSection(const QString& key) {
                                       {"quiz", "Quiz"},
                                       {"lab", "Lab"},
                                       {"homework", "Homework"},
+                                      {"project", "Project"},
                                       {"finalExam", "Final"},
                                       {"average", "Average"},
                                       {"letter", "Status / Grade"}},

@@ -5,7 +5,7 @@
 #include <vector>
 #include "DataStorageManager.h"
 
-// Akademisyenin danismani oldugu ogrencileri (advisee list) listeler.
+// Lists the students advised by this academician (advisee list).
 class AdviseeListService_Academician {
 private:
     std::string academicianId;

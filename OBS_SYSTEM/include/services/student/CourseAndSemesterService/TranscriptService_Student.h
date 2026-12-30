@@ -7,25 +7,25 @@
 
 class TranscriptService_Student {
 private:
-    std::string studentId;                     // Transkripti olusacak ogrencinin numarasi
-    std::vector<std::string> enrollmentsList;  // enrollments.txt: ogrenciNo->DERS:HARF->...
-    std::vector<std::string> courseList;       // courses.txt: kredi bilgisi icin
-    std::vector<std::string> courseCodes;      // Transkriptteki dersler (IP olanlar haric)
-    std::vector<std::string> letterGrades;     // courseCodes ile ayni sirada harf notlari (AA, BA, ...)
-    std::vector<int> credits;                  // courseCodes ile ayni sirada krediler
+    std::string studentId;                     // ID of the student whose transcript is generated
+    std::vector<std::string> enrollmentsList;  // enrollments.txt: studentId->COURSE:GRADE->...
+    std::vector<std::string> courseList;       // courses.txt: used for course credit lookup
+    std::vector<std::string> courseCodes;      // Completed courses on the transcript (excluding IP/PENDING)
+    std::vector<std::string> letterGrades;     // Letter grades aligned with courseCodes (AA, BA, ...)
+    std::vector<int> credits;                  // Credits aligned with courseCodes
 
-    void parseCompletedCourses(const std::vector<std::string>& enrollmentsList); // IP olmayan ders:harf ciftlerini ayiklar
-    void matchCourseCredits(const std::vector<std::string>& courseList);         // courses.txt'den ders kredilerini eslestirir
-    double letterGradeToPoint(std::string letterGrade) const;                    // Harf notunu 4'luk katsayiya cevirir
+    void parseCompletedCourses(const std::vector<std::string>& enrollmentsList); // Extracts completed course:grade pairs
+    void matchCourseCredits(const std::vector<std::string>& courseList);         // Matches course credits from courses.txt
+    double letterGradeToPoint(std::string letterGrade) const;                    // Converts letter grade to 4.0 scale point
 
 public:
     TranscriptService_Student();
     ~TranscriptService_Student();
 
-    void loadTranscript(std::string id, DataStorageManager& storage); // Transkript verilerini yukler
-    double calculateAgno() const;                                     // Tamamlanan derslerden genel ortalama (AGNO) hesaplar
-    int getTotalCompletedCredits() const;                             // Tamamlanan toplam krediyi dondurur
-    std::string getFormattedTranscript() const;                       // Qt ekraninda gostermek icin tek metin dondurur
+    void loadTranscript(std::string id, DataStorageManager& storage); // Loads transcript data
+    double calculateAgno() const;                                     // Calculates cumulative GPA (CGPA) from completed courses
+    int getTotalCompletedCredits() const;                             // Returns total completed credits
+    std::string getFormattedTranscript() const;                       // Returns formatted string for Qt UI display
 };
 
 #endif // TRANSCRIPTSERVICE_STUDENT_H

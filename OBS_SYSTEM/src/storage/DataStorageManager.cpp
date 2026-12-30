@@ -5,13 +5,13 @@
 #include <fstream>
 #include <iostream>
 
-// Dosya var mı
+// Checks whether the specified file exists
 bool DataStorageManager::fileIsExist(std::string fileName) {
     std::ifstream file(fileName);
     return file.good();
 }
 
-// Program başlarken dosya yollarını belirler ve mevcut verileri yükler.
+// Initializes file paths at startup and loads existing data.
 DataStorageManager::DataStorageManager() {
     usersFilePath = "data/users.txt";
     attendanceFilePath = "data/attendance.txt";
@@ -37,7 +37,7 @@ DataStorageManager::DataStorageManager() {
 DataStorageManager::~DataStorageManager() {
 }
 
-// Seçilen txt dosyasındaki verileri ilgili vector içerisine yükler.
+// Loads lines from the selected text file into the corresponding vector.
 bool DataStorageManager::readSelectFile(std::string fileName) {
     std::vector<std::string>* selectedList = nullptr;
 
@@ -85,7 +85,7 @@ bool DataStorageManager::readSelectFile(std::string fileName) {
     return true;
 }
 
-// vectordeki verileri txtye kaydeder
+// Saves vector contents atomically to the text file
 bool DataStorageManager::updateFile(std::string fileName) {
     std::vector<std::string>* selectedList = nullptr;
 
@@ -141,7 +141,7 @@ bool DataStorageManager::updateFile(std::string fileName) {
     return true;
 }
 
-// İveri listesine erisim
+// Data list accessors
 std::vector<std::string>& DataStorageManager::getUsersList() {
     return usersList;
 }

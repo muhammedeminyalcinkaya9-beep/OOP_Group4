@@ -5,15 +5,15 @@
 #include <vector>
 #include "DataStorageManager.h"
 
-// Akademisyen kendi verdigi derslerde ogrencilerin devamsizlik sayisini girer/gunceller.
-// Veri kaynaklari: courses.txt (hocanin dersleri) + attendance.txt ([DERS] bloklari)
+// Academician enters and updates student absence counts for the courses they teach.
+// Data sources: courses.txt (instructor's courses) + attendance.txt ([COURSE] blocks)
 class AttendanceService_Academician {
 private:
-    std::string academicianId;                  // Giris yapan akademisyenin ID'si
-    std::string selectedCourseCode;             // Devamsizlik girilecek ders kodu
-    std::vector<std::string> attendanceList;    // attendance.txt satirlari
-    std::vector<std::string> studentIds;        // Dersi alan ogrenci numaralari
-    std::vector<int> absenceCounts;             // studentIds ile ayni sirada devamsizlik sayilari
+    std::string academicianId;                  // Logged-in academician ID
+    std::string selectedCourseCode;             // Course code for attendance entry
+    std::vector<std::string> attendanceList;    // Raw lines from attendance.txt
+    std::vector<std::string> studentIds;        // Enrolled student IDs
+    std::vector<int> absenceCounts;             // Absence counts aligned with studentIds
 
     bool isInstructorOfCourse(std::string courseCode, const std::vector<std::string>& courseList) const;
     void parseCourseAttendance(const std::vector<std::string>& attendanceList);

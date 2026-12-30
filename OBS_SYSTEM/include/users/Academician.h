@@ -8,7 +8,7 @@
 
 class Academician : public User {
 private:
-    AcademicianLayer academicianLayer; // Academician, AcademicianLayer'in sahibi (composition)
+    AcademicianLayer academicianLayer; // Academician owns AcademicianLayer (composition)
 
 public:
     Academician(std::string ID,
@@ -22,7 +22,7 @@ public:
 
     std::string getRoleName() const override;
 
-    // AcademicianLayer uzerinden bu akademisyenin (this->ID) islemlerini cagiran metot bildirimleri
+    // Methods invoking operations for this academician (this->ID) via AcademicianLayer
     std::string viewGeneralInfo(DataStorageManager& storage);
     std::string viewAcademicCalendar(DataStorageManager& storage);
     std::string viewAdvisees(DataStorageManager& storage);

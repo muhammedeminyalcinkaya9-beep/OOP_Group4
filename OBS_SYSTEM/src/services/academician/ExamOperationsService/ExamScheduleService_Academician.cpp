@@ -64,6 +64,6 @@ std::string ExamScheduleService_Academician::getFormattedExamSchedule() const {
     }
 
     if (result.empty())
-        return "Verdiginiz dersler icin sinav takvimi bulunamadi.";
+        return "No exam schedule found for taught courses.";
     return result;
 }

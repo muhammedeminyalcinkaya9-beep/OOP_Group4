@@ -28,7 +28,7 @@ public:
     void setFullname(const std::string& name);
     void setDepartment(const std::string& dept);
 
-    // Polimorfizm (Abstract User taban sinifi)
+    // Polymorphism (Abstract User base class)
     virtual std::string getRoleName() const = 0;
 };
 

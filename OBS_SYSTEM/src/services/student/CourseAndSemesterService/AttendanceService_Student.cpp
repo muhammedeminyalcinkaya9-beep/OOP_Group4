@@ -107,13 +107,13 @@ const std::vector<int>& AttendanceService_Student::getAbsenceCounts() const {
 
 std::string AttendanceService_Student::getFormattedAttendance() const {
     if (courseCodes.empty())
-        return "Devamsizlik bilgisi bulunamadi.";
+        return "No attendance records found.";
 
     std::string result;
     for (std::size_t i = 0; i < courseCodes.size(); ++i) {
         if (!result.empty())
             result += '\n';
-        result += courseCodes[i] + " | Devamsizlik: " +
+        result += courseCodes[i] + " | Absence: " +
                   std::to_string(absenceCounts[i]);
     }
     return result;

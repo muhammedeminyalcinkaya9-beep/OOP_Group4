@@ -79,6 +79,6 @@ std::string ExamScheduleService_Student::getFormattedExamSchedule() const {
     }
 
     if (result.empty())
-        return "Aktif dersler icin sinav takvimi bulunamadi.";
+        return "No exam schedule found for active courses.";
     return result;
 }

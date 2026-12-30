@@ -6,7 +6,7 @@
 #include "ExamScheduleService_Academician.h"
 #include "GradeEnteringService_Academician.h"
 
-// Ana servis (Facade): akademisyenin sinav ve not girisi alt servislerini yonetir
+// Main service (Facade): manages exam schedule and grade entry sub-services for the academician
 class ExamOperationsService_Academician {
 private:
     ExamScheduleService_Academician examScheduleService;

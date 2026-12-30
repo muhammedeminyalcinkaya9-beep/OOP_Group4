@@ -1,15 +1,15 @@
-# Format: tarih|etkinlik|donem
-2026-09-14|Ders Kayitlari Baslangici|2026-2027 Guz
-2026-09-18|Ders Kayitlari Bitisi|2026-2027 Guz
-2026-09-21|Guz Donemi Ders Baslangici|2026-2027 Guz
-2026-11-09|Vize Sinavlari Baslangici|2026-2027 Guz
-2026-11-15|Vize Sinavlari Bitisi|2026-2027 Guz
-2027-01-04|Final Sinavlari Baslangici|2026-2027 Guz
-2027-01-15|Guz Donemi Bitisi|2026-2027 Guz
-2027-02-08|Ders Kayitlari Baslangici|2026-2027 Bahar
-2027-02-12|Ders Kayitlari Bitisi|2026-2027 Bahar
-2027-02-15|Bahar Donemi Ders Baslangici|2026-2027 Bahar
-2027-04-05|Vize Sinavlari Baslangici|2026-2027 Bahar
-2027-04-11|Vize Sinavlari Bitisi|2026-2027 Bahar
-2027-05-31|Final Sinavlari Baslangici|2026-2027 Bahar
-2027-06-11|Bahar Donemi Bitisi|2026-2027 Bahar
+# Format: date|event|term
+2026-09-14|Course Registration Start|2026-2027 Fall
+2026-09-18|Course Registration End|2026-2027 Fall
+2026-09-21|Fall Semester Classes Start|2026-2027 Fall
+2026-11-09|Midterm Exams Start|2026-2027 Fall
+2026-11-15|Midterm Exams End|2026-2027 Fall
+2027-01-04|Final Exams Start|2026-2027 Fall
+2027-01-15|Fall Semester End|2026-2027 Fall
+2027-02-08|Course Registration Start|2026-2027 Spring
+2027-02-12|Course Registration End|2026-2027 Spring
+2027-02-15|Spring Semester Classes Start|2026-2027 Spring
+2027-04-05|Midterm Exams Start|2026-2027 Spring
+2027-04-11|Midterm Exams End|2026-2027 Spring
+2027-05-31|Final Exams Start|2026-2027 Spring
+2027-06-11|Spring Semester End|2026-2027 Spring

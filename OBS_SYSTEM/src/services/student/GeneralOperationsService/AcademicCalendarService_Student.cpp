@@ -36,7 +36,7 @@ std::string AcademicCalendarService_Student::getFormattedCalendar() const {
     }
 
     if (formattedCalendar.empty())
-        return "Akademik takvim bilgisi bulunamadi.";
+        return "Academic calendar information not found.";
 
     return formattedCalendar;
 }

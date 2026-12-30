@@ -6,7 +6,7 @@
 #include "AdviseeListService_Academician.h"
 #include "CourseRegistrationApprovalService_Academician.h"
 
-// Ana servis (Facade): akademisyenin danismanlik alt servislerini yonetir
+// Main service (Facade): manages advisor operation sub-services for the academician
 class AdvisorOperationsService_Academician {
 private:
     AdviseeListService_Academician adviseeListService;

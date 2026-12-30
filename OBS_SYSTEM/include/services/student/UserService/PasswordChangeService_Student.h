@@ -9,10 +9,10 @@ class PasswordChangeService_Student {
 private:
     std::string studentId;
     std::string oldPassword;
-    std::string newPassword; // Framelerdeki textfield'dan gelecek yeni sifre
+    std::string newPassword; // New password received from the UI text field
     std::vector<std::string> usersList;
 
-    bool verifyAndUpdatePassword(); // Eski sifreyi dogrulayip usersList icinde yeni sifreyle gunceller
+    bool verifyAndUpdatePassword(); // Verifies old password and updates usersList with the new password
 
 public:
     PasswordChangeService_Student();

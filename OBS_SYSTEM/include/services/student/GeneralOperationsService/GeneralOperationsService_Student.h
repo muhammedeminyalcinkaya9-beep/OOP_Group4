@@ -9,7 +9,7 @@
 #include "ExamScheduleService_Student.h"
 #include "ScheduleService_Student.h"
 
-// Ana servis (Facade): ogrencinin genel islem alt servislerini yonetir
+// Main service (Facade): manages general operation sub-services for the student
 class GeneralOperationsService_Student {
 private:
     GeneralInformationService_Student generalInfoService;

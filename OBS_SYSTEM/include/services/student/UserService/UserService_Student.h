@@ -6,7 +6,7 @@
 #include "TodoListService_Student.h"
 #include "DataStorageManager.h"
 
-// Ana servis (Facade): sadece alt servis nesnelerini tutar ve cagrilari onlara yonlendirir
+// Main service (Facade): holds sub-service objects and forwards calls to them
 class UserService_Student {
 private:
     PasswordChangeService_Student passwordChangeService;

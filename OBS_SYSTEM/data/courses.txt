@@ -1,6 +1,6 @@
-dersKodu|dersAdi|kredi|kontenjan|akademisyenid|onKosul|yariyil
-On kosul yoksa: NONE | Birden fazla on kosul varsa virgul ile: CENG113,MATH104
-CENG101|Introduction to Computer Engineering|2|15|1001|NONE|1
+# Format: courseCode|courseName|credit|quota|academicianId|prerequisite|semester
+# If no prerequisite: NONE | Multiple prerequisites separated by comma: CENG113,MATH104
+CENG101|Introduction to Computer Engineering|2|15|1004|NONE|1
 CENG113|Computer Programming I|5|15|1001|NONE|1
 MATH101|Calculus I|6|6|1007|NONE|1
 PHYS101|Physics I|4|7|1002|NONE|1
@@ -8,7 +8,7 @@ CENG114|Computer Programming II|6|12|1001|CENG113|2
 MATH102|Calculus II|6|3|1007|MATH101|2
 MATH104|Applied Linear Algebra|6|15|1011|NONE|2
 PHYS102|Physics II|4|15|1002|PHYS101|2
-CENG201|Object Oriented Programming|6|8|1010|CENG114|3
+CENG201|Object Oriented Programming|6|12|1001|CENG114|3
 CENG203|Digital Design|5|12|1013|NONE|3
 CENG207|Probability and Statistics|5|10|1011|NONE|3
 CENG209|Systems Programming|5|9|1015|CENG113|3
@@ -20,15 +20,19 @@ CENG301|Database Management Systems|5|12|1008|CENG114|5
 CENG303|Design and Analysis of Algorithms|6|10|1007|CENG202|5
 CENG305|Operating Systems|6|9|1015|CENG209|5
 CENG327|Introduction to Scientific Computing|5|12|1007|MATH102,MATH104|5
+CENG315|Computer Graphics|5|15|1001|CENG201|5
+CENG415|Applications of Computer Graphics|5|12|1001|CENG201|5
 CENG302|Formal Languages and Automata Theory|6|10|1016|ENGR202|6
 CENG304|Computer Networks|6|4|1003|NONE|6
 CENG306|Software Engineering|6|15|1010|CENG201|6
-CENG317|Principles of Artificial Intelligence|5|15|1001|CENG202|6
+CENG316|Introduction to Virtual Reality|5|15|1001|CENG201|6
+CENG317|Principles of Artificial Intelligence|5|15|1004|CENG202|6
 CENG401|Graduation Project I|6|10|1001|CENG201,CENG202|7
 CENG405|Computer Systems Security|5|7|1009|NONE|7
 CENG410|Data Mining|5|8|1005|NONE|7
 CENG431|Software Design Patterns|5|10|1010|CENG201|7
-CENG402|Graduation Project II|6|8|1001|CENG401|8
+CENG402|Graduation Project II|6|10|1001|CENG401|8
+CENG462|Game Development|5|15|1001|CENG201|8
 CENG428|Neural Networks|5|2|1014|NONE|8
 CENG433|Cloud Computing|5|15|1010|NONE|8
 CENG442|Natural Language Processing|5|15|1016|NONE|8
@@ -67,11 +71,11 @@ MCE314|Numerical Methods for Engineers|4|45|2003|MATH101,MATH102|6
 ENG103|Academic English I (IE)|2|70|3006|NONE|1
 IE103|Introduction to Industrial Engineering|2|60|3001|NONE|1
 CENG103|Computer Programming (IE)|5|60|3005|NONE|1
-TDL101|Turk Dili I|2|70|3006|NONE|1
+TDL101|Turkish Language I|2|70|3006|NONE|1
 ENG104|Academic English II (IE)|2|70|3006|ENG103|2
 IE104|Technical Drawing|6|2|3004|NONE|2
-TDL102|Turk Dili II|2|70|3006|TDL101|2
-TIT101|Turk Inkilap Tarihi I|2|70|3006|NONE|1
+TDL102|Turkish Language II|2|70|3006|TDL101|2
+TIT101|History of Turkish Revolution I|2|70|3006|NONE|1
 MATH201|Differential Equations|6|60|3003|NONE|3
 IE211|Operations Research I|6|55|3001|MATH104|3
 IE221|Introduction to Probability|4|55|3002|NONE|3
@@ -103,7 +107,7 @@ BIO101|Biology for Engineers|5|60|4005|NONE|1
 AEE164|Statics (AEE)|6|60|4002|NONE|2
 AEE184|Computer Programming (AEE)|6|60|4004|NONE|2
 PHYS104|Physics Laboratory II|2|60|4006|PHYS101|2
-TIT102|Turk Inkilap Tarihi II|2|60|4006|NONE|2
+TIT102|History of Turkish Revolution II|2|60|4006|NONE|2
 AEE225|Advanced Mathematics for Engineers|6|55|4003|MATH102|3
 AEE233|Thermodynamics (AEE)|6|2|4002|NONE|3
 AEE261|Dynamics (AEE)|5|55|4001|AEE164|3

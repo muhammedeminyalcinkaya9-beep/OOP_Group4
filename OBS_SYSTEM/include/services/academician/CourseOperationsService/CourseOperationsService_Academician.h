@@ -7,7 +7,7 @@
 #include "CourseScheduleService_Academician.h"
 #include "AttendanceService_Academician.h"
 
-// Ana servis (Facade): akademisyenin ders islem alt servislerini yonetir
+// Main service (Facade): manages course operation sub-services for the academician
 class CourseOperationsService_Academician {
 private:
     AcademicCalendarService_Academician academicCalendarService;

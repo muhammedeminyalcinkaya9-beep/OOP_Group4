@@ -185,7 +185,7 @@ const std::vector<std::string>& CourseRegistrationApprovalService_Academician::g
 
 std::string CourseRegistrationApprovalService_Academician::getFormattedPendingRegistrations() const {
     if (pendingCourses.empty())
-        return "Onay bekleyen ders kaydi yok.";
+        return "No pending course registrations.";
 
     std::string result;
     for (const std::string& course : pendingCourses) {

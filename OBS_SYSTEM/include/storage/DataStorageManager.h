@@ -24,19 +24,19 @@ private:
     std::vector<std::string> examScheduleList;
     std::vector<std::string> scheduleList;
     std::vector<std::string> gradeBoundariesList;
-    bool fileIsExist(std::string fileName);// class içi helper method dışarıdan çağrılmaz
+    bool fileIsExist(std::string fileName); // Internal helper method to check file existence
 
 
 public:
     DataStorageManager();
     ~DataStorageManager();
-    bool readSelectFile(std::string fileName);// istenen dosya eğer varsa direk verilir yoksa okuma yapar
+    bool readSelectFile(std::string fileName); // Reads the specified data file into its in-memory vector
 
-    bool updateFile(std::string fileName);// write metodu aynı zmanda action anında ekliceğin bişi varsa yamzmalısn
+    bool updateFile(std::string fileName); // Writes the in-memory vector back to the corresponding file
 
-    //vectorelri getler !!!parse işelmi istenen servisde yapıclak
+    // Vector getters (parsing is handled by each respective service)
     std::vector<std::string>& getUsersList();
-    std::vector<std::string>& getAttendanceList();// bunalrın içine filesexist koymalasın
+    std::vector<std::string>& getAttendanceList();
     std::vector<std::string>& getEnrollmentsList();
     std::vector<std::string>& getGradesList();
     std::vector<std::string>& getCourseList();

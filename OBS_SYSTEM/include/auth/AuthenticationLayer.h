@@ -10,7 +10,7 @@
 
 class AuthenticationLayer {
 private:
-    DataStorageManager &dtm; // ortak veri katmani (referans, sahibi degil) sadece parolaya bakcak
+    DataStorageManager &dtm; // Shared data layer (reference, non-owning) used for credential checks
 
     std::vector<std::string> usersList;
 
@@ -19,12 +19,12 @@ public:
     AuthenticationLayer(DataStorageManager& dtm);
     ~AuthenticationLayer();
 
-    // Giris dogruysa Student/Academician nesnesini olusturup dondurur, yanlissa nullptr.
-    // Frame'i AuthFrame acar; bu katman GUI'yi bilmez.
+    // Creates and returns a Student/Academician object if login succeeds, or nullptr if invalid.
+    // AuthFrame manages the UI frame; this layer has no GUI dependency.
     std::unique_ptr<Student> loginStudent(std::string id, std::string password);
     std::unique_ptr<Academician> loginAcademician(std::string id, std::string password);
     bool fillList() const ;
-    bool verification();// id ve password oalrak parselayıp bakıcak
+    bool verification(); // Parses and verifies ID and password
 
 };
 

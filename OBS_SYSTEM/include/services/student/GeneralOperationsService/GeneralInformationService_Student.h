@@ -7,27 +7,27 @@
 
 class GeneralInformationService_Student {
 private:
-    std::string studentId;         // Bilgileri cekilecek ogrencinin numarasi
-    std::string fullName;          // users.txt'den gelen ad soyad
-    std::string department;        // users.txt'den gelen bolum
-    std::string classOfStudent;    // Hesaplanan sinif bilgisi (Hazirlik, 1. Sinif vb.)
-    std::string registrationYear;  // Ogrenci numarasinin ilk 2 hanesinden cikarilan kayit yili
-    int activeCourseCount;         // enrollments.txt'den sayilan bu donemki aktif ders (:IP) sayisi
-    int currentYear;               // Simulasyon tarihinden gelen yil (sistem saati yerine)
-    std::string prepStatus;        // users.txt'den gelen hazirlik durumu ("NO" veya gecis tarihi)
-    std::vector<std::string> usersList;       // users.txt'den alinan ham kullanici satirlari
-    std::vector<std::string> enrollmentsList; // enrollments.txt'den alinan ham ders kayit satirlari
+    std::string studentId;         // ID of the student whose general info is retrieved
+    std::string fullName;          // Full name from users.txt
+    std::string department;        // Department from users.txt
+    std::string classOfStudent;    // Calculated class level (Preparatory, 1st Year, etc.)
+    std::string registrationYear;  // Admission year extracted from the first 2 digits of studentId
+    int activeCourseCount;         // Count of active (:IP) courses this semester from enrollments.txt
+    int currentYear;               // Year provided by simulation date (instead of system clock)
+    std::string prepStatus;        // Preparatory status from users.txt ("NO" or completion date)
+    std::vector<std::string> usersList;       // Raw user lines from users.txt
+    std::vector<std::string> enrollmentsList; // Raw enrollment lines from enrollments.txt
 
-    void parseUserInfo(std::vector<std::string> usersList);               // users.txt satirlarindan ogrenci bilgilerini ceker
-    void parseActiveCourseCount(std::vector<std::string> enrollmentsList); // enrollments.txt'den aktif ders sayisini bulur
-    std::string calculateClassLevel(std::string regYear, std::string prep); // Yil ve hazirlik durumuna gore sinifi hesaplar
+    void parseUserInfo(std::vector<std::string> usersList);               // Extracts student fields from users.txt
+    void parseActiveCourseCount(std::vector<std::string> enrollmentsList); // Counts active courses from enrollments.txt
+    std::string calculateClassLevel(std::string regYear, std::string prep); // Calculates class level from admission year and prep status
 
 public:
     GeneralInformationService_Student();
     ~GeneralInformationService_Student();
 
-    void loadGeneralInfo(std::string id, DataStorageManager& storage, int simYear = 2026); // Storage'dan verileri alip tum alanlari doldurur
-    std::string getFormattedInfo() const;                            // Qt ekraninda gostermek icin tum bilgileri tek metin yapar
+    void loadGeneralInfo(std::string id, DataStorageManager& storage, int simYear = 2026); // Populates all fields from storage
+    std::string getFormattedInfo() const;                            // Formats all fields into a single string for Qt UI
 };
 
 #endif // GENERALINFORMATIONSERVICE_STUDENT_H

@@ -46,7 +46,7 @@ void AdviseeListService_Academician::loadAdvisees(
 
 std::string AdviseeListService_Academician::getFormattedAdvisees() const {
     if (adviseeIds.empty())
-        return "Danisman ogrencisi bulunamadi.";
+        return "No advisee students found.";
 
     std::string result;
     for (std::size_t i = 0; i < adviseeIds.size(); ++i) {

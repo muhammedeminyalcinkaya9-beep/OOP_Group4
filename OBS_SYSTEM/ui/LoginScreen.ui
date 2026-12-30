@@ -65,7 +65,7 @@ QPushButton#backBtn:hover, QPushButton#refreshCaptchaBtn:hover {
    <item>
     <spacer name="topSpacer">
      <property name="orientation">
-      <enum>Qt::Vertical</enum>
+      <enum>Qt::Orientation::Vertical</enum>
      </property>
      <property name="sizeHint" stdset="0">
       <size>
@@ -80,7 +80,7 @@ QPushButton#backBtn:hover, QPushButton#refreshCaptchaBtn:hover {
      <item>
       <spacer name="leftSpacer">
        <property name="orientation">
-        <enum>Qt::Horizontal</enum>
+        <enum>Qt::Orientation::Horizontal</enum>
        </property>
        <property name="sizeHint" stdset="0">
         <size>
@@ -104,6 +104,9 @@ QPushButton#backBtn:hover, QPushButton#refreshCaptchaBtn:hover {
          <height>470</height>
         </size>
        </property>
+       <property name="styleSheet">
+        <string notr="true">QFrame#roleCard { background-color: #423828; border: 1px solid #524632; border-radius: 16px; }</string>
+       </property>
        <layout class="QVBoxLayout" name="cardLayout">
         <property name="spacing">
          <number>14</number>
@@ -126,7 +129,7 @@ QPushButton#backBtn:hover, QPushButton#refreshCaptchaBtn:hover {
            <string>STUDENT LOGIN</string>
           </property>
           <property name="alignment">
-           <set>Qt::AlignCenter</set>
+           <set>Qt::AlignmentFlag::AlignCenter</set>
           </property>
          </widget>
         </item>
@@ -152,7 +155,7 @@ QPushButton#backBtn:hover, QPushButton#refreshCaptchaBtn:hover {
            </size>
           </property>
           <property name="echoMode">
-           <enum>QLineEdit::Password</enum>
+           <enum>QLineEdit::EchoMode::Password</enum>
           </property>
           <property name="placeholderText">
            <string>Password</string>
@@ -176,7 +179,7 @@ QPushButton#backBtn:hover, QPushButton#refreshCaptchaBtn:hover {
              <string>12345</string>
             </property>
             <property name="alignment">
-             <set>Qt::AlignCenter</set>
+             <set>Qt::AlignmentFlag::AlignCenter</set>
             </property>
            </widget>
           </item>
@@ -203,6 +206,9 @@ QPushButton#backBtn:hover, QPushButton#refreshCaptchaBtn:hover {
             </property>
             <property name="cursor">
              <cursorShape>PointingHandCursor</cursorShape>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">QPushButton { background-color: #EA580C; color: #FFFFFF; border-radius: 6px; padding: 6px 12px; font-weight: bold; }</string>
             </property>
             <property name="text">
              <string>Refresh</string>
@@ -238,6 +244,9 @@ QPushButton#backBtn:hover, QPushButton#refreshCaptchaBtn:hover {
           <property name="cursor">
            <cursorShape>PointingHandCursor</cursorShape>
           </property>
+          <property name="styleSheet">
+           <string notr="true">QPushButton { background-color: #4F46E5; color: #FFFFFF; border-radius: 6px; padding: 6px 12px; font-weight: bold; }</string>
+          </property>
           <property name="text">
            <string>LOG IN</string>
           </property>
@@ -265,7 +274,7 @@ QPushButton#backBtn:hover, QPushButton#refreshCaptchaBtn:hover {
      <item>
       <spacer name="rightSpacer">
        <property name="orientation">
-        <enum>Qt::Horizontal</enum>
+        <enum>Qt::Orientation::Horizontal</enum>
        </property>
        <property name="sizeHint" stdset="0">
         <size>
@@ -280,7 +289,7 @@ QPushButton#backBtn:hover, QPushButton#refreshCaptchaBtn:hover {
    <item>
     <spacer name="bottomSpacer">
      <property name="orientation">
-      <enum>Qt::Vertical</enum>
+      <enum>Qt::Orientation::Vertical</enum>
      </property>
      <property name="sizeHint" stdset="0">
       <size>

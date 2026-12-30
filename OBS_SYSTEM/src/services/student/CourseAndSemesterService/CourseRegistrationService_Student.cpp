@@ -132,8 +132,8 @@ bool CourseRegistrationService_Student::isAlreadyPassedOrTaken(
             start = end + 2;
         }
     }
-    // Aktif aliniyorsa (IP), onay bekliyorsa (PENDING) veya AA ise tekrar secilemez.
-    // FF/FD (Alttan) ve AA alti gecilmis dersler (Yukseltme) secilebilir.
+    // Cannot re-select if currently active (IP), awaiting approval (PENDING), or passed with AA.
+    // Failed courses (FF/FD) and passed courses below AA (grade improvement) remain selectable.
     return latestGrade == "IP" || latestGrade == "PENDING" || latestGrade == "AA";
 }
 
@@ -143,7 +143,7 @@ void CourseRegistrationService_Student::filterAvailableCourses() {
         if (line.empty() || line[0] == '#')
             continue;
         const std::vector<std::string> fields = splitCourseFields(line, '|');
-        if (fields.size() < 6 || fields[0] == "dersKodu")
+        if (fields.size() < 6 || fields[0] == "courseCode")
             continue;
         if (isAlreadyPassedOrTaken(fields[0]) || !checkQuota(fields[0]) || !checkPrerequisites(fields[5]))
             continue;
@@ -268,7 +268,7 @@ const std::vector<std::string>& CourseRegistrationService_Student::getPendingCou
 
 std::string CourseRegistrationService_Student::getFormattedAvailableCourses() const {
     if (availableCourses.empty())
-        return "Alinabilecek ders bulunamadi.";
+        return "No eligible courses found.";
 
     std::string result;
     for (const std::string& line : availableCourses) {
@@ -277,14 +277,14 @@ std::string CourseRegistrationService_Student::getFormattedAvailableCourses() co
             continue;
         if (!result.empty())
             result += '\n';
-        result += fields[0] + " - " + fields[1] + " (" + fields[2] + " kredi)";
+        result += fields[0] + " - " + fields[1] + " (" + fields[2] + " credits)";
     }
     return result;
 }
 
 std::string CourseRegistrationService_Student::getFormattedPendingCourses() const {
     if (pendingCourses.empty())
-        return "Onay bekleyen ders bulunamadi.";
+        return "No pending courses found.";
 
     std::string result;
     for (const std::string& code : pendingCourses) {

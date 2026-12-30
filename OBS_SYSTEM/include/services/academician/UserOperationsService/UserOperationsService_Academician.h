@@ -6,7 +6,7 @@
 #include "TodoListService_Academician.h"
 #include "DataStorageManager.h"
 
-// Ana servis (Facade): akademisyenin kullanici islemleri alt servislerini yonetir
+// Main service (Facade): manages user operation sub-services for the academician
 class UserOperationsService_Academician {
 private:
     PasswordChangeService_Academician passwordChangeService;

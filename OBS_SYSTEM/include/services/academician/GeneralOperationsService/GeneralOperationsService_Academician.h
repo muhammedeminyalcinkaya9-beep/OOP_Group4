@@ -5,7 +5,7 @@
 #include "DataStorageManager.h"
 #include "GeneralInformationService_Academician.h"
 
-// Ana servis (Facade): akademisyenin genel bilgi alt servisini yonetir
+// Main service (Facade): manages general information sub-service for the academician
 class GeneralOperationsService_Academician {
 private:
     GeneralInformationService_Academician generalInfoService;

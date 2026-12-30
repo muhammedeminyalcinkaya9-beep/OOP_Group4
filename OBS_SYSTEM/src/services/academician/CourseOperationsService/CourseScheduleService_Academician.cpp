@@ -63,7 +63,7 @@ std::string CourseScheduleService_Academician::getFormattedSchedule() const {
     }
 
     if (result.empty())
-        return "Verdiginiz dersler icin haftalik program bulunamadi.";
+        return "No weekly schedule found for taught courses.";
     return result;
 }
 
@@ -81,7 +81,7 @@ std::string CourseScheduleService_Academician::getFormattedClassList(
         }
     }
     if (!courseExists)
-        return "Ders bulunamadi.";
+        return "Course not found.";
 
     std::vector<std::string> enrolledStudentIds;
     const std::vector<std::string> enrollments = storage.getEnrollmentsList();
@@ -113,7 +113,7 @@ std::string CourseScheduleService_Academician::getFormattedClassList(
     }
 
     if (enrolledStudentIds.empty())
-        return "Bu derste aktif ogrenci bulunamadi.";
+        return "No active students found in this course.";
 
     const std::vector<std::string> users = storage.getUsersList();
     std::string result;
@@ -131,5 +131,5 @@ std::string CourseScheduleService_Academician::getFormattedClassList(
         }
     }
 
-    return result.empty() ? "Bu derste aktif ogrenci bulunamadi." : result;
+    return result.empty() ? "No active students found in this course." : result;
 }
