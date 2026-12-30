@@ -57,9 +57,6 @@ bool updatePendingCourse(std::vector<std::string>& rows,
                         item = courseCode + ":IP";
                     else
                         continue;
-                } else if (approve) {
-                    // Yukseltme / Alttan alinan ders onaylandiginda eski harf kaydini yeni IP kaydiyla degistir
-                    continue;
                 }
             }
             updated += "->" + item;

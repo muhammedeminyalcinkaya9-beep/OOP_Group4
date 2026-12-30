@@ -29,8 +29,18 @@ void TranscriptService_Student::parseCompletedCourses(
                 const std::string code = item.substr(0, colon);
                 const std::string grade = item.substr(colon + 1);
                 if (grade != "IP" && letterGradeToPoint(grade) >= 0.0) {
-                    courseCodes.push_back(code);
-                    letterGrades.push_back(grade);
+                    // Ders tekrar alındıysa son harf notu geçerli
+                    bool found = false;
+                    for (std::size_t i = 0; i < courseCodes.size(); ++i) {
+                        if (courseCodes[i] == code) {
+                            letterGrades[i] = grade;
+                            found = true;
+                        }
+                    }
+                    if (!found) {
+                        courseCodes.push_back(code);
+                        letterGrades.push_back(grade);
+                    }
                 }
             }
 

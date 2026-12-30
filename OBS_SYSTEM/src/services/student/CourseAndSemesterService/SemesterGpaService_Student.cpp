@@ -43,6 +43,9 @@ void SemesterGpaService_Student::calculateAllSemesters() {
     // Value: weighted grade total and total course credits.
     std::map<int, std::pair<double, int>> semesterTotals;
 
+        // Her ders için yalnızca son harf notu
+    std::map<std::string, std::string> latestGrades;
+
     for (const std::string& enrollment : enrollmentsList) {
         const std::size_t arrow = enrollment.find("->");
         if (arrow == std::string::npos || enrollment.substr(0, arrow) != studentId)
@@ -56,46 +59,49 @@ void SemesterGpaService_Student::calculateAllSemesters() {
             const std::size_t colon = item.rfind(':');
 
             if (colon != std::string::npos) {
-                const std::string code = item.substr(0, colon);
                 const std::string grade = item.substr(colon + 1);
-                const double point = letterGradeToPoint(grade);
-
-                // In-progress and pending courses are not included in DNO.
-                if (grade != "IP" && grade != "PENDING" && point >= 0.0) {
-                    for (const std::string& course : courseList) {
-                        if (course.empty() || course[0] == '#')
-                            continue;
-
-                        std::stringstream stream(course);
-                        std::vector<std::string> fields;
-                        std::string field;
-                        while (std::getline(stream, field, '|'))
-                            fields.push_back(field);
-
-                        // Field 7 stores the course's curriculum semester.
-                        if (fields.size() < 7 || fields[0] != code)
-                            continue;
-
-                        try {
-                            const int credits = std::stoi(fields[2]);
-                            const int semesterNumber = std::stoi(fields[6]);
-                            if (credits <= 0 || semesterNumber < 1 || semesterNumber > 8)
-                                break;
-
-                            auto& totals = semesterTotals[semesterNumber];
-                            totals.first += point * credits;
-                            totals.second += credits;
-                        }
-                        catch (...) {
-                        }
-                        break;
-                    }
-                }
+                // IP ve PENDING puan döndürmediği için sayılmaz
+                if (letterGradeToPoint(grade) >= 0.0)
+                    latestGrades[item.substr(0, colon)] = grade;
             }
 
             if (end == std::string::npos)
                 break;
             start = end + 2;
+        }
+    }
+
+    for (const auto& latest : latestGrades) {
+        const std::string& code = latest.first;
+        const double point = letterGradeToPoint(latest.second);
+
+        for (const std::string& course : courseList) {
+            if (course.empty() || course[0] == '#')
+                continue;
+
+            std::stringstream stream(course);
+            std::vector<std::string> fields;
+            std::string field;
+            while (std::getline(stream, field, '|'))
+                fields.push_back(field);
+
+            // Field 7 stores the course's curriculum semester.
+            if (fields.size() < 7 || fields[0] != code)
+                continue;
+
+            try {
+                const int credits = std::stoi(fields[2]);
+                const int semesterNumber = std::stoi(fields[6]);
+                if (credits <= 0 || semesterNumber < 1 || semesterNumber > 8)
+                    break;
+
+                auto& totals = semesterTotals[semesterNumber];
+                totals.first += point * credits;
+                totals.second += credits;
+            }
+            catch (...) {
+            }
+            break;
         }
     }
 
